@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {ExportConvoy} from '@/server/cards/underworld/ExportConvoy';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +24,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.PETS, cost: 10, cost2p: 8},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +51,17 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Pets gains animals from cities, and Export Convoy cannot take them', () => {
+    const [game, player] = testGame(2, {expansions: {underworld: true}});
+    const pets = cardIn2652(CardName.PETS, 2);
+    player.playedCards.push(pets);
+    pets.resourceCount = 2;
+    game.addCity(player, game.board.getAvailableSpacesForCity(player)[0]);
+    runAllActions(game);
+
+    expect(pets.resourceCount).eq(3);
+    expect(new ExportConvoy().animalCards(player)).is.empty;
   });
 });
