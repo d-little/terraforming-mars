@@ -174,6 +174,12 @@ describe('balance versions', () => {
     });
   }
 
+  it('records a changed card from an expansion', () => {
+    CARD_VERSIONS[CardName.MARTIAN_SURVEY] = {players: {2: {'2652.1': {cost: 8}}}};
+    expect(describeBalance('2652')).does.not.have.property(CardName.MARTIAN_SURVEY);
+    expect(describeBalance('2652.1')[CardName.MARTIAN_SURVEY].players?.[2].cost).eq(8);
+  });
+
   it('a version that changes the behavior of a card that builds a tile must list its tiles', () => {
     CARD_VERSIONS[CardName.CAPITAL] = {general: {'2652': {behavior: {production: {megacredits: 6}}}}};
     try {

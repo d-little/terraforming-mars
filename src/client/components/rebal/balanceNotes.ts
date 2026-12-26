@@ -78,6 +78,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Needing 2 energy production can make it slow to play. Now it needs only 1. The change is based on games with 3 or 4 players, and applies to every game.',
         effects: [threeOrFour(-2.2)],
       },
+      {
+        card: CardName.LAVA_TUBE_SETTLEMENT,
+        version: '2652',
+        reason: 'Most players keep it, and then do worse than average. It can only go on a volcanic area, and it takes energy production.',
+        effects: [twoPlayers(-1.8), threeOrFour(-1.7)],
+      },
     ],
   },
   {
