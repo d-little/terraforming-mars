@@ -93,6 +93,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'It combines production, points and an action that turns steel into M€. Only the cost changes.',
         effects: [twoPlayers(4.2), threeOrFour(3.1)],
       },
+      {
+        card: CardName.MASS_CONVERTER,
+        version: '2652',
+        reason: 'Six steps of energy production for a low cost. It still needs 5 science tags, which is what holds it back.',
+        effects: [twoPlayers(3.4), threeOrFour(2.9)],
+      },
     ],
   },
   {

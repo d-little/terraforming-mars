@@ -109,6 +109,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.SPACE_ELEVATOR]: {
     general: {'2652': {cost: 29}},
   },
+  [CardName.MASS_CONVERTER]: {
+    general: {'2652': {cost: 10}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
