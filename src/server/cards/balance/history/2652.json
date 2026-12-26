@@ -168,7 +168,7 @@
 "Regolith Eaters": {"version":"original","type":"active","cost":13,"tags":["science","microbe"],"requirements":[]},
 "Release of Inert Gases": {"version":"original","type":"event","cost":14,"tags":[],"requirements":[],"behavior":{"tr":2},"text":"Raise your terraforming rating 2 steps."},
 "Research": {"version":"original","type":"automated","cost":11,"tags":["science","science"],"requirements":[],"victoryPoints":1,"behavior":{"drawCard":2},"text":"Counts as playing 2 science cards. Draw 2 cards."},
-"Research Outpost": {"version":"original","type":"active","cost":18,"tags":["science","city","building"],"requirements":[],"behavior":{"city":{"on":"isolated"}},"text":"Place a city tile NEXT TO NO OTHER TILE."},
+"Research Outpost": {"version":"2652","type":"active","cost":22,"tags":["science","city","building"],"requirements":[],"behavior":{"city":{"on":"isolated"}},"text":"Place a city tile NEXT TO NO OTHER TILE.","changes":{"cost":22}},
 "Restricted Area": {"version":"original","type":"active","cost":11,"tags":["science"],"requirements":[],"behavior":{"tile":{"type":13,"on":"land"}},"text":"Place this tile."},
 "Robotic Workforce": {"version":"original","type":"automated","cost":9,"tags":["science"],"requirements":[],"text":"Duplicate only the production box of one of your building cards."},
 "Rover Construction": {"version":"original","type":"active","cost":8,"tags":["building"],"requirements":[],"victoryPoints":1},

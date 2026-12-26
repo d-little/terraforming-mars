@@ -10,6 +10,7 @@ function cardIn2652(name: CardName, players: number) {
 describe('balance release 2652', () => {
   for (const run of [
     {name: CardName.EARTH_CATAPULT, cost: 28, cost2p: 28},
+    {name: CardName.RESEARCH_OUTPOST, cost: 22, cost2p: 22},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);

@@ -37,6 +37,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.EARTH_CATAPULT]: {
     general: {'2652': {cost: 28, victoryPoints: 1}},
   },
+  [CardName.RESEARCH_OUTPOST]: {
+    general: {'2652': {cost: 22}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

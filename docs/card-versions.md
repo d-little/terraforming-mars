@@ -9,6 +9,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Card | General version | 2-player version |
 | --- | --- | --- |
 | Earth Catapult | Cost 23 → 28, 2 VP → 1 VP | Same |
+| Research Outpost | Cost 18 → 22 | Same |
 
 ## Names
 
