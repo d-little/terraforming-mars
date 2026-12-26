@@ -17,6 +17,10 @@
   <img src="https://raw.githubusercontent.com/bafolts/terraforming-mars/main/assets/expansion_icons/expansion_icon_escapeVelocity.png">
 </div>
 
+**This is a fork that is rebalancing the core cards.** The work is in the `rebal` branch, and `main` is an unchanged copy
+of [the original project](https://github.com/terraforming-mars/terraforming-mars). See [AGENTS.md](AGENTS.md#branches)
+for how the branches are managed.
+
 This is an open-source online implementation of the great board game Terraforming mars. **It is not affiliated
 with FryxGames, Asmodee Digital or Steam in any way.**
 
