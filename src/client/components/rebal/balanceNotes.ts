@@ -126,6 +126,19 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
       },
     ],
   },
+  {
+    title: 'Too weak with 2 players',
+    direction: 'buff',
+    description: 'These are cheaper in 2-player games only. Other games use the original.',
+    notes: [
+      {
+        card: CardName.URBANIZED_AREA,
+        version: '2652',
+        reason: 'It needs a space next to 2 cities, which is harder to find with 2 players. The results with 3 and 4 players disagree, so those games use the original.',
+        effects: [twoPlayers(-1.5), threePlayers(0.6), fourPlayers(-1.7)],
+      },
+    ],
+  },
 ];
 
 /** The games that the effects were measured in. */
