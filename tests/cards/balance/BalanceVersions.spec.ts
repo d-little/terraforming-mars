@@ -43,7 +43,7 @@ function filesUsingExactName(name: CardName): Array<string> {
 }
 
 // These hold card names, but not to compare them, or they compare base names.
-const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|balanceNotes\.ts$|ActiveCardsSortingOrder\.ts$|BuildBuildBuild\.ts$|Warmonger\.ts$|AmazonisEngineer\.ts$|MoonCards\.ts$|Spendable\.ts$|WildlifeSponsors\.ts$|StarVegas\.ts$/;
+const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|ActiveCardsSortingOrder\.ts$|BuildBuildBuild\.ts$|Warmonger\.ts$|AmazonisEngineer\.ts$|MoonCards\.ts$|Spendable\.ts$|WildlifeSponsors\.ts$|StarVegas\.ts$/;
 
 const SOURCES = fs.readdirSync('src', {recursive: true, encoding: 'utf8'})
   .filter((file) => /\.(ts|vue)$/.test(file) && !IGNORED_SOURCES.test(file))

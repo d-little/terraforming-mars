@@ -7,6 +7,13 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 import {uppercase} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too weak with 3 or 4 players
+ * reason: Its action is the same as that of Business Network, and it follows the same pattern: good with 2 players,
+ *   below average with more.
+ * effects: 2p +2.1, 3p -1.5, 4p -1.4
+ */
 export class InventorsGuild extends ActionCard implements IProjectCard {
   constructor() {
     super({

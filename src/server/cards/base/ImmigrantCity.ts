@@ -16,6 +16,14 @@ import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 import {MarsBoard} from '../../boards/MarsBoard';
 
+/**
+ * @rebal 2652
+ * group: Too weak
+ * reason: Most players keep it, and then do worse than average. A lower cost makes up for some of the production it
+ *   takes away.
+ * effects: 2p -3.7, 3-4p -3.2
+ * kept: 2p 75%, 3p 89%
+ */
 export class ImmigrantCity extends Card implements IProjectCard {
   constructor() {
     super({

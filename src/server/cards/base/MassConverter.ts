@@ -5,6 +5,12 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Six steps of energy production for a low cost. It still needs 5 science tags.
+ * effects: 2p +3.4, 3-4p +2.9
+ */
 export class MassConverter extends Card implements IProjectCard {
   constructor() {
     super({

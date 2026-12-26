@@ -25,6 +25,7 @@ import {CardType} from '../../common/cards/CardType';
 import {OneOrArray} from '../../common/utils/types';
 import {globalInitialize} from '../globalInitialize';
 import {allVersionNames} from '../cards/balance/CardVersions';
+import {readBalanceNotes} from '../cards/balance/BalanceNotes';
 import {newCard} from '../createCard';
 
 type Mutable<T> = {
@@ -247,3 +248,4 @@ fs.writeFileSync('src/genfiles/agendas.json', JSON.stringify(AgendaProcessor.jso
 fs.writeFileSync('src/genfiles/colonies.json', JSON.stringify(ColoniesProcessor.json, null, 2));
 fs.writeFileSync('src/genfiles/milestones.json', JSON.stringify(MilestoneProcessor.json, null, 2));
 fs.writeFileSync('src/genfiles/awards.json', JSON.stringify(AwardProcessor.json, null, 2));
+fs.writeFileSync('src/genfiles/rebal.json', JSON.stringify(readBalanceNotes(), null, 2));

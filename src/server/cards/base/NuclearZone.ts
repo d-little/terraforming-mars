@@ -7,6 +7,12 @@ import {CardName} from '../../../common/cards/CardName';
 import {AdjacencyBonus} from '../../ares/AdjacencyBonus';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Two temperature steps and a tile are worth more than the 2 VP it takes away. Only the cost changes.
+ * effects: 2p +4.4, 3-4p +3.7
+ */
 export class NuclearZone extends Card implements IProjectCard {
   constructor(
     name = CardName.NUCLEAR_ZONE,

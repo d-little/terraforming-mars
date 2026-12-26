@@ -8,6 +8,12 @@ import {AdjacencyBonus} from '../../ares/AdjacencyBonus';
 import {CardRenderer} from '../render/CardRenderer';
 import {max} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: It gives a tile, production, a point and a science tag for a low cost. Only the cost changes.
+ * effects: 2p +3.4, 3-4p +3.7
+ */
 export class NaturalPreserve extends Card implements IProjectCard {
   constructor(
     name = CardName.NATURAL_PRESERVE,

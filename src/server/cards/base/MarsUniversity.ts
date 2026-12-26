@@ -11,6 +11,14 @@ import {Priority} from '../../deferredActions/Priority';
 import {CardRenderer} from '../render/CardRenderer';
 import {ICard} from '../ICard';
 
+/**
+ * @rebal 2652
+ * group: Too strong with 2 players
+ * reason: Good with 2 players, and close to average with more. The increase is small because the card is only
+ *   slightly too strong.
+ * effects: 2p +3.1, 3p +0.7, 4p -0.3
+ * kept: 2p 96%, 3p 88%
+ */
 export class MarsUniversity extends Card implements IProjectCard {
   constructor() {
     super({

@@ -6,6 +6,12 @@ import {SpaceName} from '../../../common/boards/SpaceName';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too weak
+ * reason: An expensive card that does worse than average with any number of players.
+ * effects: 2p -2.1, 3-4p -1.7
+ */
 export class PhobosSpaceHaven extends Card implements IProjectCard {
   constructor() {
     super({

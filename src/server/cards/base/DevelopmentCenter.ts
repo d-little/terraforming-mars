@@ -5,6 +5,12 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong with 2 players
+ * reason: Another card that draws cards every generation, which is worth most with 2 players.
+ * effects: 2p +4.2, 3p +1.8, 4p -0.8
+ */
 export class DevelopmentCenter extends ActionCard implements IProjectCard {
   constructor() {
     super({

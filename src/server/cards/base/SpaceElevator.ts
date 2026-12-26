@@ -5,6 +5,12 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: It combines production, points and an action that turns steel into M€. Only the cost changes.
+ * effects: 2p +4.2, 3-4p +3.1
+ */
 export class SpaceElevator extends ActionCard implements IProjectCard {
   constructor() {
     super({

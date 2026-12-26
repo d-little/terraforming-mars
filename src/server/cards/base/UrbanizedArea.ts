@@ -13,6 +13,13 @@ import {Resource} from '../../../common/Resource';
 import {MarsBoard} from '../../boards/MarsBoard';
 import {Units} from '../../../common/Units';
 
+/**
+ * @rebal 2652
+ * group: Too weak with 2 players
+ * reason: It needs a space next to 2 cities, which is harder to find with 2 players. The results with 3 and 4 players
+ *   disagree, so those games use the original.
+ * effects: 2p -1.5, 3p +0.6, 4p -1.7
+ */
 export class UrbanizedArea extends Card implements IProjectCard {
   constructor() {
     super({

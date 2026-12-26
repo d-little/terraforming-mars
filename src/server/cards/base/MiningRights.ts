@@ -4,6 +4,12 @@ import {MiningCard} from './MiningCard';
 import {TileType} from '../../../common/TileType';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Equally strong with any number of players. Only the cost changes.
+ * effects: 2p +4.3, 3-4p +4.4
+ */
 export class MiningRights extends MiningCard {
   protected readonly title: string = 'Select a space with a steel or titanium bonus';
 

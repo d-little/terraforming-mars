@@ -13,6 +13,12 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 import {all, uppercase} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too weak with 2 players
+ * reason: It gains an animal for every new city, and there are usually fewer cities with 2 players.
+ * effects: 2p -2.1, 3p +0.1, 4p +2.5
+ */
 export class Pets extends Card implements IProjectCard {
   constructor() {
     super({

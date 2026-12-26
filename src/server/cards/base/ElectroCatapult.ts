@@ -6,6 +6,13 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {max} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Its action gives 7 M€ for one plant or steel, every generation. The action is unchanged, but the card takes
+ *   longer to pay back.
+ * effects: 2p +3.3, 3-4p +2.8
+ */
 export class ElectroCatapult extends ActionCard implements IProjectCard {
   constructor() {
     super({

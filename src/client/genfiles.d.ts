@@ -6,6 +6,11 @@ declare module '@/genfiles/cards.json' {
   export default cards;
 }
 
+declare module '@/genfiles/rebal.json' {
+  const notes: Array<import('@/common/cards/BalanceNote').BalanceNote>;
+  export default notes;
+}
+
 declare module '@/genfiles/milestones.json' {
   const milestones: Array<import('@/common/ma/ClientMilestoneAward').ClientMilestone>;
   export default milestones;
