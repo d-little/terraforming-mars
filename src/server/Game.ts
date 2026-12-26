@@ -19,6 +19,7 @@ import {LogMessageBuilder} from './logs/LogMessageBuilder';
 import {LogHelper} from './LogHelper';
 import {LogMessage} from '../common/logs/LogMessage';
 import {CardEvent, CardEventType} from './CardHistory';
+import {newGameStatistics} from './GameStatistics';
 import {milestoneManifest} from './milestones/Milestones';
 import {awardManifest} from './awards/Awards';
 import {PartyHooks} from './turmoil/parties/PartyHooks';
@@ -1144,10 +1145,19 @@ export class Game implements IGame, Logger {
     });
 
     Database.getInstance().saveGameResults(this.id, this.players.length, this.generation, this.gameOptions, scores);
+    const statistics = newGameStatistics(this);
     this.phase = Phase.END;
     const gameLoader = GameLoader.getInstance();
     await gameLoader.saveGame(this);
     gameLoader.completeGame(this);
+    if (statistics !== undefined) {
+      try {
+        await Database.getInstance().saveGameStatistics(statistics);
+      } catch (err) {
+        // The game itself is already saved, and its last save still has the card history.
+        console.error(`could not save statistics for ${this.id}`, err);
+      }
+    }
   }
 
   // Part of final greenery placement.

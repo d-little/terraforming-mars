@@ -2,6 +2,7 @@ import {IGame, Score} from '../IGame';
 import {GameOptions} from '../game/GameOptions';
 import {GameId, ParticipantId} from '../../common/Types';
 import {SerializedGame} from '../SerializedGame';
+import {GameStatistics} from '../GameStatistics';
 import {Session, SessionId} from '../auth/Session';
 
 export type GameIdLedger = {gameId: GameId, participantIds: Array<ParticipantId>}
@@ -85,6 +86,18 @@ export interface IDatabase {
      * @param scores an array of scores correlated to the player's corporation.
      */
     saveGameResults(gameId: GameId, players: number, generations: number, gameOptions: GameOptions, scores: Array<Score>): void;
+
+    /**
+     * Stores a finished game's statistics, replacing any stored earlier for the same game.
+     *
+     * They are kept when the game's saves are compressed or purged.
+     */
+    saveGameStatistics(statistics: GameStatistics): Promise<void>;
+
+    /**
+     * The statistics of every finished game, oldest first.
+     */
+    getGameStatistics(): Promise<Array<GameStatistics>>;
 
     /**
      * Deletes the last `rollbackCount` saves of the specified game.

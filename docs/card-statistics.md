@@ -21,12 +21,27 @@ The opening corporations, preludes and CEOs count as `drawn` or `declined`. The 
 
 The types are in `src/server/CardHistory.ts`. Events are added with `game.recordCards()`.
 
+## Statistics table
+
+When a game ends, the server copies its card history into the `game_statistics` table, with one row for each game. The table is separate from the saves, so compressing or purging saves does not affect it.
+
+| Column | Contents |
+| --- | --- |
+| `game_id` | The game |
+| `completed_time` | When the row was written |
+| `statistics` | JSON with the game options, the number of generations, the card history, and each player's corporations, score, final M€, place and cards left in hand |
+
+Storing the full history, rather than totals, means a new kind of total can also be worked out for old games. Player names are not stored, only player ids.
+
+Games that started before card history existed are not in the table. `LocalFilesystem` writes one file for each game in `db/files/statistics`. The type is in `src/server/GameStatistics.ts`.
+
 ## Things to know when reading the numbers
 
 - A draft pick is recorded when every player has picked, because picks can change until then. The last card of a draft is not a choice, so it has no `drafted` event.
 - `passed` counts each time a card is handed on, so one card can be passed several times in a draft.
 - `skipped` includes cards the player could not afford.
-- A card linked to Self-Replicating Robots leaves the hand without an event.
+- A card linked to Self-Replicating Robots leaves the hand without an event. If it is never played, it counts as left in hand.
+- Places ignore MarsBot, so the player's place in a game against MarsBot is always 1.
 - Corporations offered by Merger, CEOs offered by Lowell and Co-leadership, and preludes offered by Board of Directors and Gambling House are recorded only if they are played.
 - MarsBot's cards are not recorded.
 

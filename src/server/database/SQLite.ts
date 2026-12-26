@@ -7,6 +7,7 @@ import {IGame, Score} from '../IGame';
 import {GameOptions} from '../game/GameOptions';
 import {GameId, ParticipantId} from '../../common/Types';
 import {SerializedGame} from '../SerializedGame';
+import {GameStatistics} from '../GameStatistics';
 import {daysAgoToSeconds, stringToBoolean} from './utils';
 import {MultiMap} from 'mnemonist';
 import {Session, SessionId} from '../auth/Session';
@@ -63,6 +64,12 @@ export class SQLite implements IDatabase {
       game_id varchar not null,
       completed_time timestamp not null default (strftime('%s', 'now')),
       PRIMARY KEY (game_id))`);
+    await this.asyncRun(
+      `CREATE TABLE IF NOT EXISTS game_statistics(
+      game_id varchar not null,
+      completed_time timestamp not null default (strftime('%s', 'now')),
+      statistics text not null,
+      PRIMARY KEY (game_id))`);
     await this.asyncRun('DROP TABLE IF EXISTS purges');
 
     await this.asyncRun(
@@ -98,6 +105,18 @@ export class SQLite implements IDatabase {
       console.error('SQLite:saveGameResults', err);
       throw err;
     }
+  }
+
+  public async saveGameStatistics(statistics: GameStatistics): Promise<void> {
+    await this.asyncRun(
+      `INSERT INTO game_statistics (game_id, statistics) VALUES (?, ?)
+      ON CONFLICT (game_id) DO UPDATE SET statistics = excluded.statistics`,
+      [statistics.gameId, JSON.stringify(statistics)]);
+  }
+
+  public async getGameStatistics(): Promise<Array<GameStatistics>> {
+    const rows = await this.asyncAll<{statistics: string}>('SELECT statistics FROM game_statistics ORDER BY completed_time, rowid');
+    return rows.map((row) => JSON.parse(row.statistics));
   }
 
   public async getGame(gameId: GameId): Promise<SerializedGame> {

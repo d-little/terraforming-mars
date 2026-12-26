@@ -12,6 +12,7 @@ import {statusCode} from '../../src/common/http/statusCode';
 import {cast} from '@/common/utils/utils';
 import {SelectInitialCards} from '../../src/server/inputs/SelectInitialCards';
 import {AuthUser} from '@/server/server/auth/AuthUser';
+import {newGameStatistics} from '@/server/GameStatistics';
 import {DEFAULT_EXPANSIONS} from '@/common/cards/GameModule';
 
 // Removes any fields that have undefined values, and filters undefined from arrays.
@@ -415,6 +416,23 @@ export function describeDatabaseSuite<T extends ITestDatabase>(dtor: DatabaseTes
 
       const saveIds = await db.getSaveIds(game.id);
       expect(saveIds).has.members([0, 1, 2, 3]);
+    });
+
+    it('game statistics are stored once for each game', async () => {
+      const [game, player] = testGame(2);
+      await db.lastSaveGamePromise;
+      const statistics = newGameStatistics(game);
+      if (statistics === undefined) {
+        throw new Error('no card history');
+      }
+      const other = {...statistics, gameId: 'game-id-other' as GameId, completedTimeMs: statistics.completedTimeMs + 1000};
+      const updated = {...statistics, players: statistics.players.filter((p) => p.id === player.id)};
+
+      await db.saveGameStatistics(statistics);
+      await db.saveGameStatistics(other);
+      await db.saveGameStatistics(updated);
+
+      expect(stripUndefined(await db.getGameStatistics())).deep.eq(stripUndefined([updated, other]));
     });
 
     if (dtor.omit?.sessions !== true) {

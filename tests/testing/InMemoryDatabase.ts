@@ -1,6 +1,7 @@
 import {IGame, Score} from '../../src/server/IGame';
 import {GameOptions} from '../../src/server/game/GameOptions';
 import {SerializedGame} from '../../src/server/SerializedGame';
+import {GameStatistics} from '../../src/server/GameStatistics';
 import {GameIdLedger, IDatabase} from '../../src/server/database/IDatabase';
 import {GameId, ParticipantId} from '../../src/common/Types';
 import {Session, SessionId} from '../../src/server/auth/Session';
@@ -8,6 +9,7 @@ import {Clock} from '../../src/common/Timer';
 
 export class InMemoryDatabase implements IDatabase {
   public games: Map<GameId, Array<SerializedGame | undefined>> = new Map();
+  public gameStatistics: Map<GameId, GameStatistics> = new Map();
   protected completedGames: Map<GameId, Date> = new Map();
   protected sessions: Map<SessionId, Session> = new Map();
   private clock: Clock;
@@ -78,6 +80,13 @@ export class InMemoryDatabase implements IDatabase {
   }
   saveGameResults(_gameId: GameId, _players: number, _generations: number, _gameOptions: GameOptions, _scores: Score[]): void {
     throw new Error('Method not implemented.');
+  }
+  saveGameStatistics(statistics: GameStatistics): Promise<void> {
+    this.gameStatistics.set(statistics.gameId, statistics);
+    return Promise.resolve();
+  }
+  getGameStatistics(): Promise<Array<GameStatistics>> {
+    return Promise.resolve(Array.from(this.gameStatistics.values()));
   }
   loadCloneableGame(gameId: GameId): Promise<SerializedGame> {
     return this.getGameVersion(gameId, 0);

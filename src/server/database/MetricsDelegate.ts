@@ -4,6 +4,7 @@ import {IGame, Score} from '../IGame';
 import {GameOptions} from '../game/GameOptions';
 import {GameId, ParticipantId} from '../../common/Types';
 import {SerializedGame} from '../SerializedGame';
+import {GameStatistics} from '../GameStatistics';
 import {Session, SessionId} from '../auth/Session';
 
 // Operation names that get routed to `maintenanceLatency` instead of `operationLatency`. These are
@@ -114,6 +115,14 @@ export class MetricsDelegate implements IDatabase {
 
   saveGameResults(gameId: GameId, players: number, generations: number, gameOptions: GameOptions, scores: Array<Score>): void {
     this.delegate.saveGameResults(gameId, players, generations, gameOptions, scores);
+  }
+
+  saveGameStatistics(statistics: GameStatistics): Promise<void> {
+    return withDatabaseMetrics('saveGameStatistics', () => this.delegate.saveGameStatistics(statistics));
+  }
+
+  getGameStatistics(): Promise<Array<GameStatistics>> {
+    return withDatabaseMetrics('getGameStatistics', () => this.delegate.getGameStatistics());
   }
 
   deleteGameNbrSaves(gameId: GameId, rollbackCount: number): Promise<void> {

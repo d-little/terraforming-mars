@@ -5,6 +5,7 @@ import {IGame, Score} from '../IGame';
 import {GameOptions} from '../game/GameOptions';
 import {GameId, ParticipantId, isGameId, safeCast} from '../../common/Types';
 import {SerializedGame} from '../SerializedGame';
+import {GameStatistics} from '../GameStatistics';
 import {daysAgoToSeconds, stringToBoolean, stringToNumber} from './utils';
 import {GameIdLedger} from './IDatabase';
 import {Session, SessionId} from '../auth/Session';
@@ -31,7 +32,7 @@ type SaveRow = {
   options: string,
 };
 
-export const POSTGRESQL_TABLES = ['game', 'games', 'game_results', 'participants', 'completed_game', 'session'] as const;
+export const POSTGRESQL_TABLES = ['game', 'games', 'game_results', 'participants', 'completed_game', 'game_statistics', 'session'] as const;
 
 const POSTGRES_TRIM_COUNT = stringToNumber(process.env.POSTGRES_TRIM_COUNT, 10);
 const DB_COMPRESS_ON_WRITE = stringToBoolean(process.env.DB_COMPRESS_ON_WRITE, false);
@@ -157,6 +158,12 @@ export class PostgreSQL implements IDatabase {
     CREATE TABLE IF NOT EXISTS completed_game(
       game_id varchar not null,
       completed_time timestamp default now(),
+      PRIMARY KEY (game_id));
+
+    CREATE TABLE IF NOT EXISTS game_statistics(
+      game_id varchar not null,
+      completed_time timestamp default now() not null,
+      statistics text not null,
       PRIMARY KEY (game_id));
 
     CREATE TABLE IF NOT EXISTS session(
@@ -327,6 +334,18 @@ export class PostgreSQL implements IDatabase {
         throw err;
       }
     });
+  }
+
+  public async saveGameStatistics(statistics: GameStatistics): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO game_statistics (game_id, statistics) VALUES ($1, $2)
+      ON CONFLICT (game_id) DO UPDATE SET statistics = excluded.statistics`,
+      [statistics.gameId, JSON.stringify(statistics)]);
+  }
+
+  public async getGameStatistics(): Promise<Array<GameStatistics>> {
+    const res = await this.pool.query<{statistics: string}>('SELECT statistics FROM game_statistics ORDER BY completed_time');
+    return res.rows.map((row) => JSON.parse(row.statistics));
   }
 
   // Not part of IDatabase: a PostgreSQL-only helper, invisible to MetricsDelegate. Instrumented

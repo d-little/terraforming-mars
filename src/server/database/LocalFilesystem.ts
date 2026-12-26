@@ -3,6 +3,7 @@ import {IGame, Score} from '../IGame';
 import {GameOptions} from '../game/GameOptions';
 import {GameId, isGameId, ParticipantId} from '../../common/Types';
 import {SerializedGame} from '../SerializedGame';
+import {GameStatistics} from '../GameStatistics';
 import {Dirent, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync} from 'fs';
 import {Session, SessionId} from '../auth/Session';
 import {toID} from '../../common/utils/utils';
@@ -15,6 +16,7 @@ export class LocalFilesystem implements IDatabase {
   private readonly historyFolder: string;
   private readonly completedFolder: string;
   private readonly sessionsFolder: string;
+  private readonly statisticsFolder: string;
   public static quiet: boolean = false;
 
   constructor(dbFolder: string = defaultDbFolder) {
@@ -22,11 +24,12 @@ export class LocalFilesystem implements IDatabase {
     this.historyFolder = path.resolve(dbFolder, 'history');
     this.completedFolder = path.resolve(dbFolder, 'completed');
     this.sessionsFolder = path.resolve(dbFolder, 'sessions');
+    this.statisticsFolder = path.resolve(dbFolder, 'statistics');
   }
 
   public initialize(): Promise<void> {
     console.log(`Starting local database at ${this.dbFolder}`);
-    const dirs = [this.dbFolder, this.historyFolder, this.completedFolder, this.sessionsFolder];
+    const dirs = [this.dbFolder, this.historyFolder, this.completedFolder, this.sessionsFolder, this.statisticsFolder];
     for (const folder of dirs) {
       if (!existsSync(folder)) {
         mkdirSync(folder);
@@ -143,6 +146,18 @@ export class LocalFilesystem implements IDatabase {
     const obj = {gameId, players, generations, gameOptions, scores};
     const text = JSON.stringify(obj, null, 2);
     writeFileSync(this.completedFilename(gameId), text);
+  }
+
+  saveGameStatistics(statistics: GameStatistics): Promise<void> {
+    writeFileSync(path.resolve(this.statisticsFolder, `${statistics.gameId}.json`), JSON.stringify(statistics, null, 2));
+    return Promise.resolve();
+  }
+
+  getGameStatistics(): Promise<Array<GameStatistics>> {
+    const statistics = readdirSync(this.statisticsFolder)
+      .map((filename): GameStatistics => JSON.parse(readFileSync(path.resolve(this.statisticsFolder, filename)).toString()))
+      .sort((a, b) => a.completedTimeMs - b.completedTimeMs);
+    return Promise.resolve(statistics);
   }
 
   markFinished(_gameId: GameId): Promise<void> {
