@@ -1,0 +1,129 @@
+import {CardName} from '@/common/cards/CardName';
+import {BalanceVersion} from '@/common/cards/CardVersion';
+
+/**
+ * How much being offered the card in the opening hand changed the share of opponents a player beat, in percentage points,
+ * after allowing for player ratings. Zero is an average card.
+ */
+export type Effect = {players: string, points: number, margin?: number};
+
+export type BalanceNote = {
+  card: CardName,
+  version: BalanceVersion,
+  /** Describes a change to the text of the card, which is too long for the table. */
+  textChange?: string,
+  reason: string,
+  effects: ReadonlyArray<Effect>,
+  /** How often players kept the card when it was in their opening hand, in percent, by number of players. */
+  kept?: Readonly<Record<number, number>>,
+};
+
+export type BalanceGroup = {title: string, description: string, notes: ReadonlyArray<BalanceNote>};
+
+// The margins are for 95% confidence. They were estimated for each player count, not for each card.
+const twoPlayers = (points: number): Effect => ({players: '2 players', points});
+const threePlayers = (points: number): Effect => ({players: '3 players', points, margin: 1});
+const fourPlayers = (points: number): Effect => ({players: '4 players', points, margin: 2.5});
+const threeOrFour = (points: number): Effect => ({players: '3 or 4 players', points});
+
+/** Why each card changed. What changed comes from the cards themselves. */
+export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
+  {
+    title: 'Too strong',
+    description: 'These cost more in every game.',
+    notes: [
+      {
+        card: CardName.EARTH_CATAPULT,
+        version: '2652',
+        reason: 'The strongest core card measured, and almost everyone who is dealt it keeps it. Its discount is untouched, so it will probably still be a strong card.',
+        effects: [twoPlayers(9.9), threeOrFour(9.3)],
+        kept: {2: 99, 3: 97},
+      },
+      {
+        card: CardName.RESEARCH_OUTPOST,
+        version: '2652',
+        reason: 'A discount, a city and a science tag in one card. Only the cost changes, so it still does all three.',
+        effects: [twoPlayers(6.7), threeOrFour(7.0)],
+        kept: {2: 100, 3: 99},
+      },
+      {
+        card: CardName.ADVANCED_ALLOYS,
+        version: '2652',
+        reason: 'It costs more but keeps its science tag, so it still helps to play other science cards.',
+        effects: [twoPlayers(6.6), threeOrFour(5.4)],
+        kept: {2: 98, 3: 95},
+      },
+    ],
+  },
+  {
+    title: 'Too weak',
+    description: 'These are cheaper or easier to play in every game.',
+    notes: [
+      {
+        card: CardName.IMMIGRANT_CITY,
+        version: '2652',
+        reason: 'A trap: most players keep it, and then do worse than average. A lower cost makes up for some of the production it takes away.',
+        effects: [twoPlayers(-3.7), threeOrFour(-3.2)],
+        kept: {2: 75, 3: 89},
+      },
+      {
+        card: CardName.UNDERGROUND_CITY,
+        version: '2652',
+        textChange: 'Lose 1 energy production, not 2',
+        reason: 'Needing 2 energy production can make it slow to play. Now it needs only 1. The change is based on games with 3 or 4 players, and applies to every game.',
+        effects: [threeOrFour(-2.2)],
+      },
+    ],
+  },
+  {
+    title: 'Too weak with 3 or 4 players',
+    description: 'These are cheaper, except in 2-player games, where the original is already good enough.',
+    notes: [
+      {
+        card: CardName.BUSINESS_NETWORK,
+        version: '2652',
+        reason: 'It is close to average with 2 players, and below average with 3 or 4.',
+        effects: [twoPlayers(0.8), threePlayers(-1.3), fourPlayers(-3.3)],
+      },
+      {
+        card: CardName.INVENTORS_GUILD,
+        version: '2652',
+        reason: 'Its action is the same as that of Business Network, and it follows the same pattern: good with 2 players, below average with more.',
+        effects: [twoPlayers(2.1), threePlayers(-1.5), fourPlayers(-1.4)],
+      },
+    ],
+  },
+  {
+    title: 'Too strong with 2 players',
+    description: 'These cost more in 2-player games only. Other games use the original.',
+    notes: [
+      {
+        card: CardName.AI_CENTRAL,
+        version: '2652',
+        reason: 'One of the strongest cards with 2 players. It is above average with 3 as well, but not with 4, so for now it changes only where the problem is clear.',
+        effects: [twoPlayers(8.0), threePlayers(3.4), fourPlayers(-1.1)],
+        kept: {2: 96, 3: 87},
+      },
+      {
+        card: CardName.DEVELOPMENT_CENTER,
+        version: '2652',
+        reason: 'Another card that draws cards every generation, which is worth most with 2 players.',
+        effects: [twoPlayers(4.2), threePlayers(1.8), fourPlayers(-0.8)],
+      },
+      {
+        card: CardName.MARS_UNIVERSITY,
+        version: '2652',
+        reason: 'Good with 2 players, and close to average with more. The increase is smaller because the card is less far off.',
+        effects: [twoPlayers(3.1), threePlayers(0.7), fourPlayers(-0.3)],
+        kept: {2: 96, 3: 88},
+      },
+    ],
+  },
+];
+
+/** The games that the effects were measured in. */
+export const SAMPLES: ReadonlyArray<{players: number, games: number, margin?: number}> = [
+  {players: 2, games: 245_652},
+  {players: 3, games: 29_099, margin: 1},
+  {players: 4, games: 3_055, margin: 2.5},
+];

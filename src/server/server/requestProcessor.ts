@@ -128,6 +128,7 @@ const handlers: Map<string, IHandler> = new Map(
     [paths.AUTH_GOOGLE_START, AuthGoogleStart.INSTANCE],
     [paths.NEW_GAME, ServeApp.INSTANCE],
     [paths.PLAYER, ServeApp.INSTANCE],
+    [paths.REBAL, ServeApp.INSTANCE],
     [paths.PLAYER_INPUT, PlayerInput.INSTANCE],
     [paths.API_PROFILE, ApiProfile.INSTANCE],
     [paths.RESET, Reset.INSTANCE],

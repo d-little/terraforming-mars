@@ -40,6 +40,7 @@
       <AdminHome v-else-if="screen === 'admin'" />
       <LoginHome v-else-if="screen === 'login-home'" />
       <Help v-else-if="screen === 'help'" />
+      <RebalancedCards v-else-if="screen === 'rebal'" />
     </div>
     <div class="notice" v-i18n>
       Not affiliated with FryxGames, Asmodee Digital or Steam in any way.
@@ -61,6 +62,7 @@ const Help = defineAsyncComponent(() => import('@/client/components/help/Help.vu
 const LoginHome = defineAsyncComponent(() => import('@/client/components/auth/LoginHome.vue'));
 const LoadGameForm = defineAsyncComponent(() => import('@/client/components/LoadGameForm.vue'));
 const PlayerHome = defineAsyncComponent(() => import('@/client/components/PlayerHome.vue'));
+const RebalancedCards = defineAsyncComponent(() => import('@/client/components/rebal/RebalancedCards.vue'));
 const SpectatorHome = defineAsyncComponent(() => import('@/client/components/SpectatorHome.vue'));
 const StartScreen = defineAsyncComponent(() => import('@/client/components/StartScreen.vue'));
 import {$t, setTranslationContext} from '@/client/directives/i18n';
@@ -86,6 +88,7 @@ type Screen = 'admin' |
             'load' |
             'login-home' |
             'player-home' |
+            'rebal' |
             'spectator-home' |
             'start-screen' |
             'the-end';
@@ -146,6 +149,7 @@ export default defineComponent({
     GamesOverview,
     CardList,
     Help,
+    RebalancedCards,
     AdminHome,
     LoginHome,
   },
@@ -323,6 +327,8 @@ export default defineComponent({
       app.screen = 'cards';
     } else if (currentPathname === paths.HELP) {
       app.screen = 'help';
+    } else if (currentPathname === paths.REBAL) {
+      app.screen = 'rebal';
     } else if (currentPathname === paths.SPECTATOR) {
       app.updateSpectator();
     } else if (currentPathname === paths.ADMIN) {

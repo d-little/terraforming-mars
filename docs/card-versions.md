@@ -34,6 +34,8 @@ Players see only "Algae", with a ∆ mark that shows what changed.
 
 The cards page, `/cards`, shows every version beside the original, with a label saying which it is. A version that puts the original values back isn't shown. Its "All cards" button switches to "Rebalanced only", which leaves only cards with more than one version. A search or filter that matches one version then shows them all. The choice is kept in the page's link.
 
+The `/rebal` page lists every change, when it applies and why. The create game page links to it. The values come from the cards. The reasons and the play data are in `src/client/components/rebal/balanceNotes.ts`.
+
 ## Options for a new game
 
 | Rebalanced cards | Adjust for player count | Cards used |
@@ -52,7 +54,8 @@ A predefined game uses the cards of the game it copies, whatever is selected.
 2. Add the card's changes under that release in `src/server/cards/balance/CardVersions.ts`. List every difference from the original card, not from the previous release. If the printed text or icons should change, include them in `metadata`.
 3. Run `npx tsx src/server/tools/publish_balance.ts`, and commit the file it writes in `src/server/cards/balance/history/`.
 4. Run `npm run make:cards`, so that the client knows the new version.
-5. Run `tests/cards/balance/BalanceVersions.spec.ts`.
+5. Explain the change in `src/client/components/rebal/balanceNotes.ts`, for the `/rebal` page.
+6. Run `tests/cards/balance/BalanceVersions.spec.ts` and `tests/client/components/rebal/RebalancedCards.spec.ts`.
 
 A version can change a card's data, such as its cost, tags, requirements and `behavior`. A card with its own code, such as Sabotage, needs a code change for anything that code decides.
 

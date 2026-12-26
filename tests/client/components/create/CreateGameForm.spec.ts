@@ -80,6 +80,7 @@ describe('CreateGameForm', () => {
       releases['2652'] = 'Test';
       const wrapper = shallowMount(CreateGameForm, {...globalConfig});
       expect(wrapper.find('#balancePlayerCount-checkbox').exists()).is.true;
+      expect(wrapper.find('label[for="rebalanced-checkbox"] a').attributes('href')).eq('rebal');
       await wrapper.find('#rebalanced-checkbox').setValue(false);
       expect(wrapper.find('#balancePlayerCount-checkbox').exists()).is.false;
       await wrapper.find('#rebalanced-checkbox').setValue(true);

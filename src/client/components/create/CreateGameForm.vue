@@ -266,7 +266,7 @@
             <template v-if="hasRebalancedCards">
               <input type="checkbox" v-model="rebalancedCards" id="rebalanced-checkbox">
               <label for="rebalanced-checkbox">
-                <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>
+                <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>&nbsp;<a href="rebal" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
               </label>
               <template v-if="rebalancedCards">
                 <input type="checkbox" v-model="balanceForPlayerCount" id="balancePlayerCount-checkbox">
