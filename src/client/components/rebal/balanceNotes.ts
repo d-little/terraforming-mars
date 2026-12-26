@@ -78,6 +78,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Needing 2 energy production can make it slow to play. Now it needs only 1. The change is based on games with 3 or 4 players, and applies to every game.',
         effects: [threeOrFour(-2.2)],
       },
+      {
+        card: CardName.COLONIZER_TRAINING_CAMP,
+        version: '2652',
+        reason: 'A little below average with any number of players, so the decrease is the smallest possible.',
+        effects: [twoPlayers(-1.5), threeOrFour(-1.2)],
+      },
     ],
   },
   {
