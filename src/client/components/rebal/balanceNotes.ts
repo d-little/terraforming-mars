@@ -124,6 +124,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Strong with 2 players and less so with more, so the increase is the smallest possible.',
         effects: [twoPlayers(3.4), threeOrFour(2.2)],
       },
+      {
+        card: CardName.PSYCHROPHILES,
+        version: '2652',
+        reason: 'It is above average with any number of players. It is so cheap that 1 M€ is already a clear change.',
+        effects: [twoPlayers(3.0), threeOrFour(1.9)],
+      },
     ],
   },
   {

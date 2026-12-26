@@ -31,6 +31,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Electro Catapult | Cost 17 → 19 | Same |
 | Media Group | Cost 6 → 8 | Same |
 | Olympus Conference | Cost 10 → 11 | Same |
+| Psychrophiles | Cost 2 → 3 | Same |
 
 ## Names
 

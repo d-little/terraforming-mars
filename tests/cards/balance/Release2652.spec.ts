@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {Payment} from '@/common/inputs/Payment';
 import {SelectCard} from '@/server/inputs/SelectCard';
 import {DarksideObservatory} from '@/server/cards/moon/DarksideObservatory';
 import {NanotechIndustries} from '@/server/cards/moon/NanotechIndustries';
@@ -44,6 +45,7 @@ describe('balance release 2652', () => {
     {name: CardName.ELECTRO_CATAPULT, cost: 19, cost2p: 19},
     {name: CardName.MEDIA_GROUP, cost: 8, cost2p: 8},
     {name: CardName.OLYMPUS_CONFERENCE, cost: 11, cost2p: 11},
+    {name: CardName.PSYCHROPHILES, cost: 3, cost2p: 3},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -115,5 +117,15 @@ describe('balance release 2652', () => {
     player.playedCards.remove(nanotechIndustries);
     new DarksideObservatory().action(player);
     expect(olympusConference.resourceCount).eq(1);
+  });
+
+  it('Psychrophiles can pay for plant cards', () => {
+    const [/* game */, player] = testGame(3);
+    const psychrophiles = cardIn2652(CardName.PSYCHROPHILES, 3);
+    player.playedCards.push(psychrophiles);
+    psychrophiles.resourceCount = 2;
+    expect(player.getSpendable('microbes')).eq(2);
+    player.pay(Payment.of({microbes: 1}));
+    expect(psychrophiles.resourceCount).eq(1);
   });
 });

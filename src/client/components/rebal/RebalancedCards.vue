@@ -2,7 +2,7 @@
   <div class="rebal">
     <h1>Rebalanced cards</h1>
     <p class="rebal-lead">
-      {{ allNotes.length }} core cards have a new version. The records of about 278,000 online games suggest that each was too strong or too weak, some of them only with a certain number of players.
+      {{ allNotes.length }} cards have a new version. The records of about 278,000 online games suggest that each was too strong or too weak, some of them only with a certain number of players.
       The original cards are still there: every new game can choose which to use.
     </p>
 

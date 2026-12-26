@@ -124,6 +124,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.OLYMPUS_CONFERENCE]: {
     general: {'2652': {cost: 11}},
   },
+  [CardName.PSYCHROPHILES]: {
+    general: {'2652': {cost: 3}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
