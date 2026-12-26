@@ -201,6 +201,14 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(1.8), threePlayers(-0.7), fourPlayers(-2.3)],
         kept: {2: 56, 3: 18},
       },
+      {
+        card: CardName.SABOTAGE,
+        version: '2652',
+        textChange: 'You also gain 2 M€',
+        reason: 'It takes resources from one opponent, which also helps every other player. Now you gain something yourself.',
+        effects: [twoPlayers(0.8), threePlayers(-1.8), fourPlayers(-1.2)],
+        kept: {2: 86, 3: 25},
+      },
     ],
   },
   {

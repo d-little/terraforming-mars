@@ -42,6 +42,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Colonizer Training Camp | Cost 8 → 7 | Same |
 | Urbanized Area | Original | Cost 10 → 8 |
 | Hackers | -1 VP → 0 VP | Original |
+| Sabotage | You also gain 2 M€ | Original |
 
 ## Names
 
