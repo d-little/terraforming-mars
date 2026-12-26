@@ -6,6 +6,7 @@ import {Response} from '../Response';
 import {SessionId} from '../auth/Session';
 import {GameLoader} from '../database/GameLoader';
 import {ApiCardStatistics} from '../routes/ApiCardStatistics';
+import {ApiCardTotals} from '../routes/ApiCardTotals';
 import {ApiCloneableGame} from '../routes/ApiCloneableGame';
 import {ApiCreateGame} from '../routes/ApiCreateGame';
 import {ApiGame} from '../routes/ApiGame';
@@ -98,6 +99,7 @@ const handlers: Map<string, IHandler> = new Map(
     ['', ServeApp.INSTANCE],
     [paths.ADMIN, ServeApp.INSTANCE],
     [paths.API_CARD_STATISTICS, ApiCardStatistics.INSTANCE],
+    [paths.API_CARD_TOTALS, ApiCardTotals.INSTANCE],
     [paths.API_CLONEABLEGAME, ApiCloneableGame.INSTANCE],
     [paths.API_CREATEGAME, ApiCreateGame.INSTANCE],
     [paths.API_GAME, ApiGame.INSTANCE],
@@ -134,6 +136,7 @@ const handlers: Map<string, IHandler> = new Map(
     [paths.RESET, Reset.INSTANCE],
     [paths.SPECTATOR, ServeApp.INSTANCE],
     ['sw.js', ServeAsset.INSTANCE],
+    [paths.STATISTICS, ServeApp.INSTANCE],
     [paths.THE_END, ServeApp.INSTANCE],
   ],
 );

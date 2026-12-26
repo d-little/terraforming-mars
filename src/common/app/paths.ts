@@ -1,6 +1,7 @@
 export const paths = {
   ADMIN: 'admin',
   API_CARD_STATISTICS: 'api/card-statistics',
+  API_CARD_TOTALS: 'api/card-totals',
   API_CLONEABLEGAME: 'api/cloneablegame',
   API_CREATEGAME: 'api/creategame',
   API_GAME: 'api/game',
@@ -35,5 +36,6 @@ export const paths = {
   REBAL: 'rebal',
   RESET: 'reset',
   SPECTATOR: 'spectator',
+  STATISTICS: 'statistics',
   THE_END: 'the-end',
 } as const;

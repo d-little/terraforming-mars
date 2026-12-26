@@ -55,6 +55,17 @@ Useful totals for each card, best worked out separately for each version and num
 | Play rate | `played` ÷ `bought` | A low rate suggests requirements that are hard to meet. Leave out cards that were `drawn` |
 | Score difference | Average `score_difference` where `played` is 1 | How players who played the card did. Strong players may simply prefer it, so this is a link and not a cause |
 
+## Statistics page
+
+`/statistics` shows every card's results, and suggests what to rebalance next. It has two kinds of data:
+
+- **Online games** are a snapshot in `src/client/components/statistics/onlineStatistics.json`, with totals for each card and nothing about players or games. To update it, run `npm run make:cards` and then `uv run scripts/refresh_statistics.py`. It downloads about 770 MB from [TFMStats](https://www.tfmstats.com/), and win rates from [terraforming-mars-dataset](https://github.com/RuneDK93/terraforming-mars-dataset). Commit the new file.
+- **This server's games** come from the statistics table through `/api/card-totals`, so they are always up to date. Unlike the CSV file, anyone can read these totals, so they never identify a game or player. Only games with 2 to 4 players count, and not those against MarsBot.
+
+The online effect of a card compares the players who were dealt it at the start with everyone else. It is the share of opponents they beat, less the average share for players with the same rating advantage. Games count if they have drafting and Corporate Era and are not friendly games.
+
+The rules for suggestions are the constants at the top of `src/client/components/statistics/suggestions.ts`. A card that is already rebalanced for a number of players is not suggested again for it. The online data only describes original cards, so it can't show whether a rebalanced version works.
+
 ## Things to know when reading the numbers
 
 - A draft pick is recorded when every player has picked, because picks can change until then. The last card of a draft is not a choice, so it has no `drafted` event.

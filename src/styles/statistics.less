@@ -1,0 +1,105 @@
+.statistics {
+  max-width: 1180px;
+  padding: 10px 0 60px;
+  color: #ddd;
+  font-family: Ubuntu, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+
+  h2 {
+    margin: 48px 0 12px;
+  }
+
+  h3 {
+    margin: 32px 0 4px;
+    color: #ffcc64;
+  }
+
+  p,
+  ul {
+    max-width: 800px;
+    margin: 0 0 16px;
+  }
+
+  ul {
+    padding-left: 22px;
+    list-style: disc outside;
+  }
+
+  li {
+    margin-top: 8px;
+  }
+
+  .statistics-lead {
+    font-size: 21px;
+  }
+
+  .statistics-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 6px 20px 6px 0;
+    border-bottom: 1px solid #555;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    color: #aaa;
+    font-weight: normal;
+    vertical-align: bottom;
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        color: #fff;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .statistics-number {
+    text-align: right;
+  }
+
+  tbody .statistics-number {
+    white-space: nowrap;
+  }
+
+  .statistics-change {
+    color: #ffcc64;
+    white-space: nowrap;
+  }
+
+  .statistics-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    margin-bottom: 16px;
+
+    select,
+    input {
+      margin-left: 6px;
+      padding: 4px 8px;
+      font-size: 16px;
+    }
+  }
+}
