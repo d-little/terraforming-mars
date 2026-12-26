@@ -85,6 +85,11 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.MARS_UNIVERSITY]: {
     players: {2: {'2652': {cost: 10}}},
   },
+  [CardName.HACKERS]: {
+    general: {'2652': {victoryPoints: 0}},
+    // The original card is already strong enough with 2 players.
+    players: {2: {'2652': {}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

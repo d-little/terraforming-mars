@@ -1,5 +1,6 @@
 import {ICard} from '../../cards/ICard';
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {IPlayer} from '../../IPlayer';
 import {IAward} from '../IAward';
 
@@ -13,7 +14,7 @@ export class Warmonger implements IAward {
 
   // Public for testing
   public static include(card: ICard) {
-    if (Warmonger.attackCards.includes(card.name)) {
+    if (Warmonger.attackCards.includes(baseCardName(card.name))) {
       return true;
     }
     return Warmonger.autoInclude(card);

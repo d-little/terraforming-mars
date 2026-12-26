@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {Warmonger} from '@/server/awards/terraCimmeria/Warmonger';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +24,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.HACKERS, cost: 3, cost2p: 3},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +51,15 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Hackers counts for Warmonger', () => {
+    expect(Warmonger.include(cardIn2652(CardName.HACKERS, 3))).is.true;
+  });
+
+  it('Hackers costs no VP', () => {
+    const [/* game */, player] = testGame(3);
+    expect(cardIn2652(CardName.HACKERS, 3).getVictoryPoints(player)).eq(0);
+    expect(cardIn2652(CardName.HACKERS, 2).getVictoryPoints(player)).eq(-1);
   });
 });
