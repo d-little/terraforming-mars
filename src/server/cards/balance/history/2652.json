@@ -123,7 +123,7 @@
 "Martian Rails": {"version":"original","type":"active","cost":13,"tags":["building"],"requirements":[]},
 "Mass Converter": {"version":"original","type":"active","cost":8,"tags":["science","power"],"requirements":[{"tag":"science","count":5}],"behavior":{"production":{"energy":6}},"text":"Requires 5 science tags. Increase your energy production 6 steps."},
 "Media Archives": {"version":"original","type":"automated","cost":8,"tags":["earth"],"requirements":[],"behavior":{"stock":{"megacredits":{"eventsPlayed":true,"all":true}}},"text":"Gain 1 M€ for each event EVER PLAYED by all players."},
-"Media Group": {"version":"original","type":"active","cost":6,"tags":["earth"],"requirements":[]},
+"Media Group": {"version":"2652","type":"active","cost":8,"tags":["earth"],"requirements":[],"changes":{"cost":8}},
 "Medical Lab": {"version":"original","type":"automated","cost":13,"tags":["science","building"],"requirements":[],"victoryPoints":1,"behavior":{"production":{"megacredits":{"tag":"building","per":2}}},"text":"Increase your M€ production 1 step for every 2 building tags you have, including this."},
 "Methane From Titan": {"version":"original","type":"automated","cost":28,"tags":["jovian","space"],"requirements":[{"oxygen":2,"count":2}],"victoryPoints":2,"behavior":{"production":{"heat":2,"plants":2}},"text":"Requires 2% oxygen. Increase your heat production 2 steps and your plant production 2 steps."},
 "Micro-Mills": {"version":"original","type":"automated","cost":3,"tags":[],"requirements":[],"behavior":{"production":{"heat":1}},"text":"Increase your heat production 1 step."},

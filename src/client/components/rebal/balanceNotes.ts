@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.MEDIA_GROUP,
+        version: '2652',
+        reason: 'It used to pay for itself after two events. Now it takes three.',
+        effects: [twoPlayers(3.9), threeOrFour(2.7)],
+      },
     ],
   },
   {
