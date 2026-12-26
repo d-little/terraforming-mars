@@ -126,6 +126,20 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
       },
     ],
   },
+  {
+    title: 'Too weak with 2 players',
+    direction: 'buff',
+    description: 'These are cheaper in 2-player games only. Other games use the original.',
+    notes: [
+      {
+        card: CardName.PROTECTED_HABITATS,
+        version: '2652',
+        reason: 'Almost everyone who is dealt it keeps it, and then does worse than average with 2 players. With more it is about average.',
+        effects: [twoPlayers(-1.9), threeOrFour(-0.1)],
+        kept: {2: 94, 3: 89},
+      },
+    ],
+  },
 ];
 
 /** The games that the effects were measured in. */

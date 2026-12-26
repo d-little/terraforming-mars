@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {WildlifeSponsors} from '@/server/cards/community/WildlifeSponsors';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +24,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.PROTECTED_HABITATS, cost: 5, cost2p: 3},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +51,16 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Protected Habitats protects plants and shows an animal', () => {
+    const [/* game */, player, player2] = testGame(2);
+    const card = cardIn2652(CardName.PROTECTED_HABITATS, 2);
+    expect(player.plantsAreProtected()).is.false;
+    player.playedCards.push(card);
+
+    expect(player.plantsAreProtected()).is.true;
+    expect(player2.plantsAreProtected()).is.false;
+    expect(WildlifeSponsors.hasAnimalIcon(card)).is.true;
   });
 });

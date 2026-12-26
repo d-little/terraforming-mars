@@ -32,6 +32,7 @@ function filesUsingExactName(name: CardName): Array<string> {
     .filter(({text}) => {
       const rest = text
         .replaceAll(`name: CardName.${key},`, '')
+        .replaceAll(`.cardName(CardName.${key})`, '')
         .replaceAll(new RegExp(`\\[TileType\\.\\w+\\]: CardName\\.${key},`, 'g'), '')
         .replaceAll(new RegExp(`(tableau|playedCards)\\.(has|get)\\(CardName\\.${key}\\)`, 'g'), '');
       return new RegExp(`CardName\\.${key}\\b`).test(rest);
@@ -40,7 +41,7 @@ function filesUsingExactName(name: CardName): Array<string> {
 }
 
 // These hold card names, but not to compare them, or they compare base names.
-const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|balanceNotes\.ts$|ActiveCardsSortingOrder\.ts$/;
+const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|balanceNotes\.ts$|ActiveCardsSortingOrder\.ts$|WildlifeSponsors\.ts$/;
 
 const SOURCES = fs.readdirSync('src', {recursive: true, encoding: 'utf8'})
   .filter((file) => /\.(ts|vue)$/.test(file) && !IGNORED_SOURCES.test(file))
