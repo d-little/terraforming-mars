@@ -1,6 +1,7 @@
 import {Card, productionBoxWithBonusResource} from '../Card';
 import {CardMetadata} from '../../../common/cards/CardMetadata';
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {CardType} from '../../../common/cards/CardType';
 import {AdjacencyBonus} from '../../ares/AdjacencyBonus';
 import {IProjectCard} from '../../cards/IProjectCard';
@@ -53,7 +54,7 @@ export abstract class MiningCard extends Card implements IProjectCard {
     if (this.isAres) {
       return bonus === SpaceBonus.STEEL ? TileType.MINING_STEEL_BONUS : TileType.MINING_TITANIUM_BONUS;
     }
-    if (this.name === CardName.MINING_RIGHTS) {
+    if (baseCardName(this.name) === CardName.MINING_RIGHTS) {
       return TileType.MINING_RIGHTS;
     }
     return TileType.MINING_AREA;

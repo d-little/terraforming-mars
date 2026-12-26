@@ -19,6 +19,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Development Center | Original | Cost 11 → 14 |
 | Mars University | Original | Cost 8 → 10 |
 | Restricted Area | Original | Cost 11 → 15 |
+| Mining Rights | Cost 9 → 12 | Same |
 
 ## Names
 
