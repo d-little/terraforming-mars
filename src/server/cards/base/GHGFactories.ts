@@ -6,6 +6,12 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {digit} from '../Options';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * reason: Players often keep it, but it costs a lot for heat production, and needs energy production too.
+ * effects: 2p -1.2, 3-4p -0.9
+ */
 export class GHGFactories extends Card implements IProjectCard {
   constructor() {
     super({

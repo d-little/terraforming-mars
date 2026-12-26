@@ -3,6 +3,13 @@ import {PreludeCard} from './PreludeCard';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: Also gain 3 plants
+ * reason: Around half of players keep it, but it does worse than average.
+ * effects: 2p -1.0, 3-4p -1.2
+ */
 export class EarlySettlement extends PreludeCard {
   constructor() {
     super({

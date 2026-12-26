@@ -9,7 +9,7 @@ import {CardName} from '@/common/cards/CardName';
 describe('CardList', () => {
   // Its version for 2 players is the same as the original, so it isn't shown.
   const EVERY_BUSINESS_NETWORK = ['Business Network', 'Business Network:2652'];
-  const EVERY_AI_CENTRAL = ['AI Central', 'AI Central:2652-2p'];
+  const EVERY_MARS_UNIVERSITY = ['Mars University', 'Mars University:2652-2p'];
 
   function mountList(hash = '') {
     window.location.hash = hash;
@@ -41,7 +41,7 @@ describe('CardList', () => {
     await wrapper.find('#rebalanced-only').trigger('click');
     const names = wrapper.vm.visibleProjectCards;
     expect(versions(names, CardName.BUSINESS_NETWORK)).deep.eq(EVERY_BUSINESS_NETWORK);
-    expect(versions(names, CardName.AI_CENTRAL)).deep.eq(EVERY_AI_CENTRAL);
+    expect(versions(names, CardName.MARS_UNIVERSITY)).deep.eq(EVERY_MARS_UNIVERSITY);
     expect(names).does.not.include(CardName.ALGAE);
     for (const others of [wrapper.vm.visibleColonyNames, wrapper.vm.visibleGlobalEvents, wrapper.vm.visibleMilestoneNames, wrapper.vm.visibleAwardNames, wrapper.vm.visibleAgendaIds]) {
       expect(others).is.empty;
@@ -51,10 +51,10 @@ describe('CardList', () => {
 
   it('shows every version when only one matches the search', () => {
     const wrapper = mountList();
-    wrapper.vm.filterText = 'central:2652-2p';
-    expect(wrapper.vm.visibleProjectCards).deep.eq(['AI Central:2652-2p']);
+    wrapper.vm.filterText = 'university:2652-2p';
+    expect(wrapper.vm.visibleProjectCards).deep.eq(['Mars University:2652-2p']);
     wrapper.vm.rebalancedOnly = true;
-    expect(wrapper.vm.visibleProjectCards).deep.eq(EVERY_AI_CENTRAL);
+    expect(wrapper.vm.visibleProjectCards).deep.eq(EVERY_MARS_UNIVERSITY);
     wrapper.unmount();
   });
 

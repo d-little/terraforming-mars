@@ -1,4 +1,5 @@
 import {CardName} from '@/common/cards/CardName';
+import {CardType} from '@/common/cards/CardType';
 import {baseCardName} from '@/common/cards/CardVersion';
 import {ClientCard} from '@/common/cards/ClientCard';
 import {CardRequirementDescriptor, requirementType} from '@/common/cards/CardRequirementDescriptor';
@@ -36,7 +37,10 @@ export function compareCards(original: ClientCard, card: ClientCard): ReadonlyAr
   }
 
   compare('Cost', (c) => String(c.cost ?? NONE));
-  compare('Starting M€', (c) => String(c.startingMegaCredits ?? NONE));
+  // The text of a prelude already says what it gains or costs.
+  if (card.type === CardType.CORPORATION) {
+    compare('Starting M€', (c) => String(c.startingMegaCredits ?? NONE));
+  }
   compare('Card cost', (c) => String(c.cardCost ?? NONE));
   compare('Tags', (c) => c.tags.map(capitalize).join(', ') || NONE);
   compare('Requirement', (c) => (c.requirements ?? []).map(describeRequirement).join(', ') || NONE);

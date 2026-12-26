@@ -5,6 +5,13 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: The action costs 8 M€, not 10, and you can pay with steel
+ * reason: Hardly anyone plays it: only 1 or 2 in 100 players who see it. Its action was too expensive.
+ * effects: 2p -1.2, 3-4p -1.0
+ */
 export class UndergroundDetonations extends ActionCard implements IProjectCard {
   constructor() {
     super({

@@ -6,6 +6,13 @@ import {Size} from '../../../common/cards/render/Size';
 import {digit} from '../Options';
 import {ICorporationCard} from './ICorporationCard';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: Start with 8 titanium, not 10
+ * reason: Its start depended on drawing space cards early. Now more of it is M€, which can pay for anything.
+ * effects: 2p -1.8, 3-4p -2.2
+ */
 export class PhoboLog extends CorporationCard implements ICorporationCard {
   constructor() {
     super({

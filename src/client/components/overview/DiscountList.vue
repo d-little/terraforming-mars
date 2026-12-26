@@ -5,7 +5,7 @@
       <tr v-for="(discount, idx) in discounts" :key="idx">
         <td class="discount-list-amount"><div class="megacredits">-{{ discount.amount }}</div></td>
         <td class="discount-list-applies-to">{{ discount.appliesTo }}</td>
-        <td class="discount-list-source">{{ $t(discount.source) }}</td>
+        <td class="discount-list-source">{{ $t(baseCardName(discount.source)) }}</td>
       </tr>
     </table>
   </div>
@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 import {DiscountSource} from '@/client/components/overview/discounts';
+import {baseCardName} from '@/common/cards/CardVersion';
 
 defineProps<{
   discounts: ReadonlyArray<DiscountSource>;

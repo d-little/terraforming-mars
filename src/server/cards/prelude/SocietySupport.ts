@@ -2,6 +2,13 @@ import {PreludeCard} from './PreludeCard';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: Pay 3 M€ instead of losing 1 M€ production
+ * reason: Few players keep it. Losing M€ production cost more than its other production was worth.
+ * effects: 2p -1.2, 3-4p -1.8
+ */
 export class SocietySupport extends PreludeCard {
   constructor() {
     super({

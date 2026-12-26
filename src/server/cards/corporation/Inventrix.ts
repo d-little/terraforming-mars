@@ -4,6 +4,14 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {ICorporationCard} from './ICorporationCard';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: Cards with a requirement cost you 2 M€ less
+ * reason: Many players choose it, but it does worse than almost any other corporation. Its effect only helped with a
+ *   few cards.
+ * effects: 2p -1.9, 3-4p -3.2
+ */
 export class Inventrix extends CorporationCard implements ICorporationCard {
   constructor() {
     super({

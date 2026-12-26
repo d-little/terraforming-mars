@@ -43,7 +43,7 @@ function filesUsingExactName(name: CardName): Array<string> {
 }
 
 // These hold card names, but not to compare them, or they compare base names.
-const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|ActiveCardsSortingOrder\.ts$|BuildBuildBuild\.ts$|Warmonger\.ts$|AmazonisEngineer\.ts$|MoonCards\.ts$|Spendable\.ts$|WildlifeSponsors\.ts$|StarVegas\.ts$/;
+const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|ActiveCardsSortingOrder\.ts$|BuildBuildBuild\.ts$|Warmonger\.ts$|AmazonisEngineer\.ts$|MoonCards\.ts$|Spendable\.ts$|WildlifeSponsors\.ts$|StarVegas\.ts$|SelectInitialCards\.vue$/;
 
 const SOURCES = fs.readdirSync('src', {recursive: true, encoding: 'utf8'})
   .filter((file) => /\.(ts|vue)$/.test(file) && !IGNORED_SOURCES.test(file))
@@ -193,7 +193,7 @@ describe('balance versions', () => {
   });
 
   it('finds code that depends on the exact name of a card', () => {
-    expect(filesUsingExactName(CardName.HELION).map((file) => path.basename(file))).includes('PlayerResources.vue');
+    expect(filesUsingExactName(CardName.CUTTING_EDGE_TECHNOLOGY).map((file) => path.basename(file))).includes('discounts.ts');
     expect(filesUsingExactName(CardName.SOIL_ENRICHMENT)).is.not.empty;
     expect(filesUsingExactName(CardName.ALGAE)).is.empty;
   });

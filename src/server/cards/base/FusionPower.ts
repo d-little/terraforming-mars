@@ -5,6 +5,12 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * reason: It needs 2 power tags first, and then costs too much for the energy it gives.
+ * effects: 2p -1.0, 3-4p -1.8
+ */
 export class FusionPower extends Card implements IProjectCard {
   constructor() {
     super({

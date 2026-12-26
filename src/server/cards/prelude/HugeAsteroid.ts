@@ -4,6 +4,13 @@ import {CardName} from '../../../common/cards/CardName';
 import {SelectPaymentDeferred} from '../../deferredActions/SelectPaymentDeferred';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: Pay 2 M€, not 5
+ * reason: Its price is hard to afford in the first generation.
+ * effects: 2p -1.1, 3-4p -1.0
+ */
 export class HugeAsteroid extends PreludeCard {
   constructor() {
     super({
@@ -26,7 +33,7 @@ export class HugeAsteroid extends PreludeCard {
     });
   }
   public override bespokeCanPlay(player: IPlayer) {
-    return player.canAfford(5);
+    return player.canAfford(-this.startingMegaCredits);
   }
   public override bespokePlay(player: IPlayer) {
     player.game.defer(new SelectPaymentDeferred(player, -this.startingMegaCredits));
