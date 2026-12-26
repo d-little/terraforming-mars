@@ -143,6 +143,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.8), threePlayers(1.9), fourPlayers(-0.1)],
         kept: {2: 98, 3: 94},
       },
+      {
+        card: CardName.ASTEROID_MINING_CONSORTIUM,
+        version: '2652',
+        reason: 'It takes titanium production from one opponent, which matters most when there is only one. With more players it is closer to average.',
+        effects: [twoPlayers(3.9), threeOrFour(1.9)],
+      },
     ],
   },
 ];

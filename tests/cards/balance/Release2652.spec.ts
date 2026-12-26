@@ -1,4 +1,6 @@
 import {expect} from 'chai';
+import {AmazonisEngineer} from '@/server/awards/amazonisPlanitia/AmazonisEngineer';
+import {Warmonger} from '@/server/awards/terraCimmeria/Warmonger';
 import {SpaceType} from '@/common/boards/SpaceType';
 import {TileType} from '@/common/TileType';
 import {SpaceBonus} from '@/common/boards/SpaceBonus';
@@ -29,6 +31,7 @@ describe('balance release 2652', () => {
     {name: CardName.RESTRICTED_AREA, cost: 11, cost2p: 15},
     {name: CardName.MINING_RIGHTS, cost: 12, cost2p: 12},
     {name: CardName.MINING_AREA, cost: 6, cost2p: 6},
+    {name: CardName.ASTEROID_MINING_CONSORTIUM, cost: 13, cost2p: 15},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -77,5 +80,15 @@ describe('balance release 2652', () => {
 
     expect(space.tile?.tileType).eq(TileType.MINING_AREA);
     expect(player.production.steel).eq(1);
+  });
+
+  it('Asteroid Mining Consortium counts for Warmonger', () => {
+    expect(Warmonger.include(cardIn2652(CardName.ASTEROID_MINING_CONSORTIUM, 2))).is.true;
+  });
+
+  it('Asteroid Mining Consortium counts for Engineer', () => {
+    const [/* game */, player] = testGame(2);
+    player.playedCards.push(cardIn2652(CardName.ASTEROID_MINING_CONSORTIUM, 2));
+    expect(new AmazonisEngineer().getScore(player)).eq(1);
   });
 });
