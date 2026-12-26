@@ -27,6 +27,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Giant Ice Asteroid | Cost 36 → 38 | Same |
 | Space Elevator | Cost 27 → 29 | Same |
 | Mass Converter | Cost 8 → 10 | Same |
+| Earth Office | Cost 1 → 3 | Same |
 
 ## Names
 

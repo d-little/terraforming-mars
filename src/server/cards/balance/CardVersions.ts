@@ -112,6 +112,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.MASS_CONVERTER]: {
     general: {'2652': {cost: 10}},
   },
+  [CardName.EARTH_OFFICE]: {
+    general: {'2652': {cost: 3}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

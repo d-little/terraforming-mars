@@ -99,6 +99,13 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Six steps of energy production for a low cost. It still needs 5 science tags, which is what holds it back.',
         effects: [twoPlayers(3.4), threeOrFour(2.9)],
       },
+      {
+        card: CardName.EARTH_OFFICE,
+        version: '2652',
+        reason: 'Its discount pays back its cost with the first Earth tag. Now it takes one tag to break even.',
+        effects: [twoPlayers(2.8), threeOrFour(3.8)],
+        kept: {2: 97, 3: 88},
+      },
     ],
   },
   {
