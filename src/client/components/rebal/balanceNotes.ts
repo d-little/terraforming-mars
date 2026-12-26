@@ -157,6 +157,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Most players keep it, and then do worse than average. It can only go on a volcanic area, and it takes energy production.',
         effects: [twoPlayers(-1.8), threeOrFour(-1.7)],
       },
+      {
+        card: CardName.PHOBOS_SPACE_HAVEN,
+        version: '2652',
+        reason: 'An expensive card that does worse than average with any number of players.',
+        effects: [twoPlayers(-2.1), threeOrFour(-1.7)],
+      },
     ],
   },
   {

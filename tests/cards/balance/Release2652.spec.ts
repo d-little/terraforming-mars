@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {SpaceName} from '@/common/boards/SpaceName';
 import {WildlifeSponsors} from '@/server/cards/community/WildlifeSponsors';
 import {ExportConvoy} from '@/server/cards/underworld/ExportConvoy';
 import {Payment} from '@/common/inputs/Payment';
@@ -52,6 +53,7 @@ describe('balance release 2652', () => {
     {name: CardName.PROTECTED_HABITATS, cost: 5, cost2p: 3},
     {name: CardName.ROVER_CONSTRUCTION, cost: 8, cost2p: 6},
     {name: CardName.LAVA_TUBE_SETTLEMENT, cost: 13, cost2p: 13},
+    {name: CardName.PHOBOS_SPACE_HAVEN, cost: 23, cost2p: 23},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -156,5 +158,13 @@ describe('balance release 2652', () => {
     expect(player.plantsAreProtected()).is.true;
     expect(player2.plantsAreProtected()).is.false;
     expect(WildlifeSponsors.hasAnimalIcon(card)).is.true;
+  });
+
+  it('Phobos Space Haven places its city', () => {
+    const [game, player] = testGame(3);
+    cast(cardIn2652(CardName.PHOBOS_SPACE_HAVEN, 3).play(player), undefined);
+    runAllActions(game);
+    expect(game.board.getSpaceOrThrow(SpaceName.PHOBOS_SPACE_HAVEN).tile?.tileType).eq(TileType.CITY);
+    expect(player.production.titanium).eq(1);
   });
 });
