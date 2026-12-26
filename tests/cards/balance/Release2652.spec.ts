@@ -1,4 +1,7 @@
 import {expect} from 'chai';
+import {SelectCard} from '@/server/inputs/SelectCard';
+import {DarksideObservatory} from '@/server/cards/moon/DarksideObservatory';
+import {NanotechIndustries} from '@/server/cards/moon/NanotechIndustries';
 import {AmazonisEngineer} from '@/server/awards/amazonisPlanitia/AmazonisEngineer';
 import {Warmonger} from '@/server/awards/terraCimmeria/Warmonger';
 import {SpaceType} from '@/common/boards/SpaceType';
@@ -40,6 +43,7 @@ describe('balance release 2652', () => {
     {name: CardName.EARTH_OFFICE, cost: 3, cost2p: 3},
     {name: CardName.ELECTRO_CATAPULT, cost: 19, cost2p: 19},
     {name: CardName.MEDIA_GROUP, cost: 8, cost2p: 8},
+    {name: CardName.OLYMPUS_CONFERENCE, cost: 11, cost2p: 11},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -98,5 +102,18 @@ describe('balance release 2652', () => {
     const [/* game */, player] = testGame(2);
     player.playedCards.push(cardIn2652(CardName.ASTEROID_MINING_CONSORTIUM, 2));
     expect(new AmazonisEngineer().getScore(player)).eq(1);
+  });
+
+  it('Olympus Conference can hold resources from Moon cards', () => {
+    const [game, player] = testGame(3, {expansions: {moon: true}});
+    const [olympusConference, nanotechIndustries] = [cardIn2652(CardName.OLYMPUS_CONFERENCE, 3), new NanotechIndustries()];
+    player.playedCards.push(olympusConference, nanotechIndustries);
+    nanotechIndustries.action(player);
+    runAllActions(game);
+    expect(cast(player.popWaitingFor(), SelectCard).cards).has.members([nanotechIndustries, olympusConference]);
+
+    player.playedCards.remove(nanotechIndustries);
+    new DarksideObservatory().action(player);
+    expect(olympusConference.resourceCount).eq(1);
   });
 });

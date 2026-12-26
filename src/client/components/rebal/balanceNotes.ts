@@ -118,6 +118,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'It used to pay for itself after two events. Now it takes three.',
         effects: [twoPlayers(3.9), threeOrFour(2.7)],
       },
+      {
+        card: CardName.OLYMPUS_CONFERENCE,
+        version: '2652',
+        reason: 'Strong with 2 players and less so with more, so the increase is the smallest possible.',
+        effects: [twoPlayers(3.4), threeOrFour(2.2)],
+      },
     ],
   },
   {

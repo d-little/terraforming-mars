@@ -1,4 +1,5 @@
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {Tag} from '../../../common/cards/Tag';
 import {CorporationCard} from '../corporation/CorporationCard';
 import {CardRenderer} from '../render/CardRenderer';
@@ -46,7 +47,7 @@ export class NanotechIndustries extends CorporationCard implements ICorporationC
     player.game.defer(new AddResourcesToCard(
       player,
       CardResource.SCIENCE,
-      {filter: (card): boolean => MoonCards.scienceCardsWithLessThan2VP.has(card.name)},
+      {filter: (card): boolean => MoonCards.scienceCardsWithLessThan2VP.has(baseCardName(card.name))},
     ));
     return undefined;
   }

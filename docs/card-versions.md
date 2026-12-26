@@ -30,6 +30,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Earth Office | Cost 1 → 3 | Same |
 | Electro Catapult | Cost 17 → 19 | Same |
 | Media Group | Cost 6 → 8 | Same |
+| Olympus Conference | Cost 10 → 11 | Same |
 
 ## Names
 

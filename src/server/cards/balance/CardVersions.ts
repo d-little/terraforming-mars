@@ -121,6 +121,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.MEDIA_GROUP]: {
     general: {'2652': {cost: 8}},
   },
+  [CardName.OLYMPUS_CONFERENCE]: {
+    general: {'2652': {cost: 11}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
