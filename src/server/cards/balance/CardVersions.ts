@@ -76,6 +76,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
     // The original card is already strong enough with 2 players.
     players: {2: {'2652': {}}},
   },
+  [CardName.AI_CENTRAL]: {
+    players: {2: {'2652': {cost: 26}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

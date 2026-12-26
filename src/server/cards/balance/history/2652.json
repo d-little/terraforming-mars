@@ -1,5 +1,5 @@
 {
-"AI Central": {"version":"original","type":"active","cost":21,"tags":["science","building"],"requirements":[{"tag":"science","count":3}],"victoryPoints":1,"behavior":{"production":{"energy":-1}}},
+"AI Central": {"version":"original","type":"active","cost":21,"tags":["science","building"],"requirements":[{"tag":"science","count":3}],"victoryPoints":1,"behavior":{"production":{"energy":-1}},"players":{"2":{"version":"2652","type":"active","cost":26,"tags":["science","building"],"requirements":[{"tag":"science","count":3}],"victoryPoints":1,"behavior":{"production":{"energy":-1}},"changes":{"cost":26}}}},
 "Acquired Company": {"version":"original","type":"automated","cost":10,"tags":["earth"],"requirements":[],"behavior":{"production":{"megacredits":3}},"text":"Increase your M€ production 3 steps."},
 "Adaptation Technology": {"version":"original","type":"active","cost":12,"tags":["science"],"requirements":[],"victoryPoints":1},
 "Adapted Lichen": {"version":"original","type":"automated","cost":9,"tags":["plant"],"requirements":[],"behavior":{"production":{"plants":1}},"text":"Increase your plant production 1 step."},
