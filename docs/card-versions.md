@@ -59,7 +59,7 @@ Players see only "Algae", with a ∆ mark that shows what changed.
 
 The cards page, `/cards`, shows every version beside the original, with a label saying which it is. A version that puts the original values back isn't shown. Its "All cards" button switches to "Rebalanced only", which leaves only cards with more than one version. A search or filter that matches one version then shows them all. The choice is kept in the page's link.
 
-The `/rebal` page lists every change, when it applies and why. The create game page links to it. The values come from the cards. The reasons and the play data are in `src/client/components/rebal/balanceNotes.ts`.
+The `/rebal` page lists every change, when it applies and why. The create game page links to it. The values come from the cards, and the reasons and the play data from a [comment on each card](#explaining-a-change).
 
 ## Options for a new game
 
@@ -78,11 +78,42 @@ A predefined game uses the cards of the game it copies, whatever is selected.
 1. Add the release to `src/common/cards/BalanceVersions.ts`.
 2. Add the card's changes under that release in `src/server/cards/balance/CardVersions.ts`. List every difference from the original card, not from the previous release. If the printed text or icons should change, include them in `metadata`.
 3. Run `npx tsx src/server/tools/publish_balance.ts`, and commit the file it writes in `src/server/cards/balance/history/`.
-4. Run `npm run make:cards`, so that the client knows the new version.
-5. Explain the change in `src/client/components/rebal/balanceNotes.ts`, for the `/rebal` page.
-6. Run `tests/cards/balance/BalanceVersions.spec.ts` and `tests/client/components/rebal/RebalancedCards.spec.ts`.
+4. [Explain the change](#explaining-a-change) in a comment on the card's class, for the `/rebal` page.
+5. Run `npm run make:cards`, so that the client knows the new version and the explanation.
+6. Run `tests/cards/balance/BalanceVersions.spec.ts`, `tests/cards/balance/BalanceNotes.spec.ts` and `tests/client/components/rebal/RebalancedCards.spec.ts`.
 
 A version can change a card's data, such as its cost, tags, requirements and `behavior`. A card with its own code, such as Sabotage, needs a code change for anything that code decides.
+
+## Explaining a change
+
+Each rebalanced card has an `@rebal` comment directly above its class, such as this one in `src/server/cards/base/Sabotage.ts`:
+
+```ts
+/**
+ * @rebal 2652
+ * group: Too weak with 3 or 4 players
+ * change: You also gain 2 M€
+ * reason: It takes resources from one opponent, which also helps every other player. Now you gain something yourself.
+ * effects: 2p +0.8, 3p -1.8, 4p -1.2
+ * kept: 2p 86%, 3p 25%
+ */
+export class Sabotage extends Card implements IProjectCard {
+```
+
+| Line | Needed | Meaning |
+| --- | --- | --- |
+| `@rebal` | Yes | The release that made the change. The card must have a version from it. |
+| `group` | Yes | The heading on the page: `Too strong`, `Too weak`, `Too weak with 3 or 4 players`, `Too strong with 2 players` or `Too weak with 2 players`. |
+| `change` | No | What changed, if it's the text of the card. Changes to cost and points are found automatically. |
+| `reason` | Yes | Why the card changed. |
+| `effects` | Yes | How the original card did, in percentage points and always with a sign, for `2p`, `3p`, `4p` or `3-4p` (counted together). |
+| `kept` | No | How often players kept the original card when it was dealt to them, by number of players. |
+
+To continue a line, indent the next one. A card has one comment, about its newest change, so replace it when the card changes again.
+
+The comment only explains. The new values themselves are in `CardVersions.ts`, and editing the comment never changes a game.
+
+`npm run make:cards`, which is part of `npm run build`, collects the comments in `src/genfiles/rebal.json`. It stops with the name of the file if it can't read one. The code is in `src/server/cards/balance/BalanceNotes.ts`. To add a group, edit `src/common/cards/BalanceNote.ts` and `src/client/components/rebal/balanceNotes.ts`.
 
 ## Rules
 

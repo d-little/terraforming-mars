@@ -6,6 +6,13 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Strong with any number of players. Only the cost changes.
+ * effects: 2p +6.6, 3-4p +5.4
+ * kept: 2p 98%, 3p 95%
+ */
 export class AdvancedAlloys extends Card implements IProjectCard {
   constructor() {
     super({

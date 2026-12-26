@@ -4,6 +4,12 @@ import {CardName} from '../../../common/cards/CardName';
 import {MiningCard} from './MiningCard';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: About as strong as Mining Rights. It stays cheaper, because its tile has to go next to one of yours.
+ * effects: 2p +4.1, 3-4p +4.3
+ */
 export class MiningArea extends MiningCard {
   protected readonly title = 'Select a space with a steel or titanium bonus adjacent to one of your tiles';
 

@@ -8,6 +8,14 @@ import {DecreaseAnyProduction} from '../../deferredActions/DecreaseAnyProduction
 import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too weak with 3 or 4 players
+ * reason: It takes production from one opponent, which helps less when there are several. It no longer costs a point
+ *   as well.
+ * effects: 2p +1.8, 3p -0.7, 4p -2.3
+ * kept: 2p 56%, 3p 18%
+ */
 export class Hackers extends Card implements IProjectCard {
   constructor() {
     super({

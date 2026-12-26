@@ -11,6 +11,12 @@ import {Priority} from '../../deferredActions/Priority';
 import {CardRenderer} from '../render/CardRenderer';
 import {ICard} from '../ICard';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Strong with 2 players and less so with more, so the increase is the smallest possible.
+ * effects: 2p +3.4, 3-4p +2.2
+ */
 export class OlympusConference extends Card implements IProjectCard {
   constructor() {
     super({

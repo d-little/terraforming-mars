@@ -10,6 +10,15 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 import {all, digit} from '../Options';
 import {message} from '../../logs/MessageBuilder';
+
+/**
+ * @rebal 2652
+ * group: Too weak with 3 or 4 players
+ * change: You also gain 2 M€
+ * reason: It takes resources from one opponent, which also helps every other player. Now you gain something yourself.
+ * effects: 2p +0.8, 3p -1.8, 4p -1.2
+ * kept: 2p 86%, 3p 25%
+ */
 export class Sabotage extends Card implements IProjectCard {
   constructor() {
     super({

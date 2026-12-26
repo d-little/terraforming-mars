@@ -5,6 +5,13 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: A discount, a city and a science tag in one card. Only the cost changes.
+ * effects: 2p +6.7, 3-4p +7.0
+ * kept: 2p 100%, 3p 99%
+ */
 export class ResearchOutpost extends Card implements IProjectCard {
   constructor() {
     super({

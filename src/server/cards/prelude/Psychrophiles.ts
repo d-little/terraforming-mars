@@ -7,6 +7,12 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {max} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: It is above average with any number of players. It is cheap, so 1 M€ is a significant change.
+ * effects: 2p +3.0, 3-4p +1.9
+ */
 export class Psychrophiles extends ActionCard implements IProjectCard {
   constructor() {
     super({

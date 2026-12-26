@@ -9,6 +9,12 @@ import {GainResourcesDeferred} from '../../deferredActions/GainResourcesDeferred
 import {Resource} from '../../../common/Resource';
 import {ICard} from '../ICard';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: It used to pay for itself after two events. Now it takes three.
+ * effects: 2p +3.9, 3-4p +2.7
+ */
 export class MediaGroup extends Card implements IProjectCard {
   constructor() {
     super({

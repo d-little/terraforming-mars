@@ -13,6 +13,13 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 import {all} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too weak with 2 players
+ * reason: It pays for every new city, and there are usually fewer cities with 2 players. With more players it is
+ *   above average.
+ * effects: 2p -1.8, 3p +1.3, 4p +4.0
+ */
 export class RoverConstruction extends Card implements IProjectCard {
   constructor() {
     super({

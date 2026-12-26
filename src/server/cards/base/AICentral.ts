@@ -5,6 +5,14 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {ActionCard} from '../ActionCard';
 
+/**
+ * @rebal 2652
+ * group: Too strong with 2 players
+ * reason: One of the strongest cards with 2 players. It is above average with 3 as well, but not with 4, so it only
+ *   changes with 2.
+ * effects: 2p +8.0, 3p +3.4, 4p -1.1
+ * kept: 2p 96%, 3p 87%
+ */
 export class AICentral extends ActionCard implements IProjectCard {
   constructor() {
     super({

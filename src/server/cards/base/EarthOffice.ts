@@ -5,6 +5,13 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Its discount pays back its cost with the first Earth tag. Now it takes one tag to break even.
+ * effects: 2p +2.8, 3-4p +3.8
+ * kept: 2p 97%, 3p 88%
+ */
 export class EarthOffice extends Card implements IProjectCard {
   constructor() {
     super({

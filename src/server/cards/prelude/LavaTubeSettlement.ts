@@ -9,6 +9,13 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Space} from '../../boards/Space';
 import {intersection} from '@/common/utils/utils';
 
+/**
+ * @rebal 2652
+ * group: Too weak
+ * reason: Most players keep it, and then do worse than average. It can only go on a volcanic area, and it takes
+ *   energy production.
+ * effects: 2p -1.8, 3-4p -1.7
+ */
 export class LavaTubeSettlement extends Card implements IProjectCard {
   constructor() {
     super({

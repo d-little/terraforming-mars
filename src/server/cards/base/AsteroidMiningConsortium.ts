@@ -10,6 +10,13 @@ import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 import {GainProduction} from '../../deferredActions/GainProduction';
 
+/**
+ * @rebal 2652
+ * group: Too strong with 2 players
+ * reason: It takes titanium production from one opponent, which matters most when there is only one. With more
+ *   players it is closer to average.
+ * effects: 2p +3.9, 3-4p +1.9
+ */
 export class AsteroidMiningConsortium extends Card implements IProjectCard {
   constructor() {
     super({

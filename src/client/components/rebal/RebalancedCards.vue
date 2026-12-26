@@ -2,11 +2,11 @@
   <div class="rebal">
     <h1>Rebalanced cards</h1>
     <p class="rebal-lead">
-      {{ allNotes.length }} cards have a new version. The records of about 278,000 online games suggest that each was too strong or too weak, some of them only with a certain number of players.
-      The original cards are still there: every new game can choose which to use.
+      Some cards have new versions, based on the results of about 278,000 online games.
+      You can choose the original or rebalanced cards when creating a game.
     </p>
 
-    <h2>What changes, and when</h2>
+    <h2>Changes</h2>
     <table class="rebal-summary">
       <thead>
         <tr><th scope="col">Card</th><th v-for="players in PLAYER_COUNTS" :key="players" scope="col">{{ players }} players</th></tr>
@@ -37,13 +37,13 @@
         </figure>
       </div>
     </Teleport>
-    <p>Point at a change to compare that card with the original, or at a card's name to see all its versions.</p>
+    <p>Hover over a change to compare it with the original, or over a card's name to see all its versions.</p>
     <p>
-      This is with both options on when creating a game: "Rebalanced cards" and "Adjust for player count", as they are by default.
+      The table assumes that "Rebalanced cards" and "Adjust for player count" are both on, which is the default for new games.
       Without "Adjust for player count", every game uses the version for 3 and 4 players. Solo and 5-player games always do.
     </p>
 
-    <h2>Why each card changed</h2>
+    <h2>Reasons</h2>
     <p>
       The bars show how the <b>original</b> card did: how much being dealt it at the start changed the share of opponents a player beat, in percentage points.
       Zero is an average card. The thin line on some bars is the margin of error.
@@ -68,10 +68,10 @@
       </article>
     </section>
 
-    <h2>Where the numbers come from</h2>
+    <h2>Data</h2>
     <p>
-      They were worked out from the records of Board Game Arena games published by <a href="https://www.tfmstats.com/" target="_blank" rel="noopener">TFMStats</a>.
-      They count games with drafting and Corporate Era, with or without Prelude and Colonies, and allow for how good the players were.
+      The figures are based on Board Game Arena games published by <a href="https://www.tfmstats.com/" target="_blank" rel="noopener">TFMStats</a>.
+      They cover games with drafting and Corporate Era, with or without Prelude and Colonies, and are adjusted for player ratings.
     </p>
     <table class="rebal-samples">
       <thead><tr><th scope="col">Players</th><th scope="col">Games</th><th scope="col">Margin of error</th></tr></thead>
@@ -84,10 +84,10 @@
       </tbody>
     </table>
     <ul>
-      <li><b>The direction comes from the data. The size is a judgement.</b> The records show which cards are too strong or weak, not what each M€ is worth, so these are moderate first steps.</li>
-      <li><b>Results with 4 players are a rough guide.</b> There are few of those games. Where a chart says "3 or 4 players", they are counted together.</li>
-      <li><b>It compares everyone who was dealt a card</b>, whether or not they kept it. Looking only at those who played it would mislead, because players who are already ahead play more cards.</li>
-      <li><b>"Kept when dealt" is from a slightly smaller set</b> of 227,120 games with 2 players and 20,265 with 3, all with Prelude and without Colonies.</li>
+      <li>The data shows which cards are too strong or too weak, but not how much to change them. The size of each change is an estimate.</li>
+      <li>Results with 4 players are less certain, because there are fewer games. Where a chart says "3 or 4 players", they are counted together.</li>
+      <li>Results include everyone who was dealt a card, whether or not they kept it. Players who are ahead play more cards, so counting only played cards would skew the results.</li>
+      <li>"Kept when dealt" is based on 227,120 games with 2 players and 20,265 with 3, all with Prelude and without Colonies.</li>
     </ul>
     <p>To compare every version of these cards, see the <a href="cards#~dr">cards page</a>.</p>
   </div>
@@ -159,9 +159,6 @@ export default defineComponent({
     },
     groups(): ReadonlyArray<BalanceGroup> {
       return BALANCE_GROUPS;
-    },
-    allNotes(): ReadonlyArray<BalanceNote> {
-      return BALANCE_GROUPS.flatMap((group) => group.notes);
     },
   },
   methods: {

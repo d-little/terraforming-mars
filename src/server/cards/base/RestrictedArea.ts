@@ -7,6 +7,14 @@ import {CardName} from '../../../common/cards/CardName';
 import {AdjacencyBonus} from '../../ares/AdjacencyBonus';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too strong with 2 players
+ * reason: One of the strongest cards with 2 players. Like the other cards that draw cards every generation, it is
+ *   worth less with more players.
+ * effects: 2p +6.8, 3p +1.9, 4p -0.1
+ * kept: 2p 98%, 3p 94%
+ */
 export class RestrictedArea extends ActionCard implements IProjectCard {
   constructor(
     name = CardName.RESTRICTED_AREA,

@@ -5,6 +5,14 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652
+ * group: Too weak
+ * change: Lose 1 energy production, not 2
+ * reason: Needing 2 energy production can make it slow to play. Now it needs only 1. The change is based on games
+ *   with 3 or 4 players, and applies to every game.
+ * effects: 3-4p -2.2
+ */
 export class UndergroundCity extends Card implements IProjectCard {
   constructor() {
     super({

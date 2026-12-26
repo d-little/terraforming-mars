@@ -12,6 +12,13 @@ import {searchForLife} from '../render/DynamicVictoryPoints';
 import {max} from '../Options';
 import {TITLES} from '../../inputs/titles';
 
+/**
+ * @rebal 2652
+ * group: Too weak with 2 players
+ * reason: Its points depend on luck, and looking for them costs 1 M€ a try. The result with 3 or 4 players is
+ *   similar, but less certain.
+ * effects: 2p -1.6, 3-4p -0.9
+ */
 export class SearchForLife extends Card implements IActionCard, IProjectCard {
   constructor() {
     super({

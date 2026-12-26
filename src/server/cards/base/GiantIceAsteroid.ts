@@ -6,6 +6,12 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 
+/**
+ * @rebal 2652
+ * group: Too strong
+ * reason: Equally strong with any number of players. The increase is small compared to its cost.
+ * effects: 2p +3.3, 3-4p +3.3
+ */
 export class GiantIceAsteroid extends Card implements IProjectCard {
   constructor() {
     super({
