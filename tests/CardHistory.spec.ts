@@ -9,6 +9,9 @@ import {newProjectCard} from '@/server/createCard';
 import {IProjectCard} from '@/server/cards/IProjectCard';
 import {SellPatentsStandardProject} from '@/server/cards/base/standardProjects/SellPatentsStandardProject';
 import {Playwrights} from '@/server/cards/community/Playwrights';
+import {Merger} from '@/server/cards/promo/Merger';
+import {BoardOfDirectors} from '@/server/cards/prelude2/BoardOfDirectors';
+import {DrawCeoCardFromDeck} from '@/server/deferredActions/DrawCeoCardFromDeck';
 import {AstraMechanica} from '@/server/cards/promo/AstraMechanica';
 import {SelectCard} from '@/server/inputs/SelectCard';
 import {SelectInitialCards} from '@/server/inputs/SelectInitialCards';
@@ -90,6 +93,52 @@ describe('CardHistory', () => {
     expect(recorded(restored, player, 'bought')).is.empty;
     expect(recorded(restored, player, 'drafted')).has.length(3);
   });
+
+  it('records the corporations Merger offers', () => {
+    const [game, player] = testGame(2);
+    player.megaCredits = 100;
+    new Merger().play(player);
+    runAllActions(game);
+    const offered = cast(player.getWaitingFor(), SelectCard).cards.map((c) => c.name);
+    const chosen = pick(player, 0);
+
+    expect(recorded(game, player, 'drawn')).deep.eq([chosen]);
+    expect(recorded(game, player, 'declined')).deep.eq(offered.slice(1));
+    expect(recorded(game, player, 'played')).deep.eq([chosen]);
+  });
+
+  it('records the CEOs a card offers', () => {
+    const [game, player] = testGame(2, {expansions: {ceo: true}});
+    game.defer(new DrawCeoCardFromDeck(player, 3));
+    runAllActions(game);
+    const chosen = pick(player, 0);
+
+    expect(recorded(game, player, 'drawn')).deep.eq([chosen]);
+    expect(recorded(game, player, 'declined')).has.length(2);
+  });
+
+  for (const run of [
+    {megaCredits: 12, buy: true, expected: 'bought'},
+    {megaCredits: 12, buy: false, expected: 'skipped'},
+    {megaCredits: 0, buy: false, expected: 'skipped'},
+  ] as const) {
+    it('records the prelude Board of Directors offers ' + JSON.stringify(run), () => {
+      const [game, player] = testGame(2, {expansions: {prelude: true, prelude2: true}});
+      const board = new BoardOfDirectors();
+      board.resourceCount = 1;
+      player.playedCards.push(board);
+      player.megaCredits = run.megaCredits;
+      const prelude = game.preludeDeck.drawPile[game.preludeDeck.drawPile.length - 1];
+
+      const input = board.action(player);
+      if (input !== undefined) {
+        input.cb(run.buy ? [prelude] : []);
+        runAllActions(game);
+      }
+
+      expect(recorded(game, player, run.expected)).deep.eq([prelude.name]);
+    });
+  }
 
   it('separates sold cards from discarded cards', () => {
     const [game, player] = testGame(2);

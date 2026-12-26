@@ -36,6 +36,7 @@ export class CoLeadership extends PreludeCard {
             player.playCard(card);
           } else {
             game.log('Discarding ${0} because it is not playable', (b) => b.card(card));
+            game.recordCards(player, 'discarded', [card]);
             game.ceoDeck.discard(card);
           }
         } else {

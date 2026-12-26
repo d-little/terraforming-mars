@@ -37,6 +37,6 @@ export class GamblingHouse extends PreludeCard implements IProjectCard {
     if (cards.length === 0) {
       return undefined;
     }
-    return PreludesExpansion.selectPreludeToPlay(player, cards);
+    return PreludesExpansion.selectPreludeToPlay(player, cards, 'discard');
   }
 }

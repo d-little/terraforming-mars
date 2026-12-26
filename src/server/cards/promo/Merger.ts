@@ -37,6 +37,7 @@ export class Merger extends PreludeCard {
     });
     if (enabled.some((v) => v === true) === false) {
       PreludesExpansion.fizzle(player, this);
+      game.recordCards(player, 'declined', dealtCorps);
       dealtCorps.forEach((corp) => game.corporationDeck.discard(corp));
       return undefined;
     }
@@ -45,6 +46,8 @@ export class Merger extends PreludeCard {
         .andThen(([card]) => {
           // Allow merged corps to add resources to themselves.
           player.game.inDoubleDown = false;
+          game.recordCards(player, 'drawn', [card]);
+          game.recordCards(player, 'declined', dealtCorps.filter((corp) => corp !== card));
           player.playCorporationCard(card);
           dealtCorps.forEach((corp) => {
             if (corp.name !== card.name) {

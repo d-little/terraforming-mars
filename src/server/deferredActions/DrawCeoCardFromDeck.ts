@@ -26,11 +26,14 @@ export class DrawCeoCardFromDeck extends DeferredAction<ICeoCard | undefined> {
 
     if (playableCards.length === 0) {
       game.log('${0} drew no playable CEO cards', (b) => b.player(this.player));
+      game.recordCards(this.player, 'declined', cards);
       this.cb(undefined);
       return;
     }
     return new SelectCard('Choose CEO card', 'Take', playableCards)
       .andThen(([card]) => {
+        game.recordCards(this.player, 'drawn', [card]);
+        game.recordCards(this.player, 'declined', cards.filter((c) => c !== card));
         // Discard unselected CEOs
         inplaceRemove(playableCards, card);
         game.ceoDeck.discard(...playableCards);

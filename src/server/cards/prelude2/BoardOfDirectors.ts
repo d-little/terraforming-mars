@@ -45,6 +45,7 @@ export class BoardOfDirectors extends PreludeCard implements IActionCard {
     const game = player.game;
     game.log('${0} drew and discarded a prelude', (b) => b.player(player));
     game.log('You drew and discarded ${0}', (b) => b.card(prelude), {reservedFor: player});
+    game.recordCards(player, 'skipped', [prelude]);
     game.preludeDeck.discard(prelude);
   }
 
@@ -64,6 +65,7 @@ export class BoardOfDirectors extends PreludeCard implements IActionCard {
           const card = selected[0];
           game.defer(new SelectPaymentDeferred(player, 12, {title: 'Select how to pay 12 M€'})).andThen(() => {
             player.removeResourceFrom(this, 1);
+            game.recordCards(player, 'bought', [card]);
             if (card.canPlay?.(player) === false) {
               PreludesExpansion.fizzle(player, card);
             } else {

@@ -17,7 +17,7 @@ Each game has a `cardHistory`: a list of events, oldest first. An event names th
 | `sold` | Sold with the Sell Patents standard project |
 | `discarded` | Discarded from the hand for any other reason, or a prelude that fizzled |
 
-The opening corporations, preludes and CEOs count as `drawn` or `declined`. The opening project cards count as `bought` or `skipped`, in generation 1.
+The opening corporations, preludes and CEOs count as `drawn` or `declined`. So do those offered later by other cards, such as Merger and Valley Trust, except that Board of Directors charges M€, so its preludes count as `bought` or `skipped`. The opening project cards count as `bought` or `skipped`, in generation 1.
 
 The types are in `src/server/CardHistory.ts`. Events are added with `game.recordCards()`.
 
@@ -57,10 +57,9 @@ Useful totals for each card, best worked out separately for each number of playe
 
 - A draft pick is recorded when every player has picked, because picks can change until then. The last card of a draft is not a choice, so it has no `drafted` event.
 - `passed` counts each time a card is handed on, so one card can be passed several times in a draft.
-- `skipped` includes cards the player could not afford.
+- `skipped` includes cards the player could not afford, and `declined` includes cards the player could not play.
 - A card linked to Self-Replicating Robots leaves the hand without an event. If it is never played, it counts as left in hand.
 - Places ignore MarsBot, so the player's place in a game against MarsBot is always 1.
-- Corporations offered by Merger, CEOs offered by Lowell and Co-leadership, and preludes offered by Board of Directors and Gambling House are recorded only if they are played.
 - MarsBot's cards are not recorded.
 
 ## Rules to keep when changing this code
