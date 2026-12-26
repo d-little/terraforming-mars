@@ -1,4 +1,5 @@
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {IPlayer} from '../../IPlayer';
 import {IAward} from '../IAward';
 import {ICard} from '../../cards/ICard';
@@ -57,7 +58,7 @@ export class AmazonisEngineer implements IAward {
       if (eligible !== undefined) {
         return eligible;
       }
-      const val = AmazonisEngineer.autoInclude(card);
+      const val = BESPOKE_PRODUCTION_CARDS.includes(baseCardName(card.name)) || AmazonisEngineer.autoInclude(card);
       map.set(card.name, val);
       return val;
     }).length;

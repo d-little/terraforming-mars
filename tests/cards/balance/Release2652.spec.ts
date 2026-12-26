@@ -1,4 +1,6 @@
 import {expect} from 'chai';
+import {AmazonisEngineer} from '@/server/awards/amazonisPlanitia/AmazonisEngineer';
+import {Warmonger} from '@/server/awards/terraCimmeria/Warmonger';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +25,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.ASTEROID_MINING_CONSORTIUM, cost: 13, cost2p: 15},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +52,15 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Asteroid Mining Consortium counts for Warmonger', () => {
+    expect(Warmonger.include(cardIn2652(CardName.ASTEROID_MINING_CONSORTIUM, 2))).is.true;
+  });
+
+  it('Asteroid Mining Consortium counts for Engineer', () => {
+    const [/* game */, player] = testGame(2);
+    player.playedCards.push(cardIn2652(CardName.ASTEROID_MINING_CONSORTIUM, 2));
+    expect(new AmazonisEngineer().getScore(player)).eq(1);
   });
 });
