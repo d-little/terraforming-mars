@@ -31,6 +31,8 @@ import {TileType} from '../../../src/common/TileType';
 import {ErodeSpacesDeferred} from '../underworld/ErodeSpacesDeferred';
 import {CardName} from '../../common/cards/CardName';
 import {GlobalParameter} from '@/common/GlobalParameter';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
+import {Phase} from '@/common/Phase';
 
 export abstract class Colony implements IColony {
   // Players can't build colonies on Miranda until someone has played an Animal card.
@@ -102,6 +104,10 @@ export abstract class Colony implements IColony {
     }
 
     this.colonies.push(player.id);
+    // MarsBot follows its own rules.
+    if (player.game.phase === Phase.ACTION && !player.isMarsBot) {
+      player.colonies.builtThisTurn = true;
+    }
     this.trackPosition = Math.max(this.trackPosition, this.lowestTrackPosition);
 
     for (const cardOwner of player.game.players) {
@@ -364,7 +370,7 @@ export abstract class Colony implements IColony {
           if (playersWithCards.length === 0) {
             return undefined;
           }
-          return new SelectPlayer(playersWithCards, 'Select player to discard a card', 'Select')
+          return new SelectPlayer(SpreadAttack.singleTarget(player, playersWithCards), 'Select player to discard a card', 'Select')
             .andThen((selectedPlayer) => {
               game.defer(new DiscardCards(selectedPlayer, 1, 1, this.name + ' colony effect. Select a card to discard'));
               return undefined;

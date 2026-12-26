@@ -10,6 +10,7 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 import {all, digit} from '../Options';
 import {message} from '../../logs/MessageBuilder';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 /**
  * @rebal 2652.2
@@ -51,6 +52,12 @@ export class Sabotage extends Card implements IProjectCard {
       if (option !== undefined) {
         availableActions.options.push(option);
       }
+    } else if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.selectAttack(player, [
+        {resource: Resource.TITANIUM, count: 3},
+        {resource: Resource.STEEL, count: 4},
+        {resource: Resource.MEGACREDITS, count: 7},
+      ], 'Do not remove resource');
     } else {
       player.opponents.forEach((target) => {
         if (target.titanium > 0 && !target.alloysAreProtected()) {

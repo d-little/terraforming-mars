@@ -11,6 +11,7 @@ import {all, uppercase} from '../Options';
 import {message} from '../../logs/MessageBuilder';
 import {Tag} from '../../../common/cards/Tag';
 import {LogHelper} from '../../LogHelper';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class HiredRaiders extends Card implements IProjectCard {
   constructor() {
@@ -36,6 +37,10 @@ export class HiredRaiders extends Card implements IProjectCard {
     if (player.game.isSoloMode()) {
       player.megaCredits += amount;
       LogHelper.logStealFromNeutralPlayer(player, Resource.MEGACREDITS, amount);
+    }
+
+    if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.selectAttack(player, [{resource: Resource.MEGACREDITS, count: amount}], 'Do not steal', {stealing: true});
     }
 
     const availableActions = new OrOptions();

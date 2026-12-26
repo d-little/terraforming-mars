@@ -174,6 +174,39 @@ describe('ApiCreateGame', () => {
     });
   }
 
+  for (const run of [
+    {config: {}, expected: {spread: undefined, oneWay: undefined}},
+    {config: {spreadAttacks: true, initialDraft: true, initialDraftOneWay: true}, expected: {spread: true, oneWay: true}},
+    {config: {initialDraft: false, initialDraftOneWay: true}, expected: {spread: undefined, oneWay: undefined}},
+    {config: {spreadAttacks: true, players: twoPlayerConfig.players.slice(0, 1)}, expected: {spread: undefined, oneWay: undefined}},
+  ]) {
+    it('spread attacks and one-way draft ' + JSON.stringify(run), async () => {
+      await postConfig({...twoPlayerConfig, ...run.config});
+      expect(res.statusCode).eq(statusCode.ok);
+      const game = await scaffolding.ctx.gameLoader.getGame(JSON.parse(res.content).id);
+      const options = game!.gameOptions;
+      expect({spread: options.spreadAttacks, oneWay: options.initialDraftOneWay}).deep.eq(run.expected);
+    });
+  }
+
+  for (const run of [
+    {colonies: true, players: 2, expected: true},
+    {colonies: false, players: 2, expected: undefined},
+    {colonies: true, players: 1, expected: undefined},
+  ]) {
+    it('one colony per turn ' + JSON.stringify(run), async () => {
+      await postConfig({
+        ...twoPlayerConfig,
+        oneColonyPerTurn: true,
+        players: twoPlayerConfig.players.slice(0, run.players),
+        expansions: {...twoPlayerConfig.expansions, colonies: run.colonies},
+      });
+      expect(res.statusCode).eq(statusCode.ok);
+      const game = await scaffolding.ctx.gameLoader.getGame(JSON.parse(res.content).id);
+      expect(game!.gameOptions.oneColonyPerTurn).eq(run.expected);
+    });
+  }
+
   for (const attackCardsFromGeneration of [0, 2.5, 21, '4', '']) {
     it('rejects attack cards from generation ' + JSON.stringify(attackCardsFromGeneration), async () => {
       await postConfig({...twoPlayerConfig, attackCardsFromGeneration});

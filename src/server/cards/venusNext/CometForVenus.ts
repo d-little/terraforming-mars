@@ -10,6 +10,7 @@ import {OrOptions} from '../../inputs/OrOptions';
 import {SelectOption} from '../../inputs/SelectOption';
 import {all} from '../Options';
 import {IProjectCard} from '../IProjectCard';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class CometForVenus extends Card implements IProjectCard {
   constructor() {
@@ -38,6 +39,11 @@ export class CometForVenus extends Card implements IProjectCard {
 
     if (player.game.isSoloMode()|| venusTagPlayers.length === 0) {
       return undefined;
+    }
+
+    if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.selectAttack(
+        player, [{resource: Resource.MEGACREDITS, count: 4}], 'Do not remove M€', {targets: venusTagPlayers});
     }
 
     if (venusTagPlayers.length > 0) {

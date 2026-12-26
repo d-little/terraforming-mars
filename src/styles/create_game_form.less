@@ -85,6 +85,17 @@
   padding: 20px 10px;
 }
 
+// Two groups of options, one above the other, in the space of one column.
+.create-game-page-stack {
+  display: flex;
+  flex-flow: column nowrap;
+
+  // Too narrow to fit beside the other columns, so there's room for both groups side by side below them.
+  @media (max-width: 1530px) {
+    flex-flow: row wrap;
+  }
+}
+
 .create-game-page-column-row {
   display: flex;
   flex-flow: row nowrap;

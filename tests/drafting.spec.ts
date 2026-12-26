@@ -760,6 +760,33 @@ describe('drafting', () => {
     });
   });
 
+  it('3 player - one-way initial draft', () => {
+    const [game, ...players] = testGame(3, {
+      skipInitialShuffling: true,
+      draftVariant: true,
+      initialDraftVariant: true,
+      initialDraftOneWay: true,
+    });
+    const dealt = players.map(draftSelection);
+    expect(dealt.map((cards) => cards.length)).deep.eq([10, 10, 10]);
+
+    // Everyone always takes the first card, so each hand can be followed as it's passed on.
+    for (let round = 0; round < 9; round++) {
+      // Hands only ever move one way.
+      expect(players.map(draftSelection)).deep.eq(players.map((_, idx) => dealt[(idx + 2 * round) % 3].slice(round)));
+      for (const player of players) {
+        selectCard(player, draftSelection(player)[0]);
+      }
+    }
+
+    expect(game.phase).eq(Phase.RESEARCH);
+    for (const [idx, player] of players.entries()) {
+      expect(player.draftedCards).is.empty;
+      expect(initialCardSelection(player).projectCards).deep.eq(
+        dealt[0].map((_, round) => dealt[(idx + 2 * round) % 3][round]));
+    }
+  });
+
   it('2 player - initial draft, with prelude, without prelude draft', () => {
     const [, /* game */ player, otherPlayer] = testGame(2, {
       skipInitialShuffling: true,

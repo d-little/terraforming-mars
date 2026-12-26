@@ -70,6 +70,49 @@ describe('CreateGameForm', () => {
     expect(wrapper.exists()).to.be.true;
   });
 
+  it('keeps the rebal options together', async () => {
+    const wrapper = shallowMount(CreateGameForm, {...globalConfig});
+    const model = wrapper.vm as unknown as CreateGameModel;
+    const inputs = () => wrapper.findAll('#rebal-options input').map((input) => input.attributes('id'));
+    const always = ['rebalanced-checkbox', 'balancePlayerCount-checkbox'];
+
+    model.expansions = {...DEFAULT_EXPANSIONS, colonies: true, turmoil: true};
+    model.playersCount = 1;
+    await wrapper.vm.$nextTick();
+    expect(inputs()).deep.eq([...always, 'showFutureGlobalEvents-checkbox']);
+
+    model.playersCount = 3;
+    await wrapper.vm.$nextTick();
+    expect(inputs()).deep.eq([
+      ...always,
+      'attackCardsFromGeneration-input',
+      'spreadAttacks-checkbox',
+      'overbuildColonies-checkbox',
+      'oneColonyPerTurn-checkbox',
+      'initialDraftOneWay-checkbox',
+      'showFutureGlobalEvents-checkbox',
+    ]);
+
+    model.expansions = {...DEFAULT_EXPANSIONS, colonies: false, turmoil: false};
+    await wrapper.vm.$nextTick();
+    expect(inputs()).deep.eq([
+      ...always, 'attackCardsFromGeneration-input', 'spreadAttacks-checkbox', 'initialDraftOneWay-checkbox']);
+  });
+
+  it('one-way initial draft goes with the initial draft', async () => {
+    const wrapper = shallowMount(CreateGameForm, {...globalConfig});
+    const model = wrapper.vm as unknown as CreateGameModel;
+    model.playersCount = 3;
+    model.initialDraft = false;
+    await wrapper.vm.$nextTick();
+
+    await wrapper.find('#initialDraftOneWay-checkbox').setValue(true);
+    expect(model.initialDraft).is.true;
+    model.initialDraft = false;
+    await wrapper.vm.$nextTick();
+    expect(model.initialDraftOneWay).is.false;
+  });
+
   it('offers rebalanced cards only when there is a release', async () => {
     const releases = BALANCE_VERSIONS as Record<string, string>;
     const published = {...releases};

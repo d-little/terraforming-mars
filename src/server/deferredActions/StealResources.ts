@@ -8,6 +8,7 @@ import {CardName} from '../../common/cards/CardName';
 import {Message} from '../../common/logs/Message';
 import {message} from '../logs/MessageBuilder';
 import {LogHelper} from '../LogHelper';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class StealResources extends DeferredAction {
   constructor(
@@ -18,6 +19,14 @@ export class StealResources extends DeferredAction {
     public mandatory: boolean = false,
   ) {
     super(player, Priority.ATTACK_OPPONENT);
+  }
+
+  /** Returns true if `player` can steal the full `count`. */
+  public static canStealAll(player: IPlayer, resource: Resource, count: number): boolean {
+    if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.canShareResources(player, resource, count);
+    }
+    return StealResources.getCandidates(player, resource, count, true).length > 0;
   }
 
   public static getCandidates(
@@ -56,6 +65,14 @@ export class StealResources extends DeferredAction {
       LogHelper.logStealFromNeutralPlayer(this.player, this.resource, this.count);
       this.player.resolveInsuranceInSoloGame();
       return undefined;
+    }
+
+    if (SpreadAttack.isOn(this.player.game)) {
+      if (this.mandatory) {
+        SpreadAttack.attackResources(this.player, this.resource, this.count, {stealing: true});
+        return undefined;
+      }
+      return SpreadAttack.selectAttack(this.player, [{resource: this.resource, count: this.count}], 'Do not steal', {stealing: true});
     }
 
     const candidates = StealResources.getCandidates(this.player, this.resource, this.count, this.mandatory);

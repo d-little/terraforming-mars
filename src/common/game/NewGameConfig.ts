@@ -100,9 +100,15 @@ export type NewGameConfig = {
   customMA?: CustomMA;
   /** The first generation in which attack cards can be played. Absent when there is no limit. */
   attackCardsFromGeneration?: number;
+  /** The initial draft deals all 10 project cards at once, and passes them one way, instead of 5 cards twice. */
+  initialDraftOneWay?: boolean;
   /** Players without a colony on a full colony tile may build one there, without the placement bonus. */
   overbuildColonies?: boolean;
+  /** Players can build at most one colony in each of their turns. */
+  oneColonyPerTurn?: boolean;
   /** Everyone can see the next global events in the deck. */
   showFutureGlobalEvents?: boolean;
+  /** Attackers don't choose a target. The loss is shared among their opponents. */
+  spreadAttacks?: boolean;
   experiment?: ExperimentOptions;
 }

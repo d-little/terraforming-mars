@@ -1508,6 +1508,11 @@ export class Player implements IPlayer {
           game.playerIsFinishedTakingActions();
           return;
         }
+
+        // The last player left could end their turn after each action and start another straight away.
+        if (this.allOtherPlayersHavePassed()) {
+          this.colonies.builtThisTurn = false;
+        }
       }
 
       // Terraforming Mars FAQ says:
@@ -1907,6 +1912,9 @@ export class Player implements IPlayer {
     if (this.lastCardPlayed !== undefined) {
       result.lastCardPlayed = this.lastCardPlayed;
     }
+    if (this.colonies.builtThisTurn) {
+      result.colonyBuiltThisTurn = true;
+    }
     result.deltaProject = this.deltaProjectData;
     return result;
   }
@@ -1923,6 +1931,7 @@ export class Player implements IPlayer {
     player.canUseTitaniumAsMegacredits = d.canUseTitaniumAsMegacredits;
     player.cardCost = d.cardCost;
     player.colonies.cardDiscount = d.cardDiscount;
+    player.colonies.builtThisTurn = d.colonyBuiltThisTurn ?? false;
     player.colonies.tradeDiscount = d.colonyTradeDiscount;
     player.colonies.tradeOffset = d.colonyTradeOffset;
     player.colonies.setFleetSize(d.fleetSize);

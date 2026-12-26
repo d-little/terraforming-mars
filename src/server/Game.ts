@@ -1212,6 +1212,7 @@ export class Game implements IGame, Logger {
     this.activePlayer = player;
     player.actionsTakenThisGame++;
     player.actionsTakenThisRound = 0;
+    player.colonies.builtThisTurn = false;
 
     player.takeAction();
   }

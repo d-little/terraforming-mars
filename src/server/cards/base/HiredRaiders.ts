@@ -9,6 +9,7 @@ import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {all, uppercase} from '../Options';
 import {message} from '../../logs/MessageBuilder';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class HiredRaiders extends Card implements IProjectCard {
   constructor() {
@@ -41,6 +42,13 @@ export class HiredRaiders extends Card implements IProjectCard {
           return undefined;
         }),
       );
+    }
+
+    if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.selectAttack(player, [
+        {resource: Resource.STEEL, count: 2},
+        {resource: Resource.MEGACREDITS, count: 3},
+      ], 'Do not steal', {stealing: true});
     }
 
     const availableActions = new OrOptions();

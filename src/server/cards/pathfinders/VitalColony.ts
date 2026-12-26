@@ -20,6 +20,10 @@ export class VitalColony extends PreludeCard {
       },
     });
   }
+  public override bespokeCanPlay(player: IPlayer) {
+    return !player.colonies.hasReachedBuildLimit();
+  }
+
   public override bespokePlay(player: IPlayer) {
     player.game.defer(
       new BuildColony(player, {giveBonusTwice: true}));

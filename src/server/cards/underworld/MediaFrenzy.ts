@@ -8,6 +8,7 @@ import {all} from '../Options';
 import {IPlayer} from '../../IPlayer';
 import {SelectPlayer} from '../../inputs/SelectPlayer';
 import {UnderworldExpansion} from '../../underworld/UnderworldExpansion';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class MediaFrenzy extends Card implements IProjectCard {
   constructor() {
@@ -44,7 +45,7 @@ export class MediaFrenzy extends Card implements IProjectCard {
       return undefined;
     }
 
-    player.defer(new SelectPlayer(this.opponentsWithCorruption(player), 'Select player to lose 1 corruption', 'Select player')
+    player.defer(new SelectPlayer(SpreadAttack.singleTarget(player, this.opponentsWithCorruption(player)), 'Select player to lose 1 corruption', 'Select player')
       .andThen((target) => {
         const privateMilitaryContractor = target.tableau.get(CardName.PRIVATE_MILITARY_CONTRACTOR);
         if (privateMilitaryContractor && privateMilitaryContractor.resourceCount > 0) {

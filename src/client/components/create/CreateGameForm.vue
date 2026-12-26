@@ -263,18 +263,6 @@
                 <span v-i18n>Merger</span>&nbsp;<a :href="wikiUrls.merger" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
               </label>
             </template>
-            <template v-if="hasRebalancedCards">
-              <input type="checkbox" v-model="rebalancedCards" id="rebalanced-checkbox">
-              <label for="rebalanced-checkbox">
-                <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>&nbsp;<a href="rebal" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
-              </label>
-              <template v-if="rebalancedCards">
-                <input type="checkbox" v-model="balanceForPlayerCount" id="balancePlayerCount-checkbox">
-                <label for="balancePlayerCount-checkbox" class="create-game-suboption">
-                  <span v-i18n>Adjust for player count</span>
-                </label>
-              </template>
-            </template>
 
             <input type="checkbox" v-model="undoOption" id="undo-checkbox">
             <label for="undo-checkbox">
@@ -341,11 +329,6 @@
             </template>
 
             <template v-if="expansions.turmoil">
-              <input type="checkbox" v-model="showFutureGlobalEvents" id="showFutureGlobalEvents-checkbox">
-              <label for="showFutureGlobalEvents-checkbox">
-                <span v-i18n>Show future Global Events</span>
-              </label>
-
               <input type="checkbox" v-model="removeNegativeGlobalEventsOption" id="removeNegativeEvent-checkbox">
               <label for="removeNegativeEvent-checkbox">
                 <span v-i18n>Remove negative Global Events</span>&nbsp;<a :href="wikiUrls.removeNegativeGlobalEvents" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
@@ -372,95 +355,139 @@
 
           </div>
 
-          <div class="create-game-page-column" v-if="playersCount > 1">
-            <h4 v-i18n>Multiplayer Options</h4>
+          <div class="create-game-page-stack">
+            <div class="create-game-page-column" id="rebal-options">
+              <h4 v-i18n>Rebal Options</h4>
 
-            <div class="create-game-page-column-row">
-              <div>
-                <input type="checkbox" name="draftVariant" v-model="draftVariant" id="draft-checkbox">
-                <label for="draft-checkbox">
-                  <span v-i18n>Draft variant</span>
+              <template v-if="hasRebalancedCards">
+                <input type="checkbox" v-model="rebalancedCards" id="rebalanced-checkbox">
+                <label for="rebalanced-checkbox">
+                  <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>&nbsp;<a href="rebal" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
                 </label>
-              </div>
+                <template v-if="rebalancedCards">
+                  <input type="checkbox" v-model="balanceForPlayerCount" id="balancePlayerCount-checkbox">
+                  <label for="balancePlayerCount-checkbox" class="create-game-suboption">
+                    <span v-i18n>Adjust for player count</span>
+                  </label>
+                </template>
+              </template>
 
-              <div>
-                <input type="checkbox" name="initialDraft" v-model="initialDraft" id="initialDraft-checkbox">
-                <label for="initialDraft-checkbox">
-                  <span v-i18n>Initial Draft variant</span>&nbsp;<a :href="wikiUrls.initialDraft" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
+              <template v-if="playersCount > 1">
+                <label for="attackCardsFromGeneration-input" title="Cards that reduce other players' resources or production can't be played before this generation. 1 means no limit.">
+                  <input type="number" class="create-game-corporations-count" min="1" :max="constants.MAX_ATTACK_CARDS_FROM_GENERATION" v-model.number="attackCardsFromGeneration" id="attackCardsFromGeneration-input">
+                  <span v-i18n>Attack cards from generation</span>
                 </label>
-              </div>
+
+                <input type="checkbox" v-model="spreadAttacks" id="spreadAttacks-checkbox">
+                <label for="spreadAttacks-checkbox" title="Attackers don't choose a target. Opponents lose 1 each in turn, clockwise, until the whole loss is shared out.">
+                  <span v-i18n>Spread attacks</span>
+                </label>
+
+                <template v-if="expansions.colonies">
+                  <input type="checkbox" v-model="overbuildColonies" id="overbuildColonies-checkbox">
+                  <label for="overbuildColonies-checkbox" title="Players without a colony on a full colony tile may still build one there. It gives no placement bonus, but does give the colony bonus.">
+                    <div class="create-game-expansion-icon expansion-icon-colony"></div>
+                    <span v-i18n>Overbuild colonies</span>
+                  </label>
+
+                  <input type="checkbox" v-model="oneColonyPerTurn" id="oneColonyPerTurn-checkbox">
+                  <label for="oneColonyPerTurn-checkbox" title="Players can build at most one colony in each of their turns, whether with a card or the standard project. Preludes don't count.">
+                    <div class="create-game-expansion-icon expansion-icon-colony"></div>
+                    <span v-i18n>Maximum 1 colony per turn</span>
+                  </label>
+                </template>
+
+                <input type="checkbox" v-model="initialDraftOneWay" id="initialDraftOneWay-checkbox">
+                <label for="initialDraftOneWay-checkbox" title="Drafts all 10 starting project cards in one pass, instead of two sets of 5. Turns on the Initial Draft variant.">
+                  <span v-i18n>One-way initial draft</span>
+                </label>
+              </template>
+
+              <template v-if="expansions.turmoil">
+                <input type="checkbox" v-model="showFutureGlobalEvents" id="showFutureGlobalEvents-checkbox">
+                <label for="showFutureGlobalEvents-checkbox">
+                  <span v-i18n>Show future Global Events</span>
+                </label>
+              </template>
             </div>
-            <div class="create-game-page-column-row" v-if="initialDraft">
-              <div v-if="expansions.prelude">
-                <input type="checkbox" name="preludeDraft" v-model="preludeDraftVariant" id="preludeDraft-checkbox">
-                <label for="preludeDraft-checkbox">
-                  <span v-i18n>Prelude Draft</span>
-                </label>
+
+            <div class="create-game-page-column" v-if="playersCount > 1">
+              <h4 v-i18n>Multiplayer Options</h4>
+
+              <div class="create-game-page-column-row">
+                <div>
+                  <input type="checkbox" name="draftVariant" v-model="draftVariant" id="draft-checkbox">
+                  <label for="draft-checkbox">
+                    <span v-i18n>Draft variant</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="checkbox" name="initialDraft" v-model="initialDraft" id="initialDraft-checkbox">
+                  <label for="initialDraft-checkbox">
+                    <span v-i18n>Initial Draft variant</span>&nbsp;<a :href="wikiUrls.initialDraft" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
+                  </label>
+                </div>
+              </div>
+              <div class="create-game-page-column-row" v-if="initialDraft">
+                <div v-if="expansions.prelude">
+                  <input type="checkbox" name="preludeDraft" v-model="preludeDraftVariant" id="preludeDraft-checkbox">
+                  <label for="preludeDraft-checkbox">
+                    <span v-i18n>Prelude Draft</span>
+                  </label>
+                </div>
+
+                <div v-if="expansions.ceo">
+                  <input type="checkbox" name="ceosDraft" v-model="ceosDraftVariant" id="ceosDraft-checkbox">
+                  <label for="ceosDraft-checkbox">
+                    <span v-i18n>CEO Draft</span>
+                  </label>
+                </div>
               </div>
 
-              <div v-if="expansions.ceo">
-                <input type="checkbox" name="ceosDraft" v-model="ceosDraftVariant" id="ceosDraft-checkbox">
-                <label for="ceosDraft-checkbox">
-                  <span v-i18n>CEO Draft</span>
-                </label>
-              </div>
-            </div>
-
-            <input type="checkbox" v-model="randomFirstPlayer" id="randomFirstPlayer-checkbox">
-            <label for="randomFirstPlayer-checkbox">
-              <span v-i18n>Random first player</span>
-            </label>
-
-            <label for="attackCardsFromGeneration-input" title="Cards that reduce other players' resources or production can't be played before this generation. 1 means no limit.">
-              <input type="number" class="create-game-corporations-count" min="1" :max="constants.MAX_ATTACK_CARDS_FROM_GENERATION" v-model.number="attackCardsFromGeneration" id="attackCardsFromGeneration-input">
-              <span v-i18n>Attack cards from generation</span>
-            </label>
-
-            <template v-if="expansions.colonies">
-              <input type="checkbox" v-model="overbuildColonies" id="overbuildColonies-checkbox">
-              <label for="overbuildColonies-checkbox" title="Players without a colony on a full colony tile may still build one there. It gives no placement bonus, but does give the colony bonus.">
-                <div class="create-game-expansion-icon expansion-icon-colony"></div>
-                <span v-i18n>Overbuild colonies</span>
+              <input type="checkbox" v-model="randomFirstPlayer" id="randomFirstPlayer-checkbox">
+              <label for="randomFirstPlayer-checkbox">
+                <span v-i18n>Random first player</span>
               </label>
-            </template>
 
-            <GoalButton v-model="goals" />
+              <GoalButton v-model="goals" />
 
-            <template v-if="expansions.venus">
-              <input type="checkbox" v-model="requiresVenusTrackCompletion" id="requiresVenusTrackCompletion-checkbox">
-              <label for="requiresVenusTrackCompletion-checkbox">
-                <span v-i18n>Mandatory Venus Terraforming</span> &nbsp;<a :href="wikiUrls.venusTerraforming" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
+              <template v-if="expansions.venus">
+                <input type="checkbox" v-model="requiresVenusTrackCompletion" id="requiresVenusTrackCompletion-checkbox">
+                <label for="requiresVenusTrackCompletion-checkbox">
+                  <span v-i18n>Mandatory Venus Terraforming</span> &nbsp;<a :href="wikiUrls.venusTerraforming" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
+                </label>
+              </template>
+
+              <div class="create-game-subsection-label">
+                <span v-i18n>Show real-time VP</span>&nbsp;<a :href="wikiUrls.showRealtimeVP" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
+              </div>
+              <div class="create-game-page-column-row create-game-showVP-options">
+                <div>
+                  <input type="radio" name="showVP" v-model="showVP" value="none" id="showVP-none-radio">
+                  <label class="label-showVP" for="showVP-none-radio">
+                    <span v-i18n>None</span>
+                  </label>
+                </div>
+                <div>
+                  <input type="radio" name="showVP" v-model="showVP" value="yours" id="showVP-yours-radio">
+                  <label class="label-showVP" for="showVP-yours-radio">
+                    <span v-i18n>Yours</span>
+                  </label>
+                </div>
+                <div>
+                  <input type="radio" name="showVP" v-model="showVP" value="all" id="showVP-all-radio">
+                  <label class="label-showVP" for="showVP-all-radio">
+                    <span v-i18n>All</span>
+                  </label>
+                </div>
+              </div>
+
+              <input type="checkbox" v-model="fastModeOption" id="fastMode-checkbox">
+              <label for="fastMode-checkbox">
+                <span v-i18n>Fast mode</span>&nbsp;<a :href="wikiUrls.fastMode" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
               </label>
-            </template>
-
-            <div class="create-game-subsection-label">
-              <span v-i18n>Show real-time VP</span>&nbsp;<a :href="wikiUrls.showRealtimeVP" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
             </div>
-            <div class="create-game-page-column-row create-game-showVP-options">
-              <div>
-                <input type="radio" name="showVP" v-model="showVP" value="none" id="showVP-none-radio">
-                <label class="label-showVP" for="showVP-none-radio">
-                  <span v-i18n>None</span>
-                </label>
-              </div>
-              <div>
-                <input type="radio" name="showVP" v-model="showVP" value="yours" id="showVP-yours-radio">
-                <label class="label-showVP" for="showVP-yours-radio">
-                  <span v-i18n>Yours</span>
-                </label>
-              </div>
-              <div>
-                <input type="radio" name="showVP" v-model="showVP" value="all" id="showVP-all-radio">
-                <label class="label-showVP" for="showVP-all-radio">
-                  <span v-i18n>All</span>
-                </label>
-              </div>
-            </div>
-
-            <input type="checkbox" v-model="fastModeOption" id="fastMode-checkbox">
-            <label for="fastMode-checkbox">
-              <span v-i18n>Fast mode</span>&nbsp;<a :href="wikiUrls.fastMode" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
-            </label>
           </div>
 
           <div class="create-game-players-cont">
@@ -711,7 +738,15 @@ export default defineComponent({
         this.politicalAgendasExtension = 'Standard';
       }
     },
+    initialDraftOneWay(value: boolean) {
+      if (value === true) {
+        this.initialDraft = true;
+      }
+    },
     initialDraft(value: boolean) {
+      if (value === false) {
+        this.initialDraftOneWay = false;
+      }
       if (value === true && this.preludeDraftVariant === undefined) {
         this.preludeDraftVariant = true;
       }
@@ -808,7 +843,10 @@ export default defineComponent({
         showTimers: this.showTimers,
         attackCardsFromGeneration: this.attackCardsFromGeneration,
         overbuildColonies: this.overbuildColonies,
+        oneColonyPerTurn: this.oneColonyPerTurn,
         showFutureGlobalEvents: this.showFutureGlobalEvents,
+        initialDraftOneWay: this.initialDraftOneWay,
+        spreadAttacks: this.spreadAttacks,
         fastModeOption: this.fastModeOption,
         removeNegativeGlobalEventsOption: this.removeNegativeGlobalEventsOption,
         startingCorporations: this.startingCorporations,

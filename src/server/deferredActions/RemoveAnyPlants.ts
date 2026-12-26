@@ -7,6 +7,7 @@ import {Priority} from './Priority';
 import {CardName} from '../../common/cards/CardName';
 import {MessageBuilder, message} from '../logs/MessageBuilder';
 import {Message} from '../../common/logs/Message';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 export class RemoveAnyPlants extends DeferredAction {
   private title: string | Message;
   private count: number;
@@ -54,6 +55,10 @@ export class RemoveAnyPlants extends DeferredAction {
         return undefined;
       }
       removalOptions.push(option);
+    }
+
+    if (SpreadAttack.isOn(game)) {
+      return SpreadAttack.selectAttack(player, [{resource: Resource.PLANTS, count: this.count}], 'Skip removing plants')?.setTitle(this.title);
     }
 
     const candidates = player.opponents.filter((p) => !p.plantsAreProtected() && p.plants > 0);

@@ -37,9 +37,11 @@ export type CreateGameModel = {
   firstIndex: number;
   includedCards: Array<CardName>;
   initialDraft: boolean;
+  initialDraftOneWay: boolean;
   moonStandardProjectVariant: boolean;
   moonStandardProjectVariant1: boolean;
   overbuildColonies: boolean;
+  oneColonyPerTurn: boolean;
   players: Array<NewPlayerModel>;
   playersCount: number;
   politicalAgendasExtension: AgendaStyle;
@@ -62,6 +64,7 @@ export type CreateGameModel = {
   shuffleMapOption: boolean;
   solarPhaseOption: boolean;
   soloTR: boolean;
+  spreadAttacks: boolean;
   startingCeos: number;
   startingCorporations: number;
   startingPreludes: number;

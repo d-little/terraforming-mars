@@ -15,6 +15,7 @@ import {Resource} from '../../../common/Resource';
 import {sum} from '../../../common/utils/utils';
 import {Message} from '../../../common/logs/Message';
 import {Priority} from '../../deferredActions/Priority';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class RoadPiracy extends Card implements IProjectCard {
   constructor() {
@@ -94,6 +95,13 @@ export class RoadPiracy extends Card implements IProjectCard {
           return undefined;
         }),
       );
+    }
+
+    if (SpreadAttack.isOn(game)) {
+      return SpreadAttack.selectAttack(player, [
+        {resource: Resource.STEEL, count: 6},
+        {resource: Resource.TITANIUM, count: 4},
+      ], 'Do not steal', {stealing: true});
     }
 
     const options = new OrOptions();

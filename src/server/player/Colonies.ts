@@ -35,8 +35,16 @@ export class Colonies {
   public victoryPoints: number = 0; // Titania Colony VP
   public cardDiscount: number = 0; // Iapetus Colony
 
+  /** Whether this player built a colony in their current turn. Preludes don't count, because they come before the first turn. */
+  public builtThisTurn: boolean = false;
+
   constructor(player: IPlayer) {
     this.player = player;
+  }
+
+  /** Returns `true` if this player can't build another colony this turn, in the Maximum 1 Colony Per Turn variant. */
+  public hasReachedBuildLimit(): boolean {
+    return this.player.game.gameOptions.oneColonyPerTurn === true && this.builtThisTurn;
   }
 
   /**
@@ -108,6 +116,11 @@ export class Colonies {
    * only while the tile isn't full.
    */
   public canBuildOn(colony: IColony, allowDuplicate: boolean = false): boolean {
+    return !this.hasReachedBuildLimit() && this.isOpenTo(colony, allowDuplicate);
+  }
+
+  /** Like `canBuildOn`, but ignores the limit of one colony per turn. */
+  private isOpenTo(colony: IColony, allowDuplicate: boolean): boolean {
     if (colony.isActive === false) {
       return false;
     }
@@ -118,12 +131,22 @@ export class Colonies {
     return allowDuplicate || !hasColony;
   }
 
-  public getPlayableColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0) {
+  /** The colonies this player can build on now. Empty once they have reached the limit for this turn. */
+  public getPlayableColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0): Array<IColony> {
+    return this.hasReachedBuildLimit() ? [] : this.getOpenColonies(allowDuplicate, canAffordOptions);
+  }
+
+  /**
+   * Like `getPlayableColonies`, but ignores the limit of one colony per turn.
+   *
+   * For an effect that is already resolving, because one card may build several colonies.
+   */
+  public getOpenColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0): Array<IColony> {
     const options: CanAffordOptions = typeof canAffordOptions === 'number' ? {cost: canAffordOptions} : canAffordOptions;
 
     return this.player.game.colonies
       .filter((colony) => {
-        if (!this.canBuildOn(colony, allowDuplicate)) {
+        if (!this.isOpenTo(colony, allowDuplicate)) {
           return false;
         }
         if (colony.isFull()) {

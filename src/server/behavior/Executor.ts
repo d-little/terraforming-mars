@@ -42,6 +42,8 @@ import {ProxyCard} from '../cards/ProxyCard';
 import {From} from '../logs/From';
 import {BaseStock} from '../player/StockBase';
 import {AddResourcesToAnyCardExecutor} from './AddResourcesToAnyCardExecutor';
+import {sum} from '@/common/utils/utils';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 /**
  * Caps each count at what `lose` is allowed to take: never below zero, so a countable that
@@ -198,13 +200,23 @@ export class Executor implements BehaviorExecutor {
     if (behavior.decreaseAnyProduction !== undefined) {
       if (!game.isSoloMode()) {
         const dap = behavior.decreaseAnyProduction;
-        const targets = game.players.filter((p) => p.canHaveProductionReduced(dap.type, dap.count, player));
+        if (SpreadAttack.isOn(game)) {
+          const shares = SpreadAttack.shareProduction(player, dap.type, dap.count);
+          if (sum(Array.from(shares.values())) < dap.count) {
+            return false;
+          }
+          if (shares.has(player)) {
+            card.addWarning('decreaseOwnProduction');
+          }
+        } else {
+          const targets = game.players.filter((p) => p.canHaveProductionReduced(dap.type, dap.count, player));
 
-        if (targets.length === 0) {
-          return false;
-        }
-        if (targets.length === 1 && targets[0] === player) {
-          card.addWarning('decreaseOwnProduction');
+          if (targets.length === 0) {
+            return false;
+          }
+          if (targets.length === 1 && targets[0] === player) {
+            card.addWarning('decreaseOwnProduction');
+          }
         }
       }
     }

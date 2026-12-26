@@ -6,6 +6,7 @@ import {Priority} from './Priority';
 import {Message} from '../../common/logs/Message';
 import {message} from '../logs/MessageBuilder';
 import {partition} from '../../common/utils/utils';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export type Options = {
   count: number,
@@ -36,10 +37,36 @@ export class DecreaseAnyProduction extends DeferredAction<boolean> {
     });
   }
 
+  private spread(): void {
+    const shares = SpreadAttack.shareProduction(this.player, this.resource, this.options.count);
+    let waitingFor = shares.size;
+    let anyProceeded = false;
+    if (waitingFor === 0) {
+      this.cb(false);
+      return;
+    }
+    for (const [target, share] of shares) {
+      const msg = message('lose ${0} ${1} production', (b) => b.number(share).string(this.resource));
+      target.maybeBlockAttack(this.player, msg, (proceed: boolean) => {
+        if (proceed) {
+          target.production.add(this.resource, -share, {log: true, from: {player: this.player}, stealing: this.options.stealing});
+          anyProceeded = true;
+        }
+        waitingFor--;
+        if (waitingFor === 0) {
+          this.cb(anyProceeded);
+        }
+        return undefined;
+      });
+    }
+  }
+
   public execute() {
     if (this.player.game.isSoloMode()) {
       this.player.resolveInsuranceInSoloGame();
       this.cb(true);
+    } else if (SpreadAttack.isOn(this.player.game)) {
+      this.spread();
     } else {
       const targets = this.player.game.players.filter((p) => p.canHaveProductionReduced(this.resource, this.options.count, this.player));
 
