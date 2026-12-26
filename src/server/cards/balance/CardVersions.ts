@@ -94,11 +94,20 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.RESTRICTED_AREA]: {
     players: {2: {'2652': {cost: 15}}},
   },
+  [CardName.RESTRICTED_AREA_ARES]: {
+    players: {2: {'2652.3': {cost: 15}}},
+  },
   [CardName.MINING_RIGHTS]: {
     general: {'2652': {cost: 12}},
   },
+  [CardName.MINING_RIGHTS_ARES]: {
+    general: {'2652.3': {cost: 12}},
+  },
   [CardName.MINING_AREA]: {
     general: {'2652': {cost: 6}},
+  },
+  [CardName.MINING_AREA_ARES]: {
+    general: {'2652.3': {cost: 6}},
   },
   [CardName.ASTEROID_MINING_CONSORTIUM]: {
     general: {
@@ -129,8 +138,14 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.NUCLEAR_ZONE]: {
     general: {'2652': {cost: 12}},
   },
+  [CardName.NUCLEAR_ZONE_ARES]: {
+    general: {'2652.3': {cost: 12}},
+  },
   [CardName.NATURAL_PRESERVE]: {
     general: {'2652': {cost: 11}},
+  },
+  [CardName.NATURAL_PRESERVE_ARES]: {
+    general: {'2652.3': {cost: 11}},
   },
   [CardName.GIANT_ICE_ASTEROID]: {
     general: {'2652': {cost: 38}},
@@ -253,6 +268,24 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
               eb.megacredits(6).startAction.production((pb) => pb.steel(1));
             }).br;
             b.tile(TileType.INDUSTRIAL_CENTER, true, false).asterix();
+          }),
+        },
+      },
+    },
+  },
+  [CardName.INDUSTRIAL_CENTER_ARES]: {
+    general: {
+      '2652.3': {
+        action: {
+          spend: {megacredits: 6},
+          production: {steel: 1},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.action('Spend 6 M€ to increase your steel production 1 step.', (eb) => {
+              eb.megacredits(6).startAction.production((pb) => pb.steel(1));
+            }).br;
+            b.tile(TileType.INDUSTRIAL_CENTER, false, true).asterix();
           }),
         },
       },

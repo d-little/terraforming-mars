@@ -2,6 +2,7 @@ import {CorporationCard} from '../corporation/CorporationCard';
 import {IPlayer} from '../../IPlayer';
 import {Tag} from '../../../common/cards/Tag';
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {PlaceHazardTile} from '../../deferredActions/PlaceHazardTile';
 import {SelectOption} from '../../inputs/SelectOption';
 import {OrOptions} from '../../inputs/OrOptions';
@@ -129,7 +130,7 @@ export class Eris extends CorporationCard implements ICorporationCard {
   }
 
   private drawAresCard(player: IPlayer) {
-    player.drawCard(1, {include: (card) => ARES_CARDS.includes(card.name)});
+    player.drawCard(1, {include: (card) => ARES_CARDS.includes(baseCardName(card.name))});
 
     return undefined;
   }

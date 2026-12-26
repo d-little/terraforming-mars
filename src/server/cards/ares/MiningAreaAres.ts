@@ -3,6 +3,12 @@ import {MiningArea} from '../base/MiningArea';
 import {TileType} from '../../../common/TileType';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.3
+ * group: Too strong
+ * reason: Changed to match the card used without Ares. There are no results for games with Ares, so these are for that card.
+ * effects: 2p +4.1, 3-4p +4.3
+ */
 export class MiningAreaAres extends MiningArea {
   protected override readonly isAres = true;
   constructor() {

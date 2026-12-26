@@ -11,6 +11,9 @@ import {runAllActions, setRulingParty} from '../../TestingUtils';
 import {TileType} from '../../../src/common/TileType';
 import {PartyName} from '../../../src/common/turmoil/PartyName';
 import {cast} from '../../../src/common/utils/utils';
+import {CardName} from '../../../src/common/cards/CardName';
+import {versionedCardName} from '../../../src/common/cards/CardVersion';
+import {newProjectCard} from '../../../src/server/createCard';
 
 describe('Eris', () => {
   let card: Eris;
@@ -27,6 +30,13 @@ describe('Eris', () => {
   it('Starts with 1 Ares card', () => {
     card.initialAction(player);
     expect(player.cardsInHand).has.lengthOf(1);
+  });
+
+  it('Can start with a rebalanced Ares card', () => {
+    const miningRights = newProjectCard(versionedCardName(CardName.MINING_RIGHTS_ARES, '2652.3'))!;
+    game.projectDeck.drawPile = [miningRights];
+    card.initialAction(player);
+    expect(player.cardsInHand).deep.eq([miningRights]);
   });
 
   it('Neutral cube does not block hazard placement', () => {

@@ -34,6 +34,7 @@ function filesUsingExactName(name: CardName): Array<string> {
         .replaceAll(`name: CardName.${key},`, '')
         .replaceAll(`.cardName(CardName.${key})`, '')
         .replaceAll(`name = CardName.${key},`, '')
+        .replaceAll(new RegExp(`super\\(\\s*CardName\\.${key},`, 'g'), '')
         .replaceAll(new RegExp(`\\[TileType\\.\\w+\\]: CardName\\.${key},`, 'g'), '')
         .replaceAll(new RegExp(`baseCardName\\([\\w.]+\\) [!=]== CardName\\.${key}\\b`, 'g'), '')
         .replaceAll(new RegExp(`(tableau|playedCards)\\.(has|get)\\(CardName\\.${key}\\)`, 'g'), '');
@@ -43,7 +44,7 @@ function filesUsingExactName(name: CardName): Array<string> {
 }
 
 // These hold card names, but not to compare them, or they compare base names.
-const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|ActiveCardsSortingOrder\.ts$|BuildBuildBuild\.ts$|Warmonger\.ts$|AmazonisEngineer\.ts$|MoonCards\.ts$|Spendable\.ts$|WildlifeSponsors\.ts$|StarVegas\.ts$|SelectInitialCards\.vue$/;
+const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|ActiveCardsSortingOrder\.ts$|BuildBuildBuild\.ts$|Warmonger\.ts$|AmazonisEngineer\.ts$|MoonCards\.ts$|Spendable\.ts$|WildlifeSponsors\.ts$|StarVegas\.ts$|Eris\.ts$|SelectInitialCards\.vue$/;
 
 const SOURCES = fs.readdirSync('src', {recursive: true, encoding: 'utf8'})
   .filter((file) => /\.(ts|vue)$/.test(file) && !IGNORED_SOURCES.test(file))

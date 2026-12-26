@@ -4,6 +4,13 @@ import {IndustrialCenter} from '../base/IndustrialCenter';
 import {TileType} from '../../../common/TileType';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.3
+ * group: Too weak
+ * change: The action costs 6 M€, not 7
+ * reason: Changed to match the card used without Ares. There are no results for games with Ares, so these are for that card.
+ * effects: 2p -0.7, 3-4p -1.3
+ */
 export class IndustrialCenterAres extends IndustrialCenter {
   constructor() {
     super(

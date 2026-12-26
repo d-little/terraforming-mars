@@ -36,7 +36,7 @@ describe('RebalancedCards', () => {
   });
 
   // The number of columns that each cell covers, and its text.
-  function row(card: CardName) {
+  function row(card: string) {
     const wrapper = mount(RebalancedCards, {...globalConfig});
     const cells = wrapper.findAll('.rebal-summary tbody tr').find((tr) => tr.find('th').text() === card)!.findAll('td');
     const result = cells.map((cell) => `${cell.attributes('colspan')}: ${cell.text()}`);
@@ -54,6 +54,9 @@ describe('RebalancedCards', () => {
     [CardName.LOAN, ['3: Gain 32 M€, not 30']],
     [CardName.ENERGY_SAVING, ['3: Tags Power → Power, Building']],
     [CardName.ENERGY_TAPPING, ['3: Requirement none → generation 6']],
+    ['Nuclear Zone (Ares)', ['3: Cost 11 → 12']],
+    ['Restricted Area (Ares)', ['1: Cost 11 → 15', '2: Original']],
+    ['Industrial Center (Ares)', ['3: The action costs 6 M€, not 7']],
   ] as const) {
     it(`says when ${card} changes`, () => {
       expect(row(card)).deep.eq(expected);

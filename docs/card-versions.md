@@ -81,6 +81,19 @@ Three attack cards can't be played before a certain generation. The generations 
 | Sabotage | Requires generation 5, and gains 2 M€ as in `2652` | Requires generation 5 |
 | Energy Tapping | Requires generation 6 | Same |
 
+### 2652.3
+
+When Ares is on, its own versions of these cards replace the core cards. They now have the same changes. What they give or cost players who build next to them is unchanged.
+
+| Card | General version | 2-player version |
+| --- | --- | --- |
+| Mining Rights (Ares) | Cost 9 → 12 | Same |
+| Mining Area (Ares) | Cost 4 → 6 | Same |
+| Natural Preserve (Ares) | Cost 9 → 11 | Same |
+| Nuclear Zone (Ares) | Cost 11 → 12 | Same |
+| Restricted Area (Ares) | Original | Cost 11 → 15 |
+| Industrial Center (Ares) | The action costs 6 M€, not 7 | Same |
+
 ## Names
 
 A release is named after its ISO year and week. A changed card's stored name adds the release that changed it.
@@ -158,6 +171,6 @@ The comment only explains. The new values themselves are in `CardVersions.ts`, a
 - **Never edit or delete a published version.** Saved games refer to it by name. Make a new release instead. A test compares every release with its record in `history/`.
 - **Compare base names.** Code that looks for a particular card must use `baseCardName()` from `src/common/cards/CardVersion.ts`, or it misses the rebalanced versions. Looking in `tableau` or `playedCards` with `has()` or `get()` already does this. A test fails if a card with versions is still looked up by its exact name.
 - **Don't change an original card's values** to rebalance it.
-- **Expansions come first.** When an expansion replaces a core card, as Ares and Promo do, the game uses the expansion's card and not the rebalanced core card.
+- **Expansions come first.** When an expansion replaces a core card, as Ares and Promo do, the game uses the expansion's card and not the rebalanced core card. So when you change a core card that Ares replaces, decide whether its Ares version (`CardName.*_ARES`) needs the change too.
 
 If the test for the `original` record fails after a merge from upstream, upstream changed a core card. Check the change, delete `history/original.json`, and publish again.

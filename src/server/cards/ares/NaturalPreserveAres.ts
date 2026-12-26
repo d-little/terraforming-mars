@@ -4,6 +4,12 @@ import {CardName} from '../../../common/cards/CardName';
 import {NaturalPreserve} from '../base/NaturalPreserve';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.3
+ * group: Too strong
+ * reason: Changed to match the card used without Ares. There are no results for games with Ares, so these are for that card.
+ * effects: 2p +3.4, 3-4p +3.7
+ */
 export class NaturalPreserveAres extends NaturalPreserve {
   constructor() {
     super(

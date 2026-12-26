@@ -17,7 +17,7 @@
         </tr>
         <tr v-for="note in group.notes" :key="note.card">
           <th scope="row" @pointerenter="onPointerEnter($event, note, columns(note))" @pointerleave="hidePreview">
-            <a :href="'#' + anchor(note)" @focus="showPreview($event, note, columns(note))" @blur="hidePreview">{{ note.card }}</a>
+            <a :href="'#' + anchor(note)" @focus="showPreview($event, note, columns(note))" @blur="hidePreview">{{ cardTitle(note) }}</a>
           </th>
           <td v-for="column in columns(note)" :key="column.name" :colspan="column.players.length" @pointerenter="onPointerEnter($event, note, [column])" @pointerleave="hidePreview">
             <div class="rebal-cell" :class="column.original ? 'rebal-original' : 'rebal-' + group.direction">{{ column.original ? 'Original' : describeChanges(note, column.name) }}</div>
@@ -59,7 +59,7 @@
           </figure>
         </div>
         <div class="rebal-card-text">
-          <h4>{{ note.card }}</h4>
+          <h4>{{ cardTitle(note) }}</h4>
           <p class="rebal-change" :class="'rebal-' + group.direction">{{ changeText(note) }}</p>
           <p>{{ note.reason }}</p>
           <EffectChart :effects="note.effects" />
@@ -205,6 +205,10 @@ export default defineComponent({
     },
     hidePreview() {
       this.preview = undefined;
+    },
+    /** `Mining Rights:ares` is the Ares version of Mining Rights. */
+    cardTitle(note: BalanceNote): string {
+      return note.card.replace(/:ares$/, ' (Ares)');
     },
     anchor(note: BalanceNote): string {
       return note.card.toLowerCase().replaceAll(/[^a-z]+/g, '-');

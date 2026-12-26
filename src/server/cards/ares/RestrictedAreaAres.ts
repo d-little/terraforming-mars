@@ -4,6 +4,13 @@ import {RestrictedArea} from '../base/RestrictedArea';
 import {TileType} from '../../../common/TileType';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.3
+ * group: Too strong with 2 players
+ * reason: Changed to match the card used without Ares. There are no results for games with Ares, so these are for that card.
+ * effects: 2p +6.8, 3p +1.9, 4p -0.1
+ * kept: 2p 98%, 3p 94%
+ */
 export class RestrictedAreaAres extends RestrictedArea {
   constructor() {
     super(

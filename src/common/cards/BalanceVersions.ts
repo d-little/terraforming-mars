@@ -11,6 +11,7 @@ export const BALANCE_VERSIONS: Readonly<Record<BalanceVersion, string>> = {
   '2652': 'First changes to core cards',
   '2652.1': 'More core cards, and the first corporations and preludes',
   '2652.2': 'Three attack cards have a minimum generation',
+  '2652.3': 'The Ares versions of rebalanced cards get the same changes',
 };
 
 /** The newest release, or `original` when there are none yet. */
