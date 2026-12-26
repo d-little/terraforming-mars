@@ -69,6 +69,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'About as strong as Mining Rights. It stays cheaper, because its tile has to go next to one of yours.',
         effects: [twoPlayers(4.1), threeOrFour(4.3)],
       },
+      {
+        card: CardName.NUCLEAR_ZONE,
+        version: '2652',
+        reason: 'Two temperature steps and a tile are worth more than the 2 VP it takes away. It keeps both, and costs more.',
+        effects: [twoPlayers(4.4), threeOrFour(3.7)],
+      },
     ],
   },
   {

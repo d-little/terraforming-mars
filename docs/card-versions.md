@@ -22,6 +22,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Mining Rights | Cost 9 → 12 | Same |
 | Mining Area | Cost 4 → 6 | Same |
 | Asteroid Mining Consortium | Original | Cost 13 → 15 |
+| Nuclear Zone | Cost 10 → 12 | Same |
 
 ## Names
 
