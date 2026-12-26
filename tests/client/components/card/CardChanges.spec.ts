@@ -21,6 +21,12 @@ describe('CardChanges', () => {
     }
   });
 
+  it('a version with the original values has no mark', () => {
+    const wrapper = mountTitle(versionedCardName(CardName.BUSINESS_NETWORK, '2652', 2), CardType.ACTIVE);
+    expect(wrapper.text()).eq('Business Network');
+    wrapper.unmount();
+  });
+
   it('a rebalanced card has one mark after its name', () => {
     const wrapper = mountTitle(versionedCardName(CardName.ALGAE, '2652'));
     expect(wrapper.findAll('.card-changes-icon')).has.length(1);

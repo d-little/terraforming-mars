@@ -13,6 +13,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Advanced Alloys | Cost 9 → 12 | Same |
 | Immigrant City | Cost 13 → 10 | Same |
 | Underground City | Decreases energy production 1 step, not 2 | Same |
+| Business Network | Cost 4 → 1 | Original |
 
 ## Names
 

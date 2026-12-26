@@ -17,6 +17,8 @@ import CardCorporationLogo from '@/client/components/card/CardCorporationLogo.vu
 import CardChanges from '@/client/components/card/CardChanges.vue';
 import {CardName} from '@/common/cards/CardName';
 import {baseCardName} from '@/common/cards/CardVersion';
+import {getCard} from '@/client/cards/ClientCardManifest';
+import {getCardChanges} from '@/client/cards/cardChanges';
 import {fitTextWhenReady} from '@/client/utils/textFit';
 
 type Refs = {
@@ -85,7 +87,8 @@ export default defineComponent({
       return baseCardName(this.title);
     },
     isRebalanced(): boolean {
-      return this.baseName !== this.title;
+      // A version can also put the original values back, which leaves nothing to show.
+      return this.baseName !== this.title && (getCard(this.title) === undefined || getCardChanges(this.title).length > 0);
     },
     titleWithoutSuffix(): string {
       return this.title.split(':')[0];

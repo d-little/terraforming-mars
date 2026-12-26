@@ -66,6 +66,11 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
       },
     },
   },
+  [CardName.BUSINESS_NETWORK]: {
+    general: {'2652': {cost: 1}},
+    // The original card is about average with 2 players.
+    players: {2: {'2652': {}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
