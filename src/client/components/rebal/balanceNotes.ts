@@ -57,6 +57,13 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.EARTH_OFFICE,
+        version: '2652',
+        reason: 'Its discount pays back its cost with the first Earth tag. Now it takes one tag to break even.',
+        effects: [twoPlayers(2.8), threeOrFour(3.8)],
+        kept: {2: 97, 3: 88},
+      },
     ],
   },
   {

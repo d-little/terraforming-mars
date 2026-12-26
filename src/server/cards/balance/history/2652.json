@@ -51,7 +51,7 @@
 "Domed Crater": {"version":"original","type":"automated","cost":24,"tags":["city","building"],"requirements":[{"oxygen":7,"max":true,"count":7}],"victoryPoints":1,"behavior":{"production":{"energy":-1,"megacredits":3},"stock":{"plants":3},"city":{}},"text":{"text":"Oxygen must be 7% or less. Gain 3 plants. Place a city tile. Decrease your energy production 1 step and increase your M€ production 3 steps.","align":"left"}},
 "Dust Seals": {"version":"original","type":"automated","cost":2,"tags":[],"requirements":[{"oceans":3,"max":true,"count":3}],"victoryPoints":1,"text":"Requires 3 or less ocean tiles."},
 "Earth Catapult": {"version":"2652","type":"active","cost":28,"tags":["earth"],"requirements":[],"victoryPoints":1,"changes":{"cost":28,"victoryPoints":1}},
-"Earth Office": {"version":"original","type":"active","cost":1,"tags":["earth"],"requirements":[]},
+"Earth Office": {"version":"2652","type":"active","cost":3,"tags":["earth"],"requirements":[],"changes":{"cost":3}},
 "Ecoline": {"version":"original","type":"corporation","cost":0,"tags":["plant"],"requirements":[],"startingMegaCredits":36,"behavior":{"production":{"plants":2},"stock":{"plants":3},"greeneryDiscount":1},"text":"You start with 2 plant production, 3 plants, and 36 M€."},
 "Ecological Zone": {"version":"original","type":"active","cost":12,"tags":["animal","plant"],"requirements":[{"greeneries":1,"count":1}],"victoryPoints":{"resourcesHere":{},"per":2}},
 "Electro Catapult": {"version":"original","type":"active","cost":17,"tags":["building"],"requirements":[{"oxygen":8,"max":true,"count":8}],"victoryPoints":1,"behavior":{"production":{"energy":-1}}},
