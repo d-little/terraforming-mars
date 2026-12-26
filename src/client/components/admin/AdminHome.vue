@@ -25,6 +25,7 @@ export default defineComponent({
       APP_NAME,
       paths: [
         paths.API_STATS,
+        paths.API_CARD_STATISTICS,
         paths.GAMES_OVERVIEW,
         paths.API_GAMES,
         paths.API_METRICS,

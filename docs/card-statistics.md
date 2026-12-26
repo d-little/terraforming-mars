@@ -35,6 +35,24 @@ Storing the full history, rather than totals, means a new kind of total can also
 
 Games that started before card history existed are not in the table. `LocalFilesystem` writes one file for each game in `db/files/statistics`. The type is in `src/server/GameStatistics.ts`.
 
+## Export
+
+`/api/card-statistics?serverId=<server id>` downloads the statistics of every finished game as a CSV file that opens in a spreadsheet. The admin page links to it. Like the other admin pages, it needs the server id, which the server prints when it starts.
+
+There is one row for each card that a player was offered or held in a game. Each row has:
+
+- **The game:** id, completion time, number of players and generations, board, expansions and draft settings.
+- **The player:** id, corporations, score, place, and the score minus the average score of the game's players.
+- **The card:** name, type, the number of events of each kind, whether it was left in hand, and the generation it was first bought and first played.
+
+Useful totals for each card, best worked out separately for each number of players:
+
+| Total | Calculation | What it can show |
+| --- | --- | --- |
+| Buy rate | `bought` ÷ (`bought` + `skipped`) | A very high or low rate suggests a wrong cost |
+| Play rate | `played` ÷ `bought` | A low rate suggests requirements that are hard to meet. Leave out cards that were `drawn` |
+| Score difference | Average `score_difference` where `played` is 1 | How players who played the card did. Strong players may simply prefer it, so this is a link and not a cause |
+
 ## Things to know when reading the numbers
 
 - A draft pick is recorded when every player has picked, because picks can change until then. The last card of a draft is not a choice, so it has no `drafted` event.
