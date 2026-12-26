@@ -40,6 +40,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Search For Life | Original | Cost 3 → 1 |
 | SF Memorial | Cost 7 → 5 | Same |
 | Colonizer Training Camp | Cost 8 → 7 | Same |
+| Urbanized Area | Original | Cost 10 → 8 |
 
 ## Names
 

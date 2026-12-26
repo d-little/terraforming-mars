@@ -266,6 +266,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Its points depend on luck, and looking for them costs 1 M€ a try. The result with 3 or 4 players points the same way, but is too uncertain to act on.',
         effects: [twoPlayers(-1.6), threeOrFour(-0.9)],
       },
+      {
+        card: CardName.URBANIZED_AREA,
+        version: '2652',
+        reason: 'It needs a space next to 2 cities, which is harder to find with 2 players. The results with 3 and 4 players disagree, so those games use the original.',
+        effects: [twoPlayers(-1.5), threePlayers(0.6), fourPlayers(-1.7)],
+      },
     ],
   },
 ];
