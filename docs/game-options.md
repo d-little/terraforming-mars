@@ -1,10 +1,12 @@
 # Extra game options
 
-These options are not in upstream. They are together under Rebal Options on the create-game page, along with [rebalanced cards](card-versions.md). The options below are off by default, and a game without them plays exactly as before.
+These options are not in upstream. They are together under Rebal Options on the create-game page, along with [rebalanced cards](card-versions.md). The options below are off by default, except the first. A game without them plays exactly as before. The (i) next to each option explains it.
 
 ## Attack cards from generation
 
-Attack cards can't be played before the chosen generation. The default, 1, means no limit. Multiplayer only.
+Attack cards can't be played before the chosen generation. The form starts with 3, the recommended value, which protects the first two generations. 1 means no limit. Multiplayer only.
+
+The recommendation is a judgment, not based on play data. Later values hold back more cards that are mostly played for other reasons, such as Asteroid.
 
 This is the default limit for every attack card. A card with its own generation requirement follows that instead, whether it is earlier or later than the default. In games with rebalanced cards from release `2652.2`, those are Asteroid Mining Consortium (4), Sabotage (5) and Energy Tapping (6). They keep their own limit even when this option is 1. With the original cards, they use the default.
 

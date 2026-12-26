@@ -362,51 +362,51 @@
               <template v-if="hasRebalancedCards">
                 <input type="checkbox" v-model="rebalancedCards" id="rebalanced-checkbox">
                 <label for="rebalanced-checkbox">
-                  <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>&nbsp;<a href="rebal" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
+                  <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>&nbsp;<InfoTooltip href="rebal" text="Uses new versions of some cards that were too strong or too weak. Click to see every change in a new tab." />
                 </label>
                 <template v-if="rebalancedCards">
                   <input type="checkbox" v-model="balanceForPlayerCount" id="balancePlayerCount-checkbox">
                   <label for="balancePlayerCount-checkbox" class="create-game-suboption">
-                    <span v-i18n>Adjust for player count</span>
+                    <span v-i18n>Adjust for player count</span>&nbsp;<InfoTooltip text="Some cards have a different version for 2-player games. When off, every game uses the version for 3 and 4 players." />
                   </label>
                 </template>
               </template>
 
               <template v-if="playersCount > 1">
-                <label for="attackCardsFromGeneration-input" title="Cards that reduce other players' resources or production can't be played before this generation. 1 means no limit.">
+                <label for="attackCardsFromGeneration-input">
                   <input type="number" class="create-game-corporations-count" min="1" :max="constants.MAX_ATTACK_CARDS_FROM_GENERATION" v-model.number="attackCardsFromGeneration" id="attackCardsFromGeneration-input">
-                  <span v-i18n>Attack cards from generation</span>
+                  <span v-i18n>Attack cards from generation</span>&nbsp;<InfoTooltip text="Cards that reduce other players' resources or production can't be played before this generation. 3 is recommended, and 1 means no limit. Some rebalanced cards have their own limit instead." />
                 </label>
 
                 <input type="checkbox" v-model="spreadAttacks" id="spreadAttacks-checkbox">
-                <label for="spreadAttacks-checkbox" title="Attackers don't choose a target. Opponents lose 1 each in turn, clockwise, until the whole loss is shared out.">
-                  <span v-i18n>Spread attacks</span>
+                <label for="spreadAttacks-checkbox">
+                  <span v-i18n>Spread attacks</span>&nbsp;<InfoTooltip text="Attackers don't choose a target. Opponents lose 1 each in turn, clockwise, until the whole loss is shared out." />
                 </label>
 
                 <template v-if="expansions.colonies">
                   <input type="checkbox" v-model="overbuildColonies" id="overbuildColonies-checkbox">
-                  <label for="overbuildColonies-checkbox" title="Players without a colony on a full colony tile may still build one there. It gives no placement bonus, but does give the colony bonus.">
+                  <label for="overbuildColonies-checkbox">
                     <div class="create-game-expansion-icon expansion-icon-colony"></div>
-                    <span v-i18n>Overbuild colonies</span>
+                    <span v-i18n>Overbuild colonies</span>&nbsp;<InfoTooltip text="Players without a colony on a full colony tile may still build one there. It gives no placement bonus, but does give the colony bonus." />
                   </label>
 
                   <input type="checkbox" v-model="oneColonyPerTurn" id="oneColonyPerTurn-checkbox">
-                  <label for="oneColonyPerTurn-checkbox" title="Players can build at most one colony in each of their turns, whether with a card or the standard project. Preludes don't count.">
+                  <label for="oneColonyPerTurn-checkbox">
                     <div class="create-game-expansion-icon expansion-icon-colony"></div>
-                    <span v-i18n>Maximum 1 colony per turn</span>
+                    <span v-i18n>Maximum 1 colony per turn</span>&nbsp;<InfoTooltip text="Players can build at most one colony in each of their turns, whether with a card or the standard project. Preludes don't count." />
                   </label>
                 </template>
 
                 <input type="checkbox" v-model="initialDraftOneWay" id="initialDraftOneWay-checkbox">
-                <label for="initialDraftOneWay-checkbox" title="Drafts all 10 starting project cards in one pass, instead of two sets of 5. Turns on the Initial Draft variant.">
-                  <span v-i18n>One-way initial draft</span>
+                <label for="initialDraftOneWay-checkbox">
+                  <span v-i18n>One-way initial draft</span>&nbsp;<InfoTooltip text="Drafts all 10 starting project cards in one pass, instead of two sets of 5. Turns on the Initial Draft variant." />
                 </label>
               </template>
 
               <template v-if="expansions.turmoil">
                 <input type="checkbox" v-model="showFutureGlobalEvents" id="showFutureGlobalEvents-checkbox">
                 <label for="showFutureGlobalEvents-checkbox">
-                  <span v-i18n>Show future Global Events</span>
+                  <span v-i18n>Show future Global Events</span>&nbsp;<InfoTooltip text="Everyone can see the next 10 global events in the deck, soonest first." />
                 </label>
               </template>
             </div>
@@ -644,6 +644,7 @@ import CorporationsFilter from '@/client/components/create/CorporationsFilter.vu
 import PreludesFilter from '@/client/components/create/PreludesFilter.vue';
 import {translateText, translateTextWithParams} from '@/client/directives/i18n';
 import ColoniesFilter from '@/client/components/create/ColoniesFilter.vue';
+import InfoTooltip from '@/client/components/create/InfoTooltip.vue';
 import GoalButton from '@/client/components/create/goals/GoalButton.vue';
 import {toGameOptions} from '@/client/components/create/goals/conversions';
 import {ColonyName} from '@/common/colonies/ColonyName';
@@ -714,6 +715,7 @@ export default defineComponent({
     ColoniesFilter,
     BoardSelector,
     GoalButton,
+    InfoTooltip,
     CorporationsFilter,
     PreludesFilter,
     PreferencesIcon,

@@ -47,6 +47,37 @@
   text-decoration: none;
 }
 
+.info-tooltip {
+  color: inherit;
+  cursor: help;
+}
+
+a.info-tooltip {
+  cursor: pointer;
+}
+
+// Wraps long text. Below the icon, because the form cuts off what's above it, and to the left, because the icon is near
+// the right edge of the page. Appears without a delay.
+.info-tooltip::after {
+  inset: 100% -10px auto auto;
+  width: max-content;
+  max-width: 330px;
+  padding: 8px 12px;
+  border: 1px solid #888;
+  background-color: #303742;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  transform: none;
+  transition: none;
+}
+
+.info-tooltip:hover::after,
+.info-tooltip:focus::after {
+  transform: none;
+}
+
 .create-game-subsection-label {
   font-size: 22px;
   color: gray;
