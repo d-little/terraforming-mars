@@ -16,6 +16,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Business Network | Cost 4 → 1 | Original |
 | Inventors' Guild | Cost 9 → 7 | Original |
 | AI Central | Original | Cost 21 → 26 |
+| Development Center | Original | Cost 11 → 14 |
 
 ## Names
 
