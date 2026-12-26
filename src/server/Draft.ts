@@ -293,7 +293,7 @@ class InitialDraft extends Draft {
   }
 
   override draw(_player: IPlayer) {
-    return this.game.projectDeck.drawN(this.game, 5, 'bottom');
+    return this.game.projectDeck.drawN(this.game, this.game.gameOptions.initialDraftOneWay ? 10 : 5, 'bottom');
   }
 
   override cardsToKeep(_player: IPlayer): number {
@@ -305,7 +305,8 @@ class InitialDraft extends Draft {
   }
 
   override endRound() {
-    this.game.initialDraftIteration++;
+    // The one-way draft deals every card at once, so it has no second iteration.
+    this.game.initialDraftIteration = this.game.gameOptions.initialDraftOneWay ? 3 : this.game.initialDraftIteration + 1;
     // TODO(kberg): Move this to runDraftRound.
     this.game.draftRound = 1;
 

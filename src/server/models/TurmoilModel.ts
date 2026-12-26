@@ -1,5 +1,7 @@
 import {Color} from '../../common/Color';
 import {PartyName} from '../../common/turmoil/PartyName';
+import {FUTURE_GLOBAL_EVENTS_SHOWN} from '@/common/constants';
+import {toName} from '@/common/utils/utils';
 import {IGame} from '../IGame';
 import {PoliticalAgendas} from '../turmoil/PoliticalAgendas';
 import {Delegate, Turmoil} from '../turmoil/Turmoil';
@@ -64,6 +66,9 @@ export function getTurmoilModel(game: IGame): TurmoilModel | undefined {
     distant: turmoil.distantGlobalEvent?.name,
     coming: turmoil.comingGlobalEvent?.name,
     current: turmoil.currentGlobalEvent?.name,
+    future: game.gameOptions.showFutureGlobalEvents ?
+      turmoil.globalEventDealer.deck.drawPile.slice(-FUTURE_GLOBAL_EVENTS_SHOWN).reverse().map(toName) :
+      undefined,
     politicalAgendas,
     policyActionUsers,
   };

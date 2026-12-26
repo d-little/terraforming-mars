@@ -38,8 +38,7 @@ export class MinorityRefuge extends Card implements IProjectCard {
     } else if (megaCreditsProduction <= -4) {
       const lunaIsAvailable = player.game.colonies.some((colony) =>
         colony.name === ColonyName.LUNA &&
-        colony.isFull() === false &&
-        colony.colonies.includes(player.id) === false);
+        player.colonies.canBuildOn(colony));
 
       if (lunaIsAvailable === false) {
         return false;

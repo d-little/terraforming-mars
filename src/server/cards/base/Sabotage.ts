@@ -10,12 +10,14 @@ import {CardRenderer} from '../render/CardRenderer';
 import {Size} from '../../../common/cards/render/Size';
 import {all, digit} from '../Options';
 import {message} from '../../logs/MessageBuilder';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 /**
- * @rebal 2652
- * group: Too weak with 3 or 4 players
- * change: You also gain 2 M€
- * reason: It takes resources from one opponent, which also helps every other player. Now you gain something yourself.
+ * @rebal 2652.2
+ * group: Attacks too early
+ * change: With 3 or more players, you also gain 2 M€
+ * reason: Losing resources hurts most in the first generations. With 3 or more players it is also a weak card, because
+ *   taking resources from one opponent helps every other player. There you now gain something yourself.
  * effects: 2p +0.8, 3p -1.8, 4p -1.2
  * kept: 2p 86%, 3p 25%
  */
@@ -50,6 +52,12 @@ export class Sabotage extends Card implements IProjectCard {
       if (option !== undefined) {
         availableActions.options.push(option);
       }
+    } else if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.selectAttack(player, [
+        {resource: Resource.TITANIUM, count: 3},
+        {resource: Resource.STEEL, count: 4},
+        {resource: Resource.MEGACREDITS, count: 7},
+      ], 'Do not remove resource');
     } else {
       player.opponents.forEach((target) => {
         if (target.titanium > 0 && !target.alloysAreProtected()) {

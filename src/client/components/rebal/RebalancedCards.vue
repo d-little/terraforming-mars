@@ -99,7 +99,7 @@ import {defineComponent} from 'vue';
 import {CardName} from '@/common/cards/CardName';
 import {compareBalanceVersions, parseCardVersion} from '@/common/cards/CardVersion';
 import {getCardVersions} from '@/client/cards/ClientCardManifest';
-import {getCardChanges, getVersionsLikeOriginal} from '@/client/cards/cardChanges';
+import {getCardChanges} from '@/client/cards/cardChanges';
 import {setDocumentTitle} from '@/client/utils/documentTitle';
 import Card from '@/client/components/card/Card.vue';
 import EffectChart from '@/client/components/rebal/EffectChart.vue';
@@ -210,7 +210,12 @@ export default defineComponent({
       return note.card.toLowerCase().replaceAll(/[^a-z]+/g, '-');
     },
     describeChanges(note: BalanceNote, name: CardName): string {
-      return getCardChanges(name).map((change) => {
+      const allChanges = getCardChanges(name);
+      // The description repeats a changed requirement, so a text change then only counts if the note says what it is.
+      const changes = allChanges.some((change) => change.label === 'Requirement') && note.textChange === undefined ?
+        allChanges.filter((change) => change.label !== 'Text') :
+        allChanges;
+      return changes.map((change) => {
         switch (change.label) {
         case 'Text': return note.textChange ?? 'New text';
         case 'Points': return `${change.before} → ${change.after} VP`;
@@ -219,8 +224,9 @@ export default defineComponent({
       }).join(', ');
     },
     shownVersions(note: BalanceNote): ReadonlyArray<CardName> {
-      const duplicates = getVersionsLikeOriginal(note.card);
-      return getCardVersions(note.card).filter((name) => !duplicates.includes(name));
+      // The versions in new games. The cards page has the older ones too.
+      const inUse = this.columns(note).filter((column) => !column.original).map((column) => column.name);
+      return [note.card, ...new Set(inUse)];
     },
     caption(name: CardName): string {
       const {baseName, players} = parseCardVersion(name);

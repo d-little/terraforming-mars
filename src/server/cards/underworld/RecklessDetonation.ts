@@ -10,6 +10,7 @@ import {Resource} from '../../../common/Resource';
 import {SelectOption} from '../../inputs/SelectOption';
 import {message} from '../../logs/MessageBuilder';
 import {Tag} from '../../../common/cards/Tag';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class RecklessDetonation extends Card implements IProjectCard {
   constructor() {
@@ -42,6 +43,13 @@ export class RecklessDetonation extends Card implements IProjectCard {
   public override bespokePlay(player: IPlayer) {
     if (player.game.isSoloMode()) {
       return undefined;
+    }
+
+    if (SpreadAttack.isOn(player.game)) {
+      return SpreadAttack.selectAttack(player, [
+        {resource: Resource.TITANIUM, count: 2},
+        {resource: Resource.STEEL, count: 3},
+      ], 'Do not remove resource');
     }
 
     const availableActions = new OrOptions();

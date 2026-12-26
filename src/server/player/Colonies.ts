@@ -35,8 +35,16 @@ export class Colonies {
   public victoryPoints: number = 0; // Titania Colony VP
   public cardDiscount: number = 0; // Iapetus Colony
 
+  /** Whether this player built a colony in their current turn. Preludes don't count, because they come before the first turn. */
+  public builtThisTurn: boolean = false;
+
   constructor(player: IPlayer) {
     this.player = player;
+  }
+
+  /** Returns `true` if this player can't build another colony this turn, in the Maximum 1 Colony Per Turn variant. */
+  public hasReachedBuildLimit(): boolean {
+    return this.player.game.gameOptions.oneColonyPerTurn === true && this.builtThisTurn;
   }
 
   /**
@@ -101,19 +109,48 @@ export class Colonies {
       .setButtonLabel('Trade');
   }
 
-  public getPlayableColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0) {
+  /**
+   * Returns `true` if the rules allow this player to build a colony on `colony`.
+   *
+   * Does not check the costs of the placement bonus. `allowDuplicate` allows a second colony on the same tile, but
+   * only while the tile isn't full.
+   */
+  public canBuildOn(colony: IColony, allowDuplicate: boolean = false): boolean {
+    return !this.hasReachedBuildLimit() && this.isOpenTo(colony, allowDuplicate);
+  }
+
+  /** Like `canBuildOn`, but ignores the limit of one colony per turn. */
+  private isOpenTo(colony: IColony, allowDuplicate: boolean): boolean {
+    if (colony.isActive === false) {
+      return false;
+    }
+    const hasColony = colony.colonies.includes(this.player.id);
+    if (colony.isFull()) {
+      return this.player.game.gameOptions.overbuildColonies === true && !hasColony;
+    }
+    return allowDuplicate || !hasColony;
+  }
+
+  /** The colonies this player can build on now. Empty once they have reached the limit for this turn. */
+  public getPlayableColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0): Array<IColony> {
+    return this.hasReachedBuildLimit() ? [] : this.getOpenColonies(allowDuplicate, canAffordOptions);
+  }
+
+  /**
+   * Like `getPlayableColonies`, but ignores the limit of one colony per turn.
+   *
+   * For an effect that is already resolving, because one card may build several colonies.
+   */
+  public getOpenColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0): Array<IColony> {
     const options: CanAffordOptions = typeof canAffordOptions === 'number' ? {cost: canAffordOptions} : canAffordOptions;
 
     return this.player.game.colonies
       .filter((colony) => {
-        if (colony.isActive === false) {
+        if (!this.isOpenTo(colony, allowDuplicate)) {
           return false;
         }
         if (colony.isFull()) {
-          return false;
-        }
-        if (!allowDuplicate && colony.colonies.includes(this.player.id)) {
-          return false;
+          return true; // There is no placement bonus, so it can't cost anything.
         }
         if (colony.name === ColonyName.VENUS && !this.player.canAfford({...options, tr: {venus: 1}})) {
           return false;

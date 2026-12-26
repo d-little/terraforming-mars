@@ -13,6 +13,7 @@ import {message} from '../../../server/logs/MessageBuilder';
 import {Size} from '../../../common/cards/render/Size';
 import {all} from '../Options';
 import {Tag} from '../../../common/cards/Tag';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 // TODO(kberg): Remove Corporate Blackmail from solo plays.
 export class CorporateBlackmail extends Card implements IProjectCard {
@@ -59,7 +60,7 @@ export class CorporateBlackmail extends Card implements IProjectCard {
       player.game.log('${0} blackmailed ${1} and was paid 2:r:corruption:.', (b) => b.player(player).player(blackmailedPlayer));
     }
 
-    return new SelectPlayer(this.targets(player), 'Select player to blackmail', 'blackmail')
+    return new SelectPlayer(SpreadAttack.singleTarget(player, this.targets(player)), 'Select player to blackmail', 'blackmail')
       .andThen((blackmailedPlayer: IPlayer) => {
         if (blackmailedPlayer.megaCredits < 10) {
           corruptionConsequence(blackmailedPlayer);

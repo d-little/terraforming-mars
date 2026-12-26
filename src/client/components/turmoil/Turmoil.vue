@@ -6,6 +6,13 @@
       <GlobalEvent v-if="turmoil.current" :globalEventName="turmoil.current" type="current" :showDistance="true" />
     </div>
 
+    <details v-if="turmoil.future !== undefined" class="future-global-events">
+      <summary v-i18n>Show future Global Events</summary>
+      <div class="future-global-events-list">
+        <GlobalEvent v-for="name in turmoil.future" :key="name" :globalEventName="name" type="prior" :showDistance="false" />
+      </div>
+    </details>
+
     <div class="turmoil-board">
       <div class="turmoil-header">
         <div class="turmoil-lobby">

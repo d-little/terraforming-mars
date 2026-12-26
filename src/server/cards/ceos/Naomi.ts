@@ -46,7 +46,7 @@ export class Naomi extends CeoCard implements ICeoCard {
           return undefined;
         }),
         new SelectOption(message('Move the ${0} tile track marker to its LOWEST value', (b) => b.colony(colony))).andThen(() => {
-          colony.trackPosition = colony.colonies.length;
+          colony.trackPosition = colony.lowestTrackPosition;
           return undefined;
         }),
       ));

@@ -42,6 +42,10 @@ export const VENUS_LEVEL_FOR_AMAZONIS_TR_BONUS = 22;
 // Colonies
 export const MAX_COLONY_TRACK_POSITION = 6;
 export const MAX_COLONIES_PER_TILE = 3;
+/** The highest value of the "Attack cards from generation" game option. */
+export const MAX_ATTACK_CARDS_FROM_GENERATION = 20;
+/** How many cards of the global event deck the "Show future Global Events" game option reveals. */
+export const FUTURE_GLOBAL_EVENTS_SHOWN = 10;
 export const MAX_FLEET_SIZE = 4;
 export const MC_TRADE_COST = 9;
 export const ENERGY_TRADE_COST = 3;

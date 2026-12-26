@@ -31,6 +31,8 @@ import {TileType} from '../../../src/common/TileType';
 import {ErodeSpacesDeferred} from '../underworld/ErodeSpacesDeferred';
 import {CardName} from '../../common/cards/CardName';
 import {GlobalParameter} from '@/common/GlobalParameter';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
+import {Phase} from '@/common/Phase';
 
 export abstract class Colony implements IColony {
   // Players can't build colonies on Miranda until someone has played an Animal card.
@@ -49,6 +51,10 @@ export abstract class Colony implements IColony {
 
   public get name(): ColonyName {
     return this.metadata.name;
+  }
+
+  public get lowestTrackPosition(): number {
+    return Math.min(this.colonies.length, MAX_COLONIES_PER_TILE);
   }
 
   public endGeneration(game: IGame): void {
@@ -77,7 +83,7 @@ export abstract class Colony implements IColony {
   }
 
   public decreaseTrack(value: number = 1): void {
-    this.trackPosition = Math.max(this.trackPosition - value, this.colonies.length);
+    this.trackPosition = Math.max(this.trackPosition - value, this.lowestTrackPosition);
   }
 
   public isFull(): boolean {
@@ -87,7 +93,10 @@ export abstract class Colony implements IColony {
   public addColony(player: IPlayer, options?: {giveBonusTwice: boolean}): void {
     player.game.log('${0} built a colony on ${1}', (b) => b.player(player).colony(this));
 
-    if (!player.isMarsBot) { // MarsBot takes its own reward instead (rulebook C, p.5).
+    // Only the Overbuild Colonies variant allows this. It gives no placement bonus.
+    const overbuilding = this.isFull();
+
+    if (!overbuilding && !player.isMarsBot) { // MarsBot takes its own reward instead (rulebook C, p.5).
       this.giveBonus(player, this.metadata.build.type, this.metadata.build.quantity[this.colonies.length], this.metadata.build.resource);
       if (options?.giveBonusTwice === true) { // Vital Colony hook.
         this.giveBonus(player, this.metadata.build.type, this.metadata.build.quantity[this.colonies.length], this.metadata.build.resource);
@@ -95,9 +104,11 @@ export abstract class Colony implements IColony {
     }
 
     this.colonies.push(player.id);
-    if (this.trackPosition < this.colonies.length) {
-      this.trackPosition = this.colonies.length;
+    // MarsBot follows its own rules.
+    if (player.game.phase === Phase.ACTION && !player.isMarsBot) {
+      player.colonies.builtThisTurn = true;
     }
+    this.trackPosition = Math.max(this.trackPosition, this.lowestTrackPosition);
 
     for (const cardOwner of player.game.players) {
       for (const card of cardOwner.tableau) {
@@ -105,7 +116,7 @@ export abstract class Colony implements IColony {
       }
     }
 
-    if (this.name === ColonyName.LEAVITT) {
+    if (this.name === ColonyName.LEAVITT && !overbuilding) {
       player.triggerOnNonCardTagAdded(Tag.SCIENCE);
     }
   }
@@ -172,7 +183,7 @@ export abstract class Colony implements IColony {
     // !== false because default is true.
     if (options.decreaseTrackAfterTrade !== false) {
       player.defer(() => {
-        this.trackPosition = this.colonies.length;
+        this.trackPosition = this.lowestTrackPosition;
       }, Priority.DECREASE_COLONY_TRACK_AFTER_TRADE);
     }
   }
@@ -359,7 +370,7 @@ export abstract class Colony implements IColony {
           if (playersWithCards.length === 0) {
             return undefined;
           }
-          return new SelectPlayer(playersWithCards, 'Select player to discard a card', 'Select')
+          return new SelectPlayer(SpreadAttack.singleTarget(player, playersWithCards), 'Select player to discard a card', 'Select')
             .andThen((selectedPlayer) => {
               game.defer(new DiscardCards(selectedPlayer, 1, 1, this.name + ' colony effect. Select a card to discard'));
               return undefined;

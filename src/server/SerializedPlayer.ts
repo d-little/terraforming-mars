@@ -26,6 +26,7 @@ export interface SerializedPlayer extends DeprecatedFields{
   cardDiscount: number;
   cardsInHand: Array<CardName>;
   ceoCardsInHand: Array<CardName>;
+  colonyBuiltThisTurn?: boolean;
   colonyTradeDiscount: number;
   colonyTradeOffset: number;
   colonyVictoryPoints: number;

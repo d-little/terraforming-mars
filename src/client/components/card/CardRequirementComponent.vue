@@ -2,6 +2,7 @@
   <div class="card-requirement">
     <div class="card-item-container" :class="nextTo">
       <template v-if="requirement.max">max&nbsp;</template>
+      <template v-if="type === RequirementType.GENERATION"><span v-i18n>Gen</span>&nbsp;</template>
       <span v-if="!isRepeated">{{ amount }}</span>{{ suffix }}
       <template v-if="type === RequirementType.REMOVED_PLANTS">
         <div class="card-special card-minus"></div>
@@ -19,7 +20,7 @@
         </div>
       </template>
       <CardParty v-else-if="type === RequirementType.PARTY" :party="party" size="req" />
-      <template v-else>
+      <template v-else-if="type !== RequirementType.GENERATION">
         <div v-for="num in repeats" :key="num" :class="componentClasses"></div>
       </template>
     </div>
@@ -66,6 +67,7 @@ export default defineComponent({
       case RequirementType.HABITAT_RATE:
       case RequirementType.MINING_RATE:
       case RequirementType.LOGISTIC_RATE:
+      case RequirementType.GENERATION:
         return this.count;
       }
       if (this.requirement.max) {
@@ -147,6 +149,7 @@ export default defineComponent({
         return ['delta-project', 'tile-size--req-square'];
       case RequirementType.PRODUCTION:
       case RequirementType.REMOVED_PLANTS:
+      case RequirementType.GENERATION:
         break;
       }
       return [];
@@ -180,6 +183,7 @@ export default defineComponent({
       case RequirementType.REMOVED_PLANTS:
       case RequirementType.UNDERGROUND_TOKENS:
       case RequirementType.DELTA_PROJECT_LEVEL:
+      case RequirementType.GENERATION:
         return false;
       }
       return this.count > 0 && this.count < 4;

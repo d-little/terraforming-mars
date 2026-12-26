@@ -13,6 +13,8 @@ export type CreateGameModel = {
   allOfficialExpansions: boolean;
   altVenusBoard: boolean;
   aresExtremeVariant: boolean;
+  /** The first generation in which attack cards can be played. 1 means no limit. */
+  attackCardsFromGeneration: number;
   bannedCards: Array<CardName>;
   boards: Array<BoardName>;
   ceosDraftVariant: boolean | undefined;
@@ -35,8 +37,11 @@ export type CreateGameModel = {
   firstIndex: number;
   includedCards: Array<CardName>;
   initialDraft: boolean;
+  initialDraftOneWay: boolean;
   moonStandardProjectVariant: boolean;
   moonStandardProjectVariant1: boolean;
+  overbuildColonies: boolean;
+  oneColonyPerTurn: boolean;
   players: Array<NewPlayerModel>;
   playersCount: number;
   politicalAgendasExtension: AgendaStyle;
@@ -51,6 +56,7 @@ export type CreateGameModel = {
   showCeosList: boolean;
   showColoniesList: boolean;
   showCorporationList: boolean;
+  showFutureGlobalEvents: boolean;
   showIncludedCards: boolean;
   showVP: ShowVP;
   showPreludesList: boolean;
@@ -58,6 +64,7 @@ export type CreateGameModel = {
   shuffleMapOption: boolean;
   solarPhaseOption: boolean;
   soloTR: boolean;
+  spreadAttacks: boolean;
   startingCeos: number;
   startingCorporations: number;
   startingPreludes: number;

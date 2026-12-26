@@ -24,7 +24,7 @@ export class Prospecting extends PreludeCard {
   }
 
   public override bespokeCanPlay(player: IPlayer) {
-    return player.canAfford(4);
+    return player.canAfford(4) && !player.colonies.hasReachedBuildLimit();
   }
 
   public override bespokePlay(player: IPlayer) {

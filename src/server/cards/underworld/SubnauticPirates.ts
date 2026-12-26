@@ -9,6 +9,7 @@ import {SelectPlayer} from '../../inputs/SelectPlayer';
 import {Resource} from '../../../common/Resource';
 import {Tag} from '../../../common/cards/Tag';
 import {all} from '../Options';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class SubnauticPirates extends Card implements IProjectCard {
   constructor() {
@@ -52,6 +53,10 @@ export class SubnauticPirates extends Card implements IProjectCard {
   }
 
   public override bespokePlay(player: IPlayer) {
+    if (SpreadAttack.isOn(player.game)) {
+      SpreadAttack.attackResources(player, Resource.MEGACREDITS, 7, {stealing: true, targets: this.availableTargets(player)});
+      return undefined;
+    }
     return new SelectPlayer(this.availableTargets(player), 'Select target to steal 7 M€ from').andThen((target) => {
       target.attack(player, Resource.MEGACREDITS, 7, {stealing: true, log: true});
       return undefined;

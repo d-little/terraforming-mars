@@ -16,6 +16,7 @@ import {SelectPaymentDeferred} from '../../deferredActions/SelectPaymentDeferred
 import {IActionCard} from '../ICard';
 import {all} from '../Options';
 import {Size} from '@/common/cards/render/Size';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class CorporateTheft extends Card implements IProjectCard, IActionCard {
   constructor() {
@@ -56,6 +57,13 @@ export class CorporateTheft extends Card implements IProjectCard, IActionCard {
 
     // TODO(kberg): Copy from Clone Troopers
     for (const resource of ALL_RESOURCES) {
+      if (SpreadAttack.isOn(game)) {
+        const option = SpreadAttack.resourceOption(player, resource, 1, {stealing: true});
+        if (option !== undefined) {
+          options.options.push(option);
+        }
+        continue;
+      }
       for (const target of player.opponents) {
         if (target.isProtected(resource) || target.stock.get(resource) < 1) {
           continue;
@@ -69,22 +77,21 @@ export class CorporateTheft extends Card implements IProjectCard, IActionCard {
           }));
       }
     }
-    for (const target of player.opponents) {
-      if (target.underworldData.corruption > 0) {
-        options.options.push(new SelectOption(
-          message('Steal 1 ${0} from ${1}', (b) => b.string('corruption').player(target)),
-          'Steal corruption')
-          .andThen(() => {
-            target.maybeBlockAttack(player, message('${0} corruption', (b) => b.number(1)), (proceed: boolean) => {
-              if (proceed) {
-                UnderworldExpansion.loseCorruption(target, 1);
-                UnderworldExpansion.gainCorruption(player, 1, {log: true});
-              }
-              return undefined;
-            });
+    const corruptOpponents = player.opponents.filter((target) => target.underworldData.corruption > 0);
+    for (const target of SpreadAttack.singleTarget(player, corruptOpponents)) {
+      options.options.push(new SelectOption(
+        message('Steal 1 ${0} from ${1}', (b) => b.string('corruption').player(target)),
+        'Steal corruption')
+        .andThen(() => {
+          target.maybeBlockAttack(player, message('${0} corruption', (b) => b.number(1)), (proceed: boolean) => {
+            if (proceed) {
+              UnderworldExpansion.loseCorruption(target, 1);
+              UnderworldExpansion.gainCorruption(player, 1, {log: true});
+            }
             return undefined;
-          }));
-      }
+          });
+          return undefined;
+        }));
     }
     const removeResourcesFromCard = new RemoveResourcesFromCard(player, undefined, 1, {source: 'opponents', blockable: true, autoselect: false}).andThen((response) => {
       if (response.proceed && response.card !== undefined) {

@@ -4,6 +4,7 @@ import {BALANCE_VERSIONS} from '../../../common/cards/BalanceVersions';
 import {CardChanges} from '../Card';
 import {CardRenderer} from '../render/CardRenderer';
 import {all, digit} from '../Options';
+import {Resource} from '../../../common/Resource';
 import {Size} from '../../../common/cards/render/Size';
 import {Tag} from '../../../common/cards/Tag';
 import {TileType} from '../../../common/TileType';
@@ -100,7 +101,30 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
     general: {'2652': {cost: 6}},
   },
   [CardName.ASTEROID_MINING_CONSORTIUM]: {
-    players: {2: {'2652': {cost: 15}}},
+    general: {
+      '2652.2': {
+        requirements: [{generation: 4}, {production: Resource.TITANIUM, count: 1}],
+        metadata: {description: 'Requires generation 4 and that you have titanium production. Decrease any titanium production 1 step and increase your own 1 step.'},
+      },
+    },
+    players: {
+      2: {
+        '2652': {cost: 15},
+        '2652.2': {
+          cost: 15,
+          requirements: [{generation: 4}, {production: Resource.TITANIUM, count: 1}],
+          metadata: {description: 'Requires generation 4 and that you have titanium production. Decrease any titanium production 1 step and increase your own 1 step.'},
+        },
+      },
+    },
+  },
+  [CardName.ENERGY_TAPPING]: {
+    general: {
+      '2652.2': {
+        requirements: {generation: 6},
+        metadata: {description: 'Requires generation 6. Decrease any energy production 1 step and increase your own 1 step.'},
+      },
+    },
   },
   [CardName.NUCLEAR_ZONE]: {
     general: {'2652': {cost: 12}},
@@ -180,9 +204,32 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
           description: 'Remove up to 3 titanium from any player, or 4 steel, or 7 M€. Gain 2 M€.',
         },
       },
+      '2652.2': {
+        requirements: {generation: 5},
+        behavior: {
+          stock: {megacredits: 2},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.titanium(-3, {all, digit}).nbsp.or(Size.SMALL).nbsp;
+            b.steel(-4, {all, digit}).br.or(Size.SMALL).nbsp;
+            b.minus().megacredits(7, {all}).br;
+            b.plus().megacredits(2);
+          }),
+          description: 'Requires generation 5. Remove up to 3 titanium from any player, or 4 steel, or 7 M€. Gain 2 M€.',
+        },
+      },
     },
-    // The original card is about average with 2 players.
-    players: {2: {'2652': {}}},
+    players: {
+      2: {
+        // The original card is about average with 2 players.
+        '2652': {},
+        '2652.2': {
+          requirements: {generation: 5},
+          metadata: {description: 'Requires generation 5. Remove up to 3 titanium from any player, or 4 steel, or 7 M€.'},
+        },
+      },
+    },
   },
   [CardName.KELP_FARMING]: {
     general: {'2652.1': {cost: 19}},

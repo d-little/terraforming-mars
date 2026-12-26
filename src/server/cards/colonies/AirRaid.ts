@@ -40,7 +40,7 @@ export class AirRaid extends Card implements IProjectCard {
     if (player.game.isSoloMode()) {
       return true;
     }
-    return StealResources.getCandidates(player, Resource.MEGACREDITS, 5, true).length > 0;
+    return StealResources.canStealAll(player, Resource.MEGACREDITS, 5);
   }
 
   public override bespokePlay(player: IPlayer) {

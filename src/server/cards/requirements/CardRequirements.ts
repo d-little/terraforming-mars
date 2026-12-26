@@ -29,6 +29,7 @@ import {CorruptionRequirement} from './CorruptionRequirement';
 import {IProjectCard} from '../IProjectCard';
 import {UndergroundTokenRequirement} from './UndergroundTokenRequirement';
 import {DeltaProjectLevelRequirement} from './DeltaProjectLevelRequirement';
+import {GenerationRequirement} from './GenerationRequirement';
 
 export class CardRequirements {
   constructor(public requirements: Array<CardRequirement>) {}
@@ -116,6 +117,8 @@ export class CardRequirements {
       return new UndergroundTokenRequirement({...descriptor, count: descriptor.undergroundTokens});
     } else if (descriptor.deltaProjectLevel !== undefined) {
       return new DeltaProjectLevelRequirement({...descriptor, count: descriptor.deltaProjectLevel});
+    } else if (descriptor.generation !== undefined) {
+      return new GenerationRequirement({...descriptor, count: descriptor.generation});
     } else {
       throw new Error('Unknown requirement: ' + JSON.stringify(descriptor));
     }

@@ -81,6 +81,8 @@ function describeRequirement(requirement: CardRequirementDescriptor): string {
     return `${max}${count} ${requirement.tag} tag${count === 1 ? '' : 's'}`;
   case RequirementType.PRODUCTION:
     return `${max}${count} ${requirement.production} production`;
+  case RequirementType.GENERATION:
+    return `${max}generation ${count}`;
   case RequirementType.PARTY:
     return String(requirement.party);
   default:

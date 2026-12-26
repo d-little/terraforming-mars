@@ -12,6 +12,7 @@ import {SelectPlayer} from '../../inputs/SelectPlayer';
 import {UnderworldExpansion} from '../../underworld/UnderworldExpansion';
 import {TITLES} from '../../inputs/titles';
 import {all} from '../Options';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class InvestigativeJournalism extends Card implements IProjectCard, IActionCard {
   constructor() {
@@ -47,7 +48,7 @@ export class InvestigativeJournalism extends Card implements IProjectCard, IActi
     player.game.defer(new SelectPaymentDeferred(player, 5, {title: TITLES.payForCardAction(this.name)}))
       .andThen(() => {
         const moreCorruptPlayers = player.game.players.filter((p) => p.underworldData.corruption > player.underworldData.corruption);
-        player.defer(new SelectPlayer(moreCorruptPlayers, 'Select player to lose 1 corruption', 'Select player')
+        player.defer(new SelectPlayer(SpreadAttack.singleTarget(player, moreCorruptPlayers), 'Select player to lose 1 corruption', 'Select player')
           .andThen((target) => {
             UnderworldExpansion.loseCorruption(target, 1, {log: true});
             player.addResourceTo(this, 1);

@@ -11,6 +11,7 @@ import {PlaceOceanTile} from '../../deferredActions/PlaceOceanTile';
 import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 import {Priority} from '../../deferredActions/Priority';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class Flooding extends Card implements IProjectCard {
   constructor() {
@@ -50,6 +51,16 @@ export class Flooding extends Card implements IProjectCard {
       });
 
       if (adjacentPlayers.size > 0) {
+        if (SpreadAttack.isOn(game)) {
+          player.defer(
+            SpreadAttack.selectAttack(
+              player,
+              [{resource: Resource.MEGACREDITS, count: 4}],
+              'Don\'t remove M€ from adjacent player',
+              {targets: Array.from(adjacentPlayers)}),
+            Priority.BEFORE_OPPONENT_TRIGGER);
+          return;
+        }
         player.defer(new OrOptions(
           new SelectPlayer(
             Array.from(adjacentPlayers),

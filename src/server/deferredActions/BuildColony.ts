@@ -18,7 +18,7 @@ export class BuildColony extends DeferredAction<IColony> {
   }
 
   public execute() {
-    const colonies = this.options?.colonies || this.player.colonies.getPlayableColonies(this.options?.allowDuplicate);
+    const colonies = this.options?.colonies || this.player.colonies.getOpenColonies(this.options?.allowDuplicate);
 
     if (colonies.length === 0) {
       return undefined;

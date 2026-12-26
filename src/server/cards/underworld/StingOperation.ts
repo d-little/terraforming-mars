@@ -7,6 +7,7 @@ import {SelectPlayer} from '../../inputs/SelectPlayer';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 import {any} from '../render/DynamicVictoryPoints';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class StingOperation extends Card implements IProjectCard {
   constructor() {
@@ -47,7 +48,7 @@ export class StingOperation extends Card implements IProjectCard {
   }
 
   public override bespokePlay(player: IPlayer) {
-    return new SelectPlayer(this.targets(player), 'Select player to face a sting operation.')
+    return new SelectPlayer(SpreadAttack.singleTarget(player, this.targets(player)), 'Select player to face a sting operation.')
       .andThen((target) => {
         if (target !== player) {
           player.playedCards.remove(this);

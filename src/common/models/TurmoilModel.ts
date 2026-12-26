@@ -12,6 +12,8 @@ export type TurmoilModel = {
   distant: GlobalEventName | undefined;
   coming: GlobalEventName | undefined;
   current: GlobalEventName | undefined;
+  /** The next events in the deck, soonest first. Absent unless the game shows them. */
+  future?: ReadonlyArray<GlobalEventName>;
   politicalAgendas: PoliticalAgendasModel | undefined;
   policyActionUsers: Array<PolicyUser>;
 }

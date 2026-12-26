@@ -3,6 +3,7 @@ import {PlayerId} from '../common/Types';
 import {MILESTONE_COST, PRODUCTION_MINIMUMS, REDS_RULING_POLICY_COST} from '../common/constants';
 import {cardsFromJSON, ceosFromJSON, corporationCardsFromJSON, newCorporationCard, preludesFromJSON} from './createCard';
 import {CardName} from '../common/cards/CardName';
+import {AttackCards} from './cards/AttackCards';
 import {CardType} from '../common/cards/CardType';
 import {Color} from '../common/Color';
 import {ICorporationCard} from './cards/corporation/ICorporationCard';
@@ -1282,6 +1283,10 @@ export class Player implements IPlayer {
 
   public canPlay(card: IProjectCard): boolean {
     card.additionalProjectCosts = undefined;
+    // CEOs are always playable. An attacking CEO's action is limited instead.
+    if (card.type !== CardType.CEO && AttackCards.isTooEarly(card, this.game)) {
+      return false;
+    }
     const options = this.affordOptionsForCard(card);
     const canAfford = this.canAffordInternal(options);
     if (!canAfford.canAfford) {
@@ -1502,6 +1507,11 @@ export class Player implements IPlayer {
           game.resettable = true;
           game.playerIsFinishedTakingActions();
           return;
+        }
+
+        // The last player left could end their turn after each action and start another straight away.
+        if (this.allOtherPlayersHavePassed()) {
+          this.colonies.builtThisTurn = false;
         }
       }
 
@@ -1902,6 +1912,9 @@ export class Player implements IPlayer {
     if (this.lastCardPlayed !== undefined) {
       result.lastCardPlayed = this.lastCardPlayed;
     }
+    if (this.colonies.builtThisTurn) {
+      result.colonyBuiltThisTurn = true;
+    }
     result.deltaProject = this.deltaProjectData;
     return result;
   }
@@ -1918,6 +1931,7 @@ export class Player implements IPlayer {
     player.canUseTitaniumAsMegacredits = d.canUseTitaniumAsMegacredits;
     player.cardCost = d.cardCost;
     player.colonies.cardDiscount = d.cardDiscount;
+    player.colonies.builtThisTurn = d.colonyBuiltThisTurn ?? false;
     player.colonies.tradeDiscount = d.colonyTradeDiscount;
     player.colonies.tradeOffset = d.colonyTradeOffset;
     player.colonies.setFleetSize(d.fleetSize);

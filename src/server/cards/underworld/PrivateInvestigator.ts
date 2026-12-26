@@ -8,6 +8,7 @@ import {IPlayer} from '../../IPlayer';
 import {SelectPlayer} from '../../inputs/SelectPlayer';
 import {Size} from '../../../common/cards/render/Size';
 import {uppercase} from '../Options';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class PrivateInvestigator extends Card implements IProjectCard {
   constructor() {
@@ -43,7 +44,7 @@ export class PrivateInvestigator extends Card implements IProjectCard {
   }
 
   public override bespokePlay(player: IPlayer) {
-    return new SelectPlayer(this.targets(player), 'Select player to investigate', 'investigate')
+    return new SelectPlayer(SpreadAttack.singleTarget(player, this.targets(player)), 'Select player to investigate', 'investigate')
       .andThen((investigatedPlayer) => {
         investigatedPlayer.playedCards.push(this);
         return undefined;

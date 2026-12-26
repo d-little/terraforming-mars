@@ -51,7 +51,7 @@ export class ColonialOne extends CorporationCard implements ICorporationCard, IA
   }
 
   private decreasableColonies(player: IPlayer) {
-    return player.game.colonies.filter((colony) => colony.isActive && colony.trackPosition > colony.colonies.length);
+    return player.game.colonies.filter((colony) => colony.isActive && colony.trackPosition > colony.lowestTrackPosition);
   }
 
   private canTradeForFree(player: IPlayer) {

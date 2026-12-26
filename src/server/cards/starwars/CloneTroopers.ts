@@ -14,6 +14,7 @@ import {SelectOption} from '../../inputs/SelectOption';
 import {Size} from '../../../common/cards/render/Size';
 import {message} from '../../logs/MessageBuilder';
 import {SelectResource} from '../../inputs/SelectResource';
+import {SpreadAttack} from '@/server/deferredActions/SpreadAttack';
 
 export class CloneTroopers extends Card implements IActionCard, IProjectCard {
   constructor() {
@@ -61,6 +62,16 @@ export class CloneTroopers extends Card implements IActionCard, IProjectCard {
           }));
       } else {
         for (const resource of ALL_RESOURCES) {
+          if (SpreadAttack.isOn(player.game)) {
+            const option = SpreadAttack.resourceOption(player, resource, 1, {stealing: true});
+            if (option !== undefined) {
+              options.options.push(new SelectOption(option.title, option.buttonLabel).andThen(() => {
+                player.removeResourceFrom(this, 1);
+                return option.cb(undefined);
+              }));
+            }
+            continue;
+          }
           for (const target of player.opponents) {
             if (target.isProtected(resource) || target.stock.get(resource) < 1) {
               continue;

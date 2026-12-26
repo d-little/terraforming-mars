@@ -53,11 +53,19 @@ describe('RebalancedCards', () => {
     [CardName.HELION, ['3: Starting M€ 42 → 40, Start with 4 heat production, not 3']],
     [CardName.LOAN, ['3: Gain 32 M€, not 30']],
     [CardName.ENERGY_SAVING, ['3: Tags Power → Power, Building']],
+    [CardName.ENERGY_TAPPING, ['3: Requirement none → generation 6']],
   ] as const) {
     it(`says when ${card} changes`, () => {
       expect(row(card)).deep.eq(expected);
     });
   }
+
+  it('explains the versions in new games, not older ones', () => {
+    const wrapper = mount(RebalancedCards, {...globalConfig});
+    const captions = wrapper.findAll('#asteroid-mining-consortium figcaption').map((caption) => caption.text());
+    expect(captions).to.have.members(['Original', 'New', 'New, 2 players']);
+    wrapper.unmount();
+  });
 
   it('shows the original and the changed card while the mouse is over it', async () => {
     const wrapper = mount(RebalancedCards, {...globalConfig, attachTo: document.body});

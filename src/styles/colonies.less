@@ -486,3 +486,20 @@ input[type="radio"]:checked + .colonies::after {
   border-radius: 0px;
   border: none;
 }
+
+// Colonies built on a full tile, in the Overbuild Colonies variant.
+.overbuilt-colonies {
+  position: absolute;
+  top: -62px;
+  right: 4px;
+  display: flex;
+  gap: 5px;
+  padding: 3px;
+  border-radius: 4px;
+  background: #000c;
+
+  .board-cube {
+    position: static;
+    margin: 0;
+  }
+}

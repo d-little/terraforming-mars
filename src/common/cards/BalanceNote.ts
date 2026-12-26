@@ -8,6 +8,7 @@ export const BALANCE_GROUP_TITLES = [
   'Too weak with 3 or 4 players',
   'Too strong with 2 players',
   'Too weak with 2 players',
+  'Attacks too early',
 ] as const;
 
 export type BalanceGroupTitle = typeof BALANCE_GROUP_TITLES[number];

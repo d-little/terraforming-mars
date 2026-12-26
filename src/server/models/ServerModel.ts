@@ -488,6 +488,12 @@ export class Server {
       undoOption: options.undoOption,
       balanceVersion: options.balanceVersion,
       balancePlayers: options.balancePlayers,
+      attackCardsFromGeneration: options.attackCardsFromGeneration,
+      overbuildColonies: options.overbuildColonies,
+      oneColonyPerTurn: options.oneColonyPerTurn,
+      showFutureGlobalEvents: options.showFutureGlobalEvents,
+      initialDraftOneWay: options.initialDraftOneWay,
+      spreadAttacks: options.spreadAttacks,
 
       // These are only supplied for the JSON, and
       // some of them can be a bit large.

@@ -34,7 +34,7 @@ export class SpecialPermit extends Card implements IProjectCard {
     if (player.game.isSoloMode()) {
       return true;
     }
-    return StealResources.getCandidates(player, Resource.PLANTS, 4, /* mandatory= */ true).length > 0;
+    return StealResources.canStealAll(player, Resource.PLANTS, 4);
   }
 
   public override bespokePlay(player: IPlayer) {

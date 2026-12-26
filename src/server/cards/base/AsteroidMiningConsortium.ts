@@ -11,9 +11,9 @@ import {all} from '../Options';
 import {GainProduction} from '../../deferredActions/GainProduction';
 
 /**
- * @rebal 2652
- * group: Too strong with 2 players
- * reason: It takes titanium production from one opponent, which matters most when there is only one. With more
+ * @rebal 2652.2
+ * group: Attacks too early
+ * reason: Losing production hurts most in the first generations. It takes titanium production from one opponent, which matters most when there is only one. With more
  *   players it is closer to average.
  * effects: 2p +3.9, 3-4p +1.9
  */

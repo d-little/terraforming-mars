@@ -24,7 +24,7 @@ export class Maria extends CeoCard {
     if (game.discardedColonies === undefined || !game.gameOptions.expansions.colonies) {
       return false;
     }
-    return game.discardedColonies.length > 0 && this.isDisabled === false;
+    return game.discardedColonies.length > 0 && this.isDisabled === false && !player.colonies.hasReachedBuildLimit();
   }
 
   public action(player: IPlayer): undefined {

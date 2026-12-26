@@ -59,7 +59,7 @@ export class MarketManipulation extends Card implements IProjectCard {
   private getDecreasableColonies(game: IGame) {
     return game.colonies.filter(
       (colony) =>
-        colony.trackPosition > colony.colonies.length && colony.isActive,
+        colony.trackPosition > colony.lowestTrackPosition && colony.isActive,
     );
   }
 

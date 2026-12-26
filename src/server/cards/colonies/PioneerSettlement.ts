@@ -40,8 +40,7 @@ export class PioneerSettlement extends Card implements IProjectCard {
     let coloniesCount = 0;
     const hasOneColonyMax = player.game.colonies.every((colony) => {
       if (colony.name === ColonyName.LUNA &&
-          colony.isFull() === false &&
-          colony.colonies.includes(player.id) === false) {
+          player.colonies.canBuildOn(colony)) {
         lunaIsAvailable = true;
       }
       coloniesCount += colony.colonies.filter((owner) => owner === player.id).length;
