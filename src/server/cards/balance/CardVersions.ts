@@ -40,6 +40,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.RESEARCH_OUTPOST]: {
     general: {'2652': {cost: 22}},
   },
+  [CardName.ADVANCED_ALLOYS]: {
+    general: {'2652': {cost: 12}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

@@ -3,7 +3,7 @@
 "Acquired Company": {"version":"original","type":"automated","cost":10,"tags":["earth"],"requirements":[],"behavior":{"production":{"megacredits":3}},"text":"Increase your M€ production 3 steps."},
 "Adaptation Technology": {"version":"original","type":"active","cost":12,"tags":["science"],"requirements":[],"victoryPoints":1},
 "Adapted Lichen": {"version":"original","type":"automated","cost":9,"tags":["plant"],"requirements":[],"behavior":{"production":{"plants":1}},"text":"Increase your plant production 1 step."},
-"Advanced Alloys": {"version":"original","type":"active","cost":9,"tags":["science"],"requirements":[],"behavior":{"steelValue":1,"titaniumValue":1}},
+"Advanced Alloys": {"version":"2652","type":"active","cost":12,"tags":["science"],"requirements":[],"behavior":{"steelValue":1,"titaniumValue":1},"changes":{"cost":12}},
 "Advanced Ecosystems": {"version":"original","type":"automated","cost":11,"tags":["plant","microbe","animal"],"requirements":[{"tag":"plant"},{"tag":"animal"},{"tag":"microbe"}],"victoryPoints":3,"text":"Requires a plant tag, a microbe tag, and an animal tag."},
 "Aerobraked Ammonia Asteroid": {"version":"original","type":"event","cost":26,"tags":["space"],"requirements":[],"behavior":{"production":{"heat":3,"plants":1},"addResourcesToAnyCard":{"count":2,"type":"Microbe"}},"text":"Increase your heat production 3 steps and your plant production 1 step. Add 2 microbes to ANOTHER card."},
 "Algae": {"version":"original","type":"automated","cost":10,"tags":["plant"],"requirements":[{"oceans":5,"count":5}],"behavior":{"production":{"plants":2},"stock":{"plants":1}},"text":"Requires 5 ocean tiles. Gain 1 plant and increase your plant production 2 steps."},

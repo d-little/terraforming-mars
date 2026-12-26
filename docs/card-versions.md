@@ -10,6 +10,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | --- | --- | --- |
 | Earth Catapult | Cost 23 → 28, 2 VP → 1 VP | Same |
 | Research Outpost | Cost 18 → 22 | Same |
+| Advanced Alloys | Cost 9 → 12 | Same |
 
 ## Names
 
