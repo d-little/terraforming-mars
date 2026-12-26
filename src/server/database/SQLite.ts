@@ -7,10 +7,11 @@ import {IGame, Score} from '../IGame';
 import {GameOptions} from '../game/GameOptions';
 import {GameId, ParticipantId} from '../../common/Types';
 import {SerializedGame} from '../SerializedGame';
-import {daysAgoToSeconds} from './utils';
+import {daysAgoToSeconds, stringToBoolean} from './utils';
 import {MultiMap} from 'mnemonist';
 import {Session, SessionId} from '../auth/Session';
 import {toID} from '../../common/utils/utils';
+import {IncrementalSaves, unpack} from './IncrementalSaves';
 
 export const IN_MEMORY_SQLITE_PATH = ':memory:';
 
@@ -23,6 +24,9 @@ export class SQLite implements IDatabase {
     }
     return this._db;
   }
+
+  protected incremental = stringToBoolean(process.env.DB_INCREMENTAL_SAVES, true);
+  private readonly incrementalSaves = new IncrementalSaves();
 
   constructor(private filename: undefined | string = undefined, private throwQuietFailures: boolean = false) {
   }
@@ -40,7 +44,18 @@ export class SQLite implements IDatabase {
       }
     }
     this._db = new Database(String(this.filename));
+    if (this.filename !== IN_MEMORY_SQLITE_PATH) {
+      // Saves append to a write-ahead log rather than rewriting the database file and waiting for the disk each time.
+      // A power cut can lose the last few saves, but does not corrupt the file.
+      this.db.pragma('journal_mode = WAL');
+      this.db.pragma('synchronous = NORMAL');
+    }
     await this.asyncRun('CREATE TABLE IF NOT EXISTS games(game_id varchar, players integer, save_id integer, game text, status text default \'running\', created_time timestamp default (strftime(\'%s\', \'now\')), PRIMARY KEY (game_id, save_id))');
+    const columns = this.db.pragma('table_info(games)') as Array<{name: string}>;
+    if (!columns.some((column) => column.name === 'game_packed')) {
+      await this.asyncRun('ALTER TABLE games ADD COLUMN game_packed blob');
+      await this.asyncRun('ALTER TABLE games ADD COLUMN base_save_id integer');
+    }
     await this.asyncRun('CREATE TABLE IF NOT EXISTS participants(game_id varchar, participant varchar, PRIMARY KEY (game_id, participant))');
     await this.asyncRun('CREATE TABLE IF NOT EXISTS game_results(game_id varchar not null, seed_game_id varchar, players integer, generations integer, game_options text, scores text, PRIMARY KEY (game_id))');
     await this.asyncRun(
@@ -87,14 +102,18 @@ export class SQLite implements IDatabase {
 
   public async getGame(gameId: GameId): Promise<SerializedGame> {
     // Retrieve last save from database
-    const row = await this.asyncGet<{game: string}>('SELECT game game FROM games WHERE game_id = ? ORDER BY save_id DESC LIMIT 1', [gameId]);
+    const row = await this.asyncGet<{save_id: number}>('SELECT save_id FROM games WHERE game_id = ? ORDER BY save_id DESC LIMIT 1', [gameId]);
     if (row === undefined) {
       throw new Error(`bad game id ${gameId}`);
     }
-    return JSON.parse(row.game);
+    return this.getGameVersion(gameId, row.save_id);
   }
 
   public async getGameId(participantId: ParticipantId): Promise<GameId> {
+    const participant = await this.asyncGet<{game_id: GameId}>('SELECT game_id FROM participants WHERE participant = ?', [participantId]);
+    if (participant !== undefined) {
+      return participant.game_id;
+    }
     // Default sql is for player id;
     let sql = 'SELECT game_id from games, json_each(games.game, \'$.players\') e where json_extract(e.value, \'$.id\') = ?';
     if (participantId.charAt(0) === 's') {
@@ -116,12 +135,21 @@ export class SQLite implements IDatabase {
   }
 
   public async getGameVersion(gameId: GameId, saveId: number): Promise<SerializedGame> {
-    const sql = 'SELECT game_id, game FROM games WHERE game_id = ? and save_id = ?';
-    const row = await this.asyncGet<{game_id: GameId, game: string}>(sql, [gameId, saveId]);
-    if (row === undefined || row.game_id === undefined || row.game === undefined) {
+    const sql = `SELECT games.game, games.game_packed, games.base_save_id, base.game_packed base_packed
+      FROM games
+      LEFT JOIN games base ON base.game_id = games.game_id AND base.save_id = games.base_save_id
+      WHERE games.game_id = ? and games.save_id = ?`;
+    const row = await this.asyncGet<{game: string | null, game_packed: Buffer | null, base_save_id: number | null, base_packed: Buffer | null}>(sql, [gameId, saveId]);
+    if (row === undefined) {
       throw new Error(`Game ${gameId} not found`);
     }
-    return JSON.parse(row.game);
+    if (row.game_packed !== null) {
+      if (row.base_save_id !== null && row.base_packed === null) {
+        throw new Error(`base save ${row.base_save_id} is missing`);
+      }
+      return JSON.parse(unpack(row.game_packed, row.base_packed ?? undefined));
+    }
+    return JSON.parse(row.game as string);
   }
 
   async getMaxSaveId(gameId: GameId): Promise<number> {
@@ -186,13 +214,20 @@ export class SQLite implements IDatabase {
 
   async compressCompletedGame(gameId: GameId): Promise<BetterSqlite3.RunResult> {
     const maxSaveId = await this.getMaxSaveId(gameId);
-    return this.asyncRun('DELETE FROM games WHERE game_id = ? AND save_id < ? AND save_id > 0', [gameId, maxSaveId])
+    return this.asyncRun(
+      `DELETE FROM games WHERE game_id = ? AND save_id < ? AND save_id > 0
+      AND save_id NOT IN (SELECT base_save_id FROM games WHERE game_id = ? AND save_id = ? AND base_save_id IS NOT NULL)`,
+      [gameId, maxSaveId, gameId, maxSaveId])
       .then(() => {
         return this.asyncRun('DELETE FROM completed_game where game_id = ?', [gameId]);
       });
   }
 
   async saveGame(game: IGame): Promise<void> {
+    if (this.incremental) {
+      await this.saveIncremental(game);
+      return;
+    }
     const gameJSON = JSON.stringify(game.serialize());
 
     // This app has a bad habit of re-saving the same state. It hasn't been fully cleaned, but OK.
@@ -203,23 +238,54 @@ export class SQLite implements IDatabase {
 
     // Insert
     await this.runQuietly(
-      'INSERT INTO games (game_id, save_id, game, players) VALUES (?, ?, ?, ?) ON CONFLICT (game_id, save_id) DO UPDATE SET game = ?',
-      [game.id, game.lastSaveId, gameJSON, game.players.length, gameJSON]);
+      `INSERT INTO games (game_id, save_id, game, players) VALUES (?, ?, ?, ?)
+      ON CONFLICT (game_id, save_id) DO UPDATE SET game = excluded.game, game_packed = NULL, base_save_id = NULL`,
+      [game.id, game.lastSaveId, gameJSON, game.players.length]);
 
     if (isFirstSave) {
-      const participantIds: Array<ParticipantId> = game.players.map(toID);
-      if (game.spectatorId) {
-        participantIds.push(game.spectatorId);
-      }
-      try {
-        await this.storeParticipants({gameId: game.id, participantIds: participantIds});
-      } catch (e) {
-        console.error(e);
-      }
+      await this.storeGameParticipants(game);
     }
 
     // This must occur after the save.
     game.lastSaveId++;
+  }
+
+  // Stores the save and advances lastSaveId before the first await, so that saves in quick succession
+  // each get their own id.
+  private async saveIncremental(game: IGame): Promise<void> {
+    const saveId = game.lastSaveId;
+    const save = this.incrementalSaves.pack(game, saveId, game.generation, JSON.stringify(game.serialize()));
+    try {
+      this.db.prepare(
+        `INSERT INTO games (game_id, save_id, game_packed, base_save_id, players) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (game_id, save_id) DO UPDATE SET game = NULL, game_packed = excluded.game_packed, base_save_id = excluded.base_save_id`,
+      ).run(game.id, saveId, save.data, save.baseId ?? null, game.players.length);
+    } catch (err) {
+      console.error('SQLite:saveGame', err);
+      if (this.throwQuietFailures) {
+        throw err;
+      }
+      // The next save reuses the id, because undo counts saves and expects no gaps.
+      return;
+    }
+    this.incrementalSaves.stored(game, game.generation, save);
+    game.lastSaveId = saveId + 1;
+
+    if (saveId === 0) {
+      await this.storeGameParticipants(game);
+    }
+  }
+
+  private async storeGameParticipants(game: IGame): Promise<void> {
+    const participantIds: Array<ParticipantId> = game.players.map(toID);
+    if (game.spectatorId) {
+      participantIds.push(game.spectatorId);
+    }
+    try {
+      await this.storeParticipants({gameId: game.id, participantIds: participantIds});
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   deleteGameNbrSaves(gameId: GameId, rollbackCount: number): Promise<void> {

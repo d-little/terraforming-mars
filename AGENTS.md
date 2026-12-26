@@ -23,6 +23,12 @@ git switch rebal
 git merge origin/main
 ```
 
+## Documentation
+
+Features that differ from upstream are documented in `docs/`. Update the page in the same commit as the code.
+
+- [Incremental saves](docs/incremental-saves.md): how games are stored in the database.
+
 ## Pull requests
 
 Open pull requests against `rebal` in this fork. GitHub suggests the upstream repository by default, so check the target. Don't open pull requests or issues on upstream: it [closes pull requests opened by AI agents](https://github.com/terraforming-mars/terraforming-mars/blob/main/CONTRIBUTING.md).

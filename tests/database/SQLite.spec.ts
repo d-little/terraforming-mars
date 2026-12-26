@@ -8,8 +8,9 @@ import {ITestDatabase, Status} from './ITestDatabase';
 class TestSQLite extends SQLite implements ITestDatabase {
   public lastSaveGamePromise: Promise<void> = Promise.resolve();
 
-  constructor() {
+  constructor(incremental: boolean) {
     super(IN_MEMORY_SQLITE_PATH, true);
+    this.incremental = incremental;
   }
 
   public get database() {
@@ -41,15 +42,20 @@ class TestSQLite extends SQLite implements ITestDatabase {
   }
 }
 
-describeDatabaseSuite({
-  name: 'SQLite',
-  constructor: () => new TestSQLite(),
-  omit: {
-    markFinished: true,
-  },
-  stats: {
-    type: 'SQLite',
-    path: ':memory:',
-    size_bytes: -1,
-  },
-});
+for (const run of [
+  {name: 'SQLite', incremental: false},
+  {name: 'SQLite with incremental saves', incremental: true},
+] as const) {
+  describeDatabaseSuite({
+    name: run.name,
+    constructor: () => new TestSQLite(run.incremental),
+    omit: {
+      markFinished: true,
+    },
+    stats: {
+      type: 'SQLite',
+      path: ':memory:',
+      size_bytes: -1,
+    },
+  });
+}

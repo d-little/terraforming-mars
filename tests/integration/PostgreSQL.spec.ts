@@ -31,7 +31,7 @@ class TestPostgreSQL extends PostgreSQL implements ITestDatabase {
   public lastSaveGamePromise: Promise<void> = Promise.resolve();
   public readonly promises: Array<Promise<void>> = [];
 
-  constructor() {
+  constructor(incremental: boolean) {
     super({
       user: 'tfmtest',
       database: 'tfmtest',
@@ -42,6 +42,7 @@ class TestPostgreSQL extends PostgreSQL implements ITestDatabase {
     });
     // Overwrite compression.
     this.compressOnWrite = true;
+    this.incremental = incremental;
   }
 
   // Tests can wait for saveGamePromise since save() is called inside other methods.
@@ -58,6 +59,10 @@ class TestPostgreSQL extends PostgreSQL implements ITestDatabase {
 
   public setTrimCount(trimCount: number) {
     this.trimCount = trimCount;
+  }
+
+  public setIncremental(incremental: boolean) {
+    this.incremental = incremental;
   }
 
   public setCompressOnWrite(compressOnWrite: boolean) {
@@ -123,25 +128,283 @@ class TestPostgreSQL extends PostgreSQL implements ITestDatabase {
   }
 }
 
+const POSTGRESQL_STATS = {
+  'type': 'POSTGRESQL',
+  'pool-total-count': 1,
+  'pool-idle-count': 1,
+  'pool-waiting-count': 0,
+  'orphaned-rows-game': '0',
+  'orphaned-rows-participants': '0',
+  'save-conflict-normal-count': 0,
+  'save-conflict-undo-count': 0,
+  'save-count': 0,
+  'save-error-count': 0,
+};
+
+function describeUndo(dbFactory: () => TestPostgreSQL) {
+  it('test save id count with undo', async () => {
+    const db = dbFactory();
+    const player = TestPlayer.BLACK.newPlayer();
+    const player2 = TestPlayer.RED.newPlayer();
+    const game = Game.newInstance('gameid', [player, player2], player.id, 'spectatorid', {draftVariant: false, undoOption: true});
+
+    await db.awaitAllSaves();
+
+    expect(await db.getStat('save-count')).eq(1);
+    expect(await db.getSaveIds(game.id)).deep.eq([0]);
+
+    // Move into the action phase by having both players complete their research.
+    // This triggers another save.
+    expect(game.phase).eq(Phase.RESEARCH);
+    game.playerIsFinishedWithResearchPhase(player);
+    game.playerIsFinishedWithResearchPhase(player2);
+    expect(game.phase).eq(Phase.ACTION);
+
+    await db.awaitAllSaves();
+    expect(await db.getStat('save-count')).eq(2);
+    expect(await db.getSaveIds(game.id)).deep.eq([0, 1]);
+
+    // Player.takeAction sets waitingFor and waitingForCb. This overrides it
+    // with our own simple option, and then mimics the waitingForCb behavior at
+    // the end of Player.takeAction
+    function takeAction(p: IPlayer) {
+      // A do-nothing player input
+      const simpleOption = new SelectOption('');
+      p.setWaitingFor(simpleOption, () => {
+        incrementActionsTaken(p);
+        p.takeAction();
+      });
+    }
+
+    // Player's first action
+    expect(game.activePlayer.id).eq(player.id);
+    expect(player.actionsTakenThisRound).eq(0);
+
+    // Taking an action triggers a save (when undo is enabled.)
+    takeAction(player);
+    player.process({type: 'option'});
+    await db.awaitAllSaves();
+
+    expect(await db.getStat('save-count')).eq(3);
+    expect(await db.getSaveIds(game.id)).deep.eq([0, 1, 2]);
+    // This stat reports whether a game with undo enabled updates instead of inserts.
+    // None are expected at this point.
+    expect(await db.getStat('save-conflict-undo-count')).eq(0);
+
+    // Player's second action
+    expect(game.activePlayer.id).eq(player.id);
+    expect(player.actionsTakenThisRound).eq(1);
+
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+
+    // It is now the second player's turn. This test doesn't care about what the
+    // second player does, but it is just a cue that the server has done a few things.
+    // This test cares about the database things it does.
+    expect(game.activePlayer.id).eq(player2.id);
+    expect(player.actionsTakenThisRound).eq(0);
+
+    // Notice how save-count was 3 and is now 5. It saved twice.
+    expect(await db.getStat('save-count')).eq(5);
+    expect(await db.getSaveIds(game.id)).deep.eq([0, 1, 2, 3, 4]);
+    expect(await db.getStat('save-conflict-undo-count')).eq(0);
+
+    // Of all the steps in this test, this is the one which will verify the broken undo
+    // is repaired correctly. When it was broken, this was 5.
+    expect(game.lastSaveId).eq(5);
+  });
+
+  it('undo works in multiplayer, other players have passed', async () => {
+    const db = dbFactory();
+    const player = TestPlayer.BLACK.newPlayer();
+    const player2 = TestPlayer.RED.newPlayer();
+    const game = Game.newInstance('gameid', [player, player2], player2.id, 'spectatorid', {draftVariant: false, undoOption: true});
+    // Adding to the GameLoader because this is manually managed by the Game route, which is the real place responsible for
+    // creating new games.
+    GameLoader.getInstance().add(game);
+    await db.awaitAllSaves();
+
+    expect(game.phase).eq(Phase.RESEARCH);
+    // Move into the action phase by having both players complete their research.
+    // This triggers another save.
+    game.playerIsFinishedWithResearchPhase(player);
+    game.playerIsFinishedWithResearchPhase(player2);
+    runAllActions(game);
+    expect(game.phase).eq(Phase.ACTION);
+    expect(game.activePlayer.id).eq(player2.id);
+
+    await db.awaitAllSaves();
+
+    player2.pass();
+    game.playerIsFinishedTakingActions();
+    runAllActions(game);
+    expect(game.activePlayer.id).eq(player.id);
+
+    // Player.takeAction sets waitingFor and waitingForCb. This overrides it
+    // with a custom option (gain one mc), and then mimics the waitingForCb behavior at
+    // the end of Player.takeAction
+    function takeAction(p: IPlayer) {
+      // A do-nothing player input
+      const simpleOption = new SelectOption('').andThen(() => {
+        player.megaCredits++;
+        return undefined;
+      });
+      p.setWaitingFor(simpleOption, () => {
+        incrementActionsTaken(p);
+        p.takeAction();
+      });
+    }
+
+    expect(game.activePlayer.id).eq(player.id);
+    expect(player.actionsTakenThisRound).eq(0);
+
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(1);
+    expect(player.actionsTakenThisRound).eq(1);
+
+    // Player's second action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(2);
+    expect(player.actionsTakenThisRound).eq(2);
+
+
+    // Player's third action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(3);
+    expect(player.actionsTakenThisRound).eq(3);
+
+
+    // Player's fourth action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(4);
+    expect(player.actionsTakenThisRound).eq(4);
+
+
+    // Player's fifth action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(5);
+    expect(player.actionsTakenThisRound).eq(5);
+
+    // Trigger an undo
+    // This is embedded in routes/PlayerInput, and should be moved out of there.
+    const restorePoint = game.lastSaveId - 2;
+    const gameLoader = GameLoader.getInstance();
+    const newGame = await gameLoader.restoreGameAt(player.game.id, restorePoint);
+    await db.awaitAllSaves();
+    const revisedPlayer = newGame.getPlayerById(player.id);
+    expect(revisedPlayer.megaCredits).eq(4);
+    expect(revisedPlayer.actionsTakenThisRound).eq(4);
+  });
+
+  it('undo works in solo', async () => {
+    const db = dbFactory();
+    const player = TestPlayer.BLACK.newPlayer();
+    const game = Game.newInstance('gameid', [player], player.id, 'spectatorid', {undoOption: true});
+    await db.awaitAllSaves();
+
+    // Move into the action phase. This triggers a save.
+    game.playerIsFinishedWithResearchPhase(player);
+    expect(game.phase).eq(Phase.ACTION);
+    await db.awaitAllSaves();
+
+    // Player.takeAction sets waitingFor and waitingForCb. This overrides it%
+    // with a custom option (gain one mc), and then mimics the waitingForCb behavior at
+    // the end of Player.takeAction
+    function takeAction(p: IPlayer) {
+      // A do-nothing player input
+      const simpleOption = new SelectOption('').andThen(() => {
+        player.megaCredits++;
+        return undefined;
+      });
+      p.setWaitingFor(simpleOption, () => {
+        incrementActionsTaken(p);
+        p.takeAction();
+      });
+    }
+
+    expect(game.activePlayer.id).eq(player.id);
+    expect(player.actionsTakenThisRound).eq(0);
+
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(1);
+    expect(player.actionsTakenThisRound).eq(1);
+
+    // Player's second action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(2);
+    expect(player.actionsTakenThisRound).eq(2);
+
+
+    // Player's third action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(3);
+    expect(player.actionsTakenThisRound).eq(3);
+
+
+    // Player's fourth action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(4);
+    expect(player.actionsTakenThisRound).eq(4);
+
+
+    // Player's fifth action
+    takeAction(player);
+    player.process({type: 'option'});
+
+    await db.awaitAllSaves();
+    expect(player.megaCredits).eq(5);
+    expect(player.actionsTakenThisRound).eq(5);
+
+    // Trigger an undo
+    // This is embedded in routes/PlayerInput, and should be moved out of there.
+    const restorePoint = game.lastSaveId - 2;
+    expect(restorePoint).eq(5);
+    expect(game.lastSaveId).eq(7);
+    const newGame = await GameLoader.getInstance().restoreGameAt(player.game.id, restorePoint);
+    await db.awaitAllSaves();
+    const revisedPlayer = newGame.getPlayerById(player.id);
+    expect(revisedPlayer.megaCredits).eq(4);
+    expect(revisedPlayer.actionsTakenThisRound).eq(4);
+  });
+}
+
 describeDatabaseSuite({
   name: 'PostgreSQL',
-  constructor: () => new TestPostgreSQL(),
+  constructor: () => new TestPostgreSQL(false),
   omit: {
     purgeUnfinishedGames: true,
     markFinished: true,
   },
-  stats: {
-    'type': 'POSTGRESQL',
-    'pool-total-count': 1,
-    'pool-idle-count': 1,
-    'pool-waiting-count': 0,
-    'orphaned-rows-game': '0',
-    'orphaned-rows-participants': '0',
-    'save-conflict-normal-count': 0,
-    'save-conflict-undo-count': 0,
-    'save-count': 0,
-    'save-error-count': 0,
-  },
+  stats: POSTGRESQL_STATS,
 
   otherTests: (dbFactory: () => TestPostgreSQL) => {
     it('saveGame with the same saveID', async () => {
@@ -207,259 +470,7 @@ describeDatabaseSuite({
       expect(await db.getGameIds()).deep.eq(['game-id-3333', 'game-id-2222', 'game-id-1111']);
     });
 
-    it('test save id count with undo', async () => {
-      const db = dbFactory();
-      const player = TestPlayer.BLACK.newPlayer();
-      const player2 = TestPlayer.RED.newPlayer();
-      const game = Game.newInstance('gameid', [player, player2], player.id, 'spectatorid', {draftVariant: false, undoOption: true});
-
-      await db.awaitAllSaves();
-
-      expect(await db.getStat('save-count')).eq(1);
-      expect(await db.getSaveIds(game.id)).deep.eq([0]);
-
-      // Move into the action phase by having both players complete their research.
-      // This triggers another save.
-      expect(game.phase).eq(Phase.RESEARCH);
-      game.playerIsFinishedWithResearchPhase(player);
-      game.playerIsFinishedWithResearchPhase(player2);
-      expect(game.phase).eq(Phase.ACTION);
-
-      await db.awaitAllSaves();
-      expect(await db.getStat('save-count')).eq(2);
-      expect(await db.getSaveIds(game.id)).deep.eq([0, 1]);
-
-      // Player.takeAction sets waitingFor and waitingForCb. This overrides it
-      // with our own simple option, and then mimics the waitingForCb behavior at
-      // the end of Player.takeAction
-      function takeAction(p: IPlayer) {
-        // A do-nothing player input
-        const simpleOption = new SelectOption('');
-        p.setWaitingFor(simpleOption, () => {
-          incrementActionsTaken(p);
-          p.takeAction();
-        });
-      }
-
-      // Player's first action
-      expect(game.activePlayer.id).eq(player.id);
-      expect(player.actionsTakenThisRound).eq(0);
-
-      // Taking an action triggers a save (when undo is enabled.)
-      takeAction(player);
-      player.process({type: 'option'});
-      await db.awaitAllSaves();
-
-      expect(await db.getStat('save-count')).eq(3);
-      expect(await db.getSaveIds(game.id)).deep.eq([0, 1, 2]);
-      // This stat reports whether a game with undo enabled updates instead of inserts.
-      // None are expected at this point.
-      expect(await db.getStat('save-conflict-undo-count')).eq(0);
-
-      // Player's second action
-      expect(game.activePlayer.id).eq(player.id);
-      expect(player.actionsTakenThisRound).eq(1);
-
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-
-      // It is now the second player's turn. This test doesn't care about what the
-      // second player does, but it is just a cue that the server has done a few things.
-      // This test cares about the database things it does.
-      expect(game.activePlayer.id).eq(player2.id);
-      expect(player.actionsTakenThisRound).eq(0);
-
-      // Notice how save-count was 3 and is now 5. It saved twice.
-      expect(await db.getStat('save-count')).eq(5);
-      expect(await db.getSaveIds(game.id)).deep.eq([0, 1, 2, 3, 4]);
-      expect(await db.getStat('save-conflict-undo-count')).eq(0);
-
-      // Of all the steps in this test, this is the one which will verify the broken undo
-      // is repaired correctly. When it was broken, this was 5.
-      expect(game.lastSaveId).eq(5);
-    });
-
-    it('undo works in multiplayer, other players have passed', async () => {
-      const db = dbFactory();
-      const player = TestPlayer.BLACK.newPlayer();
-      const player2 = TestPlayer.RED.newPlayer();
-      const game = Game.newInstance('gameid', [player, player2], player2.id, 'spectatorid', {draftVariant: false, undoOption: true});
-      // Adding to the GameLoader because this is manually managed by the Game route, which is the real place responsible for
-      // creating new games.
-      GameLoader.getInstance().add(game);
-      await db.awaitAllSaves();
-
-      expect(game.phase).eq(Phase.RESEARCH);
-      // Move into the action phase by having both players complete their research.
-      // This triggers another save.
-      game.playerIsFinishedWithResearchPhase(player);
-      game.playerIsFinishedWithResearchPhase(player2);
-      runAllActions(game);
-      expect(game.phase).eq(Phase.ACTION);
-      expect(game.activePlayer.id).eq(player2.id);
-
-      await db.awaitAllSaves();
-
-      player2.pass();
-      game.playerIsFinishedTakingActions();
-      runAllActions(game);
-      expect(game.activePlayer.id).eq(player.id);
-
-      // Player.takeAction sets waitingFor and waitingForCb. This overrides it
-      // with a custom option (gain one mc), and then mimics the waitingForCb behavior at
-      // the end of Player.takeAction
-      function takeAction(p: IPlayer) {
-        // A do-nothing player input
-        const simpleOption = new SelectOption('').andThen(() => {
-          player.megaCredits++;
-          return undefined;
-        });
-        p.setWaitingFor(simpleOption, () => {
-          incrementActionsTaken(p);
-          p.takeAction();
-        });
-      }
-
-      expect(game.activePlayer.id).eq(player.id);
-      expect(player.actionsTakenThisRound).eq(0);
-
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(1);
-      expect(player.actionsTakenThisRound).eq(1);
-
-      // Player's second action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(2);
-      expect(player.actionsTakenThisRound).eq(2);
-
-
-      // Player's third action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(3);
-      expect(player.actionsTakenThisRound).eq(3);
-
-
-      // Player's fourth action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(4);
-      expect(player.actionsTakenThisRound).eq(4);
-
-
-      // Player's fifth action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(5);
-      expect(player.actionsTakenThisRound).eq(5);
-
-      // Trigger an undo
-      // This is embedded in routes/PlayerInput, and should be moved out of there.
-      const restorePoint = game.lastSaveId - 2;
-      const gameLoader = GameLoader.getInstance();
-      const newGame = await gameLoader.restoreGameAt(player.game.id, restorePoint);
-      await db.awaitAllSaves();
-      const revisedPlayer = newGame.getPlayerById(player.id);
-      expect(revisedPlayer.megaCredits).eq(4);
-      expect(revisedPlayer.actionsTakenThisRound).eq(4);
-    });
-
-    it('undo works in solo', async () => {
-      const db = dbFactory();
-      const player = TestPlayer.BLACK.newPlayer();
-      const game = Game.newInstance('gameid', [player], player.id, 'spectatorid', {undoOption: true});
-      await db.awaitAllSaves();
-
-      // Move into the action phase. This triggers a save.
-      game.playerIsFinishedWithResearchPhase(player);
-      expect(game.phase).eq(Phase.ACTION);
-      await db.awaitAllSaves();
-
-      // Player.takeAction sets waitingFor and waitingForCb. This overrides it%
-      // with a custom option (gain one mc), and then mimics the waitingForCb behavior at
-      // the end of Player.takeAction
-      function takeAction(p: IPlayer) {
-        // A do-nothing player input
-        const simpleOption = new SelectOption('').andThen(() => {
-          player.megaCredits++;
-          return undefined;
-        });
-        p.setWaitingFor(simpleOption, () => {
-          incrementActionsTaken(p);
-          p.takeAction();
-        });
-      }
-
-      expect(game.activePlayer.id).eq(player.id);
-      expect(player.actionsTakenThisRound).eq(0);
-
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(1);
-      expect(player.actionsTakenThisRound).eq(1);
-
-      // Player's second action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(2);
-      expect(player.actionsTakenThisRound).eq(2);
-
-
-      // Player's third action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(3);
-      expect(player.actionsTakenThisRound).eq(3);
-
-
-      // Player's fourth action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(4);
-      expect(player.actionsTakenThisRound).eq(4);
-
-
-      // Player's fifth action
-      takeAction(player);
-      player.process({type: 'option'});
-
-      await db.awaitAllSaves();
-      expect(player.megaCredits).eq(5);
-      expect(player.actionsTakenThisRound).eq(5);
-
-      // Trigger an undo
-      // This is embedded in routes/PlayerInput, and should be moved out of there.
-      const restorePoint = game.lastSaveId - 2;
-      expect(restorePoint).eq(5);
-      expect(game.lastSaveId).eq(7);
-      const newGame = await GameLoader.getInstance().restoreGameAt(player.game.id, restorePoint);
-      await db.awaitAllSaves();
-      const revisedPlayer = newGame.getPlayerById(player.id);
-      expect(revisedPlayer.megaCredits).eq(4);
-      expect(revisedPlayer.actionsTakenThisRound).eq(4);
-    });
+    describeUndo(dbFactory);
 
     it('trim', async () => {
       const db = dbFactory();
@@ -809,6 +820,87 @@ describeDatabaseSuite({
       // stats() queries the game table, so read the counter directly.
       expect(db.getStatistics().saveErrorCount).eq(1);
       expect(await db.getSaveIds('game-id-transaction')).is.empty;
+    });
+  },
+});
+
+describeDatabaseSuite({
+  name: 'PostgreSQL with incremental saves',
+  constructor: () => new TestPostgreSQL(true),
+  omit: {
+    purgeUnfinishedGames: true,
+    markFinished: true,
+  },
+  stats: POSTGRESQL_STATS,
+  otherTests: (dbFactory: () => TestPostgreSQL) => {
+    describeUndo(dbFactory);
+
+    it('saves called without waiting are stored in order, each with its own id', async () => {
+      const db = dbFactory();
+      const player = TestPlayer.BLACK.newPlayer();
+      db.setTrimCount(0);
+      const game = Game.newInstance('game-id-burst', [player], player.id, 'spectatorid');
+      for (let i = 1; i <= 20; i++) {
+        player.megaCredits = i;
+        game.generation = 1 + Math.floor(i / 5);
+        game.log('save ' + i);
+        game.save();
+      }
+      await db.awaitAllSaves();
+
+      for (let i = 1; i <= 20; i++) {
+        const actual = await db.getGameVersion(game.id, i);
+        expect(actual.players[0].megaCredits).eq(i);
+        expect(actual.gameLog.at(-1)?.message).eq('save ' + i);
+      }
+    });
+
+    it('undo waits for a save that is still being written', async () => {
+      const db = dbFactory();
+      const player = TestPlayer.BLACK.newPlayer();
+      const game = Game.newInstance('game-id-undo-pending', [player], player.id, 'spectatorid');
+      for (let i = 1; i <= 3; i++) {
+        player.megaCredits = i;
+        db.saveGame(game);
+      }
+      await db.deleteGameNbrSaves(game.id, 1);
+
+      expect((await db.getGame(game.id)).players[0].megaCredits).eq(2);
+      await db.awaitAllSaves();
+      expect((await db.getSaveIds(game.id)).sort()).deep.eq([0, 1, 2]);
+    });
+
+    it('trimming keeps every save that a remaining save is based on', async () => {
+      const db = dbFactory();
+      const player = TestPlayer.BLACK.newPlayer();
+      const game = Game.newInstance('game-id-trim', [player], player.id, 'spectatorid');
+      db.setTrimCount(4);
+      for (let i = 1; i <= 12; i++) {
+        player.megaCredits = i;
+        await db.saveGame(game);
+      }
+      await db.awaitAllSaves();
+
+      const saveIds = (await db.getSaveIds(game.id)).sort((a, b) => a - b);
+      expect(saveIds).deep.eq([0, 8, 9, 10, 11, 12]);
+      for (const saveId of saveIds) {
+        expect((await db.getGameVersion(game.id, saveId)).players[0].megaCredits).eq(saveId);
+      }
+    });
+
+    it('reads saves from before incremental saves, and continues the game', async () => {
+      const db = dbFactory();
+      db.setIncremental(false);
+      const player = TestPlayer.BLACK.newPlayer();
+      const game = Game.newInstance('game-id-migrate', [player], player.id, 'spectatorid');
+      await db.awaitAllSaves();
+      db.setIncremental(true);
+      player.megaCredits = 50;
+      await db.saveGame(game);
+
+      expect((await db.getGameVersion(game.id, 0)).players[0].megaCredits).eq(0);
+      expect((await db.getGame(game.id)).players[0].megaCredits).eq(50);
+      expect((await db.getGameVersion(game.id, 0)).gameOptions).deep.eq((await db.getGame(game.id)).gameOptions);
     });
   },
 });

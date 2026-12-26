@@ -16,14 +16,27 @@ import {parseInterned} from './parseInterned';
 import {LogMessage} from '@/common/logs/LogMessage';
 import {compressToBrotli, decompressFromBrotli} from './compression';
 import {tx} from '@/server/database/tx';
+import {IncrementalSaves, unpack} from './IncrementalSaves';
 
 
 type StoredSerializedGame = Omit<SerializedGame, 'gameOptions' | 'gameLog'> & {logLength: number};
+
+type SaveRow = {
+  game: string | null,
+  game_compressed: Buffer | null,
+  game_packed: Buffer | null,
+  base_packed: Buffer | null,
+  base_save_id: number | null,
+  log: string,
+  options: string,
+};
 
 export const POSTGRESQL_TABLES = ['game', 'games', 'game_results', 'participants', 'completed_game', 'session'] as const;
 
 const POSTGRES_TRIM_COUNT = stringToNumber(process.env.POSTGRES_TRIM_COUNT, 10);
 const DB_COMPRESS_ON_WRITE = stringToBoolean(process.env.DB_COMPRESS_ON_WRITE, false);
+// Stores saves as changes from an earlier save. See IncrementalSaves. Reading supports every format either way.
+const DB_INCREMENTAL_SAVES = stringToBoolean(process.env.DB_INCREMENTAL_SAVES, true);
 
 // How often the (expensive) table/database size stats are actually recomputed. Scrapes that land
 // between refreshes just get the cached values.
@@ -63,6 +76,10 @@ const metrics = {
 export class PostgreSQL implements IDatabase {
   protected trimCount = POSTGRES_TRIM_COUNT;
   protected compressOnWrite = DB_COMPRESS_ON_WRITE;
+  protected incremental = DB_INCREMENTAL_SAVES;
+  private readonly incrementalSaves = new IncrementalSaves();
+  /** Each game's latest unfinished save. Saves of one game run in order. */
+  private readonly pendingSaves: Map<GameId, Promise<void>> = new Map();
 
   protected statistics = {
     saveCount: 0,
@@ -159,6 +176,7 @@ export class PostgreSQL implements IDatabase {
     // games.game_compressed is already in the CREATE TABLE above for fresh databases;
     // this covers databases where the table already existed without it.
     await this.pool.query('ALTER TABLE games ADD COLUMN IF NOT EXISTS game_compressed bytea;');
+    await this.pool.query('ALTER TABLE games ADD COLUMN IF NOT EXISTS game_packed bytea, ADD COLUMN IF NOT EXISTS base_save_id integer;');
   }
 
   public async getPlayerCount(gameId: GameId): Promise<number> {
@@ -196,6 +214,16 @@ export class PostgreSQL implements IDatabase {
       return row.game;
     }
     throw new Error('games row has neither game nor game_compressed set');
+  }
+
+  private readRow(row: SaveRow): SerializedGame {
+    if (row.game_packed !== null) {
+      if (row.base_save_id !== null && row.base_packed === null) {
+        throw new Error(`base save ${row.base_save_id} is missing`);
+      }
+      return parseInterned(unpack(row.game_packed, row.base_packed ?? undefined));
+    }
+    return this.compose(this.resolveGameText(row), row.log, row.options);
   }
 
   private compose(game: string, log: string, options: string): SerializedGame {
@@ -240,12 +268,16 @@ export class PostgreSQL implements IDatabase {
       `SELECT
         games.game as game,
         games.game_compressed as game_compressed,
+        games.game_packed as game_packed,
+        base.game_packed as base_packed,
+        games.base_save_id as base_save_id,
         game.log as log,
         game.options as options
       FROM games
       INNER JOIN game on game.game_id = games.game_id
+      LEFT JOIN games base on base.game_id = games.game_id AND base.save_id = games.base_save_id
       WHERE games.game_id = $1
-      ORDER BY save_id DESC
+      ORDER BY games.save_id DESC
       LIMIT 1`,
       [gameId],
     );
@@ -253,7 +285,7 @@ export class PostgreSQL implements IDatabase {
       throw new Error(`Game ${gameId} not found`);
     }
     const row = res.rows[0];
-    return this.compose(this.resolveGameText(row), row.log, row.options);
+    return this.readRow(row);
   }
 
   async getGameVersion(gameId: GameId, saveId: number): Promise<SerializedGame> {
@@ -261,10 +293,14 @@ export class PostgreSQL implements IDatabase {
       `SELECT
         games.game as game,
         games.game_compressed as game_compressed,
+        games.game_packed as game_packed,
+        base.game_packed as base_packed,
+        games.base_save_id as base_save_id,
         game.log as log,
         game.options as options
       FROM games
       INNER JOIN game on game.game_id = games.game_id
+      LEFT JOIN games base on base.game_id = games.game_id AND base.save_id = games.base_save_id
       WHERE games.game_id = $1
       AND games.save_id = $2`,
       [gameId, saveId],
@@ -274,7 +310,7 @@ export class PostgreSQL implements IDatabase {
       throw new Error(`Game ${gameId} not found at save_id ${saveId}`);
     }
     const row = res.rows[0];
-    return this.compose(this.resolveGameText(row), row.log, row.options);
+    return this.readRow(row);
   }
 
   // Not part of IDatabase: void/callback-based, so MetricsDelegate can't observe its completion or
@@ -364,12 +400,83 @@ export class PostgreSQL implements IDatabase {
   compressCompletedGame(gameId: GameId): Promise<void> {
     return withDatabaseMetrics('compressCompletedGame', async () => {
       const maxSaveId = await this.getMaxSaveId(gameId);
-      await this.pool.query('DELETE FROM games WHERE game_id = $1 AND save_id < $2 AND save_id > 0', [gameId, maxSaveId]);
+      await this.deleteSavesBefore(gameId, maxSaveId);
       await this.pool.query('DELETE FROM completed_game where game_id = $1', [gameId]);
     });
   }
 
   async saveGame(game: IGame): Promise<void> {
+    if (!this.incremental) {
+      await this.saveFullGame(game);
+      return;
+    }
+    // All of this happens before the first await, so the game can change, or be saved again, right after.
+    const saveId = game.lastSaveId;
+    const generation = game.generation;
+    const json = JSON.stringify(game.serialize());
+    game.lastSaveId = saveId + 1;
+    this.statistics.saveCount++;
+
+    const previous = this.pendingSaves.get(game.id);
+    const pending = (async () => {
+      await previous;
+      await this.saveIncremental(game, saveId, generation, json);
+    })();
+    this.pendingSaves.set(game.id, pending);
+    await pending;
+    if (this.pendingSaves.get(game.id) === pending) {
+      this.pendingSaves.delete(game.id);
+    }
+  }
+
+  // Never rejects, as with the full save, so one failed save doesn't stop the ones queued behind it.
+  private async saveIncremental(game: IGame, saveId: number, generation: number, json: string): Promise<void> {
+    try {
+      const save = this.incrementalSaves.pack(game, saveId, generation, json);
+      await tx(this.pool, async (client) => {
+        const res = await client.query(
+          `INSERT INTO games (game_id, save_id, game_packed, base_save_id, players)
+          VALUES ($1, $2, $3, $4, $5)
+          ON CONFLICT (game_id, save_id) DO UPDATE SET game = null, game_compressed = null, game_packed = $3, base_save_id = $4
+          RETURNING (xmax = 0) AS inserted`,
+          [game.id, saveId, save.data, save.baseId ?? null, game.players.length]);
+        if (res.rows[0].inserted === false) {
+          if (game.gameOptions.undoOption) {
+            this.statistics.saveConflictUndoCount++;
+          } else {
+            this.statistics.saveConflictNormalCount++;
+          }
+        } else if (saveId === 0) {
+          await client.query(
+            'INSERT INTO game (game_id, log, options) VALUES ($1, \'[]\', $2) ON CONFLICT (game_id) DO NOTHING',
+            [game.id, JSON.stringify(game.gameOptions)]);
+          const participantIds: Array<ParticipantId> = game.players.map(toID);
+          if (game.spectatorId) {
+            participantIds.push(game.spectatorId);
+          }
+          await this.insertParticipants(client, {gameId: game.id, participantIds: participantIds});
+        }
+      });
+      this.incrementalSaves.stored(game, generation, save);
+    } catch (err) {
+      // Reuse the id, as the full save does, unless a later save already has the next one.
+      if (game.lastSaveId === saveId + 1) {
+        game.lastSaveId = saveId;
+      }
+      this.statistics.saveErrorCount++;
+      databaseMetrics.operationErrors.inc({operation: 'saveGame'});
+      console.error('PostgreSQL:saveGame', err);
+      return;
+    }
+    try {
+      await this.trim(game, saveId + 1);
+    } catch (err) {
+      databaseMetrics.operationErrors.inc({operation: 'trim'});
+      console.error('PostgreSQL:trim', err);
+    }
+  }
+
+  private async saveFullGame(game: IGame): Promise<void> {
     const serialized = game.serialize();
     const options = JSON.stringify(serialized.gameOptions);
     const log = JSON.stringify(serialized.gameLog);
@@ -396,7 +503,7 @@ export class PostgreSQL implements IDatabase {
         const res = await client.query(
           `INSERT INTO games (game_id, save_id, game, game_compressed, players)
           VALUES ($1, $2, $3, $4, $5)
-          ON CONFLICT (game_id, save_id) DO UPDATE SET game = $3, game_compressed = $4
+          ON CONFLICT (game_id, save_id) DO UPDATE SET game = $3, game_compressed = $4, game_packed = null, base_save_id = null
           RETURNING (xmax = 0) AS inserted`,
           [game.id, game.lastSaveId, this.compressOnWrite ? null : gameJSON, this.compressOnWrite ? gameCompressed : null, game.players.length]);
 
@@ -443,7 +550,7 @@ export class PostgreSQL implements IDatabase {
     }
     try {
       // awaited so a trim never overlaps a following markFinished
-      await this.trim(game);
+      await this.trim(game, game.lastSaveId);
     } catch (err) {
       databaseMetrics.operationErrors.inc({operation: 'trim'});
       console.error('PostgreSQL:trim', err);
@@ -451,15 +558,22 @@ export class PostgreSQL implements IDatabase {
   }
 
   // Not part of IDatabase, so invisible to MetricsDelegate. saveGame counts its errors.
-  private async trim(game: IGame) {
+  private async trim(game: IGame, lastSaveId: number) {
     if (this.trimCount <= 0) {
       return;
     }
-    if (game.lastSaveId % this.trimCount === 0) {
-      const maxSaveId = game.lastSaveId - this.trimCount;
-      await this.pool.query(
-        'DELETE FROM games WHERE game_id = $1 AND save_id > 0 AND save_id < $2', [game.id, maxSaveId]);
+    if (lastSaveId % this.trimCount === 0) {
+      await this.deleteSavesBefore(game.id, lastSaveId - this.trimCount);
     }
+  }
+
+  // Keeps save 0, and any save that a remaining save is based on.
+  private async deleteSavesBefore(gameId: GameId, saveId: number) {
+    await this.pool.query(
+      `DELETE FROM games WHERE game_id = $1 AND save_id > 0 AND save_id < $2
+      AND save_id NOT IN (
+        SELECT base_save_id FROM games WHERE game_id = $1 AND save_id >= $2 AND base_save_id IS NOT NULL)`,
+      [gameId, saveId]);
   }
 
   async deleteGameNbrSaves(gameId: GameId, rollbackCount: number): Promise<void> {
@@ -468,6 +582,8 @@ export class PostgreSQL implements IDatabase {
       // Should this be an error?
       return;
     }
+    // This deletes the newest rows, so a save that is still being written has to land first.
+    await this.pendingSaves.get(gameId);
     await this.pool.query('DELETE FROM games WHERE ctid IN (SELECT ctid FROM games WHERE game_id = $1 ORDER BY save_id DESC LIMIT $2)', [gameId, rollbackCount]);
   }
 
