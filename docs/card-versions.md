@@ -32,6 +32,8 @@ A release is named after its ISO year and week. A changed card's stored name add
 
 Players see only "Algae", with a ∆ mark that shows what changed.
 
+The cards page, `/cards`, shows every version beside the original, with a label saying which it is. A version that puts the original values back isn't shown. Its "All cards" button switches to "Rebalanced only", which leaves only cards with more than one version. A search or filter that matches one version then shows them all. The choice is kept in the page's link.
+
 ## Options for a new game
 
 | Rebalanced cards | Adjust for player count | Cards used |

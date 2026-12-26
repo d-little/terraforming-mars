@@ -23,6 +23,11 @@
         <span v-if="vps === 2" v-i18n>-VPs</span>
       </button>
 
+      <button id="rebalanced-only" :aria-pressed="rebalancedOnly" @click="toggleRebalancedOnly()" style="width: 190px;" title="Show every version of the rebalanced cards, and nothing else">
+        <span v-if="rebalancedOnly === true" v-i18n>Rebalanced only</span>
+        <span v-else v-i18n>All cards</span>
+      </button>
+
       <button id="show-metadata" @click="toggleShowMetadata()" style="width: 60px;" title="Show/hide colony metadata">
         <span v-if="showMetadata === true">🛰️■</span>
         <span v-else>🛰️□</span>
@@ -105,6 +110,7 @@
       <h2 v-i18n>Project Cards</h2>
       <div class="cardbox" v-for="card in visibleProjectCards" :key="card" v-memo="[card, tallCards]">
         <Card :card="{'name': card}" :autoTall="tallCards" />
+        <CardVersionLabel :name="card" />
       </div>
       <br>
     </section>
@@ -112,6 +118,7 @@
       <h2 v-i18n>Corporations</h2>
       <div class="cardbox" v-for="card in visibleCorporationCards" :key="card" v-memo="[card, tallCards]">
         <Card :card="{'name': card}" :autoTall="tallCards" />
+        <CardVersionLabel :name="card" />
       </div>
       <br>
     </section>
@@ -119,6 +126,7 @@
       <h2 v-i18n>Preludes</h2>
       <div class="cardbox" v-for="card in visiblePreludeCards" :key="card" v-memo="[card, tallCards]">
         <Card :card="{'name': card}" :autoTall="tallCards" />
+        <CardVersionLabel :name="card" />
       </div>
       <br>
     </section>
@@ -126,6 +134,7 @@
       <h2 v-i18n>CEOs</h2>
       <div class="cardbox" v-for="card in visibleCeoCards" :key="card" v-memo="[card, tallCards]">
         <Card :card="{'name': card}" :autoTall="tallCards" />
+        <CardVersionLabel :name="card" />
       </div>
       <br>
     </section>
@@ -133,6 +142,7 @@
       <h2 v-i18n>Standard Projects</h2>
       <div class="cardbox" v-for="card in visibleStandardProjectCards" :key="card" v-memo="[card, tallCards]">
         <Card :card="{'name': card}" :autoTall="tallCards" />
+        <CardVersionLabel :name="card" />
       </div>
     </section>
 
@@ -198,11 +208,13 @@
 import {defineComponent} from 'vue';
 import {CardType} from '@/common/cards/CardType';
 import {CardName} from '@/common/cards/CardName';
-import {getEnumStringValues, partition, toName} from '@/common/utils/utils';
+import {getEnumStringValues, partition} from '@/common/utils/utils';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {GlobalEventName} from '@/common/turmoil/globalEvents/GlobalEventName';
 import {allGlobalEventNames, getGlobalEvent} from '@/client/turmoil/ClientGlobalEventManifest';
-import {byType, getCard, getCardOrThrow, getCards} from '@/client/cards/ClientCardManifest';
+import {byType, getCard, getCardOrThrow, getCards, getCardVersions} from '@/client/cards/ClientCardManifest';
+import {getVersionsLikeOriginal} from '@/client/cards/cardChanges';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {COMMUNITY_COLONY_NAMES, OFFICIAL_COLONY_NAMES, PATHFINDERS_COLONY_NAMES} from '@/common/colonies/AllColonies';
 import {ColonyModel} from '@/common/models/ColonyModel';
 import {ColonyName} from '@/common/colonies/ColonyName';
@@ -219,6 +231,7 @@ import {TypeOption, CardListModel, hashToModel, modelToHash, ResourceOption, Tag
 import {getAward, getMilestone} from '@/client/MilestoneAwardManifest';
 import {BonusId, BONUS_IDS, PolicyId, POLICY_IDS, agendaIdDescription} from '@/common/turmoil/Types';
 import Card from '@/client/components/card/Card.vue';
+import CardVersionLabel from '@/client/components/cardlist/CardVersionLabel.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import GlobalEvent from '@/client/components/turmoil/GlobalEvent.vue';
 import PreferencesIcon from '@/client/components/PreferencesIcon.vue';
@@ -241,6 +254,7 @@ export default defineComponent({
   name: 'CardList',
   components: {
     Card,
+    CardVersionLabel,
     GlobalEvent,
     Colony,
     Milestone,
@@ -327,31 +341,31 @@ export default defineComponent({
       return this.getAllStandardProjectCards().filter((c) => this.showCard(c));
     },
     visibleGlobalEvents(): Array<GlobalEventName> {
-      if (!this.types.globalEvents) {
+      if (!this.types.globalEvents || this.rebalancedOnly) {
         return [];
       }
       return this.getAllGlobalEvents().filter((e) => this.showGlobalEvent(e));
     },
     visibleColonyNames(): Array<ColonyName> {
-      if (!this.types.colonyTiles) {
+      if (!this.types.colonyTiles || this.rebalancedOnly) {
         return [];
       }
       return this.getAllColonyNames().filter((c) => this.showColony(c));
     },
     visibleMilestoneNames(): Array<MilestoneName> {
-      if (!this.types.milestones) {
+      if (!this.types.milestones || this.rebalancedOnly) {
         return [];
       }
       return this.allMilestoneNames.filter((m) => this.showMilestone(m));
     },
     visibleAwardNames(): Array<AwardName> {
-      if (!this.types.awards) {
+      if (!this.types.awards || this.rebalancedOnly) {
         return [];
       }
       return this.allAwardNames.filter((a) => this.showAward(a));
     },
     visibleAgendaIds(): Array<PolicyId | BonusId> {
-      if (!this.types.agendas) {
+      if (!this.types.agendas || this.rebalancedOnly) {
         return [];
       }
       return this.allAgendaIds.filter((id) => this.include(id, 'agenda'));
@@ -385,38 +399,46 @@ export default defineComponent({
     invertTypes() {
       this.allTypes.forEach((type) => this.types[type] = !this.types[type]);
     },
+    // Versions of a card sort as the original does, so they stay together and in order.
     sort<T extends string>(names: Array<T>): Array<T> {
       if (this.sortOrder === 'a') {
-        const translated = names.map((name) => ({name: name, text: translateText(name)}));
+        const translated = names.map((name) => ({name: name, text: translateText(baseCardName(name as unknown as CardName))}));
         translated.sort((a, b) => a.text.localeCompare(b.text));
         return translated.map((e) => e.name);
       } else {
-        const numbered = names.map((name) => ({name: name, number: getCardOrThrow(name as CardName).metadata.cardNumber ?? ''}));
+        const numbered = names.map((name) => ({name: name, number: getCardOrThrow(baseCardName(name as unknown as CardName)).metadata.cardNumber ?? ''}));
         numbered.sort((a, b) => a.number.localeCompare(b.number));
         return numbered.map((e) => e.name);
       }
     },
+    // Leaves out versions that look the same as the original.
+    allVersions(type: CardType): Array<CardName> {
+      return getCards(byType(type)).flatMap((card) => {
+        const duplicates = getVersionsLikeOriginal(card.name);
+        return getCardVersions(card.name).filter((name) => !duplicates.includes(name));
+      });
+    },
     getAllStandardProjectCards() {
-      const names = getCards(byType(CardType.STANDARD_PROJECT)).map(toName);
+      const names = this.allVersions(CardType.STANDARD_PROJECT);
       return this.sort(names);
     },
     getAllProjectCards() {
       const names: Array<CardName> = [];
-      names.push(...getCards(byType(CardType.AUTOMATED)).map(toName));
-      names.push(...getCards(byType(CardType.ACTIVE)).map(toName));
-      names.push(...getCards(byType(CardType.EVENT)).map(toName));
+      names.push(...this.allVersions(CardType.AUTOMATED));
+      names.push(...this.allVersions(CardType.ACTIVE));
+      names.push(...this.allVersions(CardType.EVENT));
       return this.sort(names);
     },
     getAllCorporationCards() {
-      const names = getCards(byType(CardType.CORPORATION)).map(toName);
+      const names = this.allVersions(CardType.CORPORATION);
       return this.sort(names);
     },
     getAllPreludeCards() {
-      const names = getCards(byType(CardType.PRELUDE)).map(toName);
+      const names = this.allVersions(CardType.PRELUDE);
       return this.sort(names);
     },
     getAllCeoCards() {
-      const names = getCards(byType(CardType.CEO)).map(toName);
+      const names = this.allVersions(CardType.CEO);
       return this.sort(names);
     },
     getAllGlobalEvents() {
@@ -458,6 +480,14 @@ export default defineComponent({
       return matches;
     },
     showCard(cardName: CardName): boolean {
+      if (!this.rebalancedOnly) {
+        return this.matchesFilters(cardName);
+      }
+      // When one version matches, show them all, so that they can be compared.
+      const versions = getCardVersions(cardName);
+      return versions.length > 1 && versions.some((name) => this.matchesFilters(name));
+    },
+    matchesFilters(cardName: CardName): boolean {
       if (!this.include(cardName, 'card')) {
         return false;
       }
@@ -577,6 +607,9 @@ export default defineComponent({
     },
     toggleVps(): void {
       this.vps = (this.vps + 1) % 3;
+    },
+    toggleRebalancedOnly(): void {
+      this.rebalancedOnly = !this.rebalancedOnly;
     },
     toggleShowMetadata(): void {
       this.showMetadata = !this.showMetadata;

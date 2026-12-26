@@ -3,7 +3,7 @@ import {baseCardName} from '@/common/cards/CardVersion';
 import {ClientCard} from '@/common/cards/ClientCard';
 import {CardRequirementDescriptor, requirementType} from '@/common/cards/CardRequirementDescriptor';
 import {RequirementType} from '@/common/cards/RequirementType';
-import {getCard} from '@/client/cards/ClientCardManifest';
+import {getCard, getCardVersions} from '@/client/cards/ClientCardManifest';
 
 /** One difference between a rebalanced card and the original. */
 export type CardChange = {label: string, before: string, after: string};
@@ -19,6 +19,11 @@ export function getCardChanges(name: CardName): ReadonlyArray<CardChange> {
   const original = getCard(baseName);
   const card = getCard(name);
   return original === undefined || card === undefined ? [] : compareCards(original, card);
+}
+
+/** The rebalanced versions of a card that put the original values back, and so look the same as the original. */
+export function getVersionsLikeOriginal(name: CardName): ReadonlyArray<CardName> {
+  return getCardVersions(name).filter((version) => version !== baseCardName(version) && getCardChanges(version).length === 0);
 }
 
 export function compareCards(original: ClientCard, card: ClientCard): ReadonlyArray<CardChange> {

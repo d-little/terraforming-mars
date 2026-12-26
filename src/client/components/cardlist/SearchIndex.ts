@@ -1,5 +1,5 @@
 import {allGlobalEventNames, getGlobalEventOrThrow} from '@/client/turmoil/ClientGlobalEventManifest';
-import {getCards} from '@/client/cards/ClientCardManifest';
+import {getCardOrThrow, getCards, getCardVersions} from '@/client/cards/ClientCardManifest';
 import {allColonyNames} from '@/client/colonies/ClientColonyManifest';
 import {CardComponent} from '@/common/cards/render/CardComponent';
 import {isDescription} from '@/common/cards/render/CardRenderDescription';
@@ -28,7 +28,8 @@ export class SearchIndex {
   }
 
   build() {
-    for (const card of getCards(() => true)) {
+    for (const name of getCards(() => true).flatMap((card) => getCardVersions(card.name))) {
+      const card = getCardOrThrow(name);
       this.add(card.name);
       const metadata = card.metadata;
       const description = metadata.description;

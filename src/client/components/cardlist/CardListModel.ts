@@ -20,6 +20,7 @@ export type CardListModel = {
   sortOrder: 'a' | '1';
   showMetadata: boolean;
   tallCards: boolean;
+  rebalancedOnly: boolean;
   vps: number; // 0: all, 1: VPs, 2: no vps
 }
 
@@ -175,6 +176,7 @@ export function hashToModel(windowLocationHash: string): CardListModel {
     sortOrder: 'a',
     showMetadata: true,
     tallCards: false,
+    rebalancedOnly: false,
   };
   if (windowLocationHash.length > 1) {
     const hash = decodeURIComponent(windowLocationHash).slice(1);
@@ -221,6 +223,9 @@ export function hashToModel(windowLocationHash: string): CardListModel {
         if (metadata.includes('d')) {
           model.showMetadata = false;
         }
+        if (metadata.includes('r')) {
+          model.rebalancedOnly = true;
+        }
       }
     }
   }
@@ -247,6 +252,9 @@ function encodeMetadata(model: CardListModel) {
   }
   if (model.showMetadata === false) {
     text += 'd';
+  }
+  if (model.rebalancedOnly === true) {
+    text += 'r';
   }
   return text;
 }
