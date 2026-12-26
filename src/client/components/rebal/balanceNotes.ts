@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.NATURAL_PRESERVE,
+        version: '2652',
+        reason: 'It gives a tile, production, a point and a science tag for a low cost. It keeps all four.',
+        effects: [twoPlayers(3.4), threeOrFour(3.7)],
+      },
     ],
   },
   {

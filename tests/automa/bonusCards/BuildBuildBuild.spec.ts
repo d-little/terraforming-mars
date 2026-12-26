@@ -102,4 +102,15 @@ describe('BuildBuildBuild', () => {
       expect(kept).is.true;
     });
   }
+
+  it('places the tile of the rebalanced Natural Preserve', () => {
+    const card = newProjectCard('Natural Preserve:2652' as CardName)!;
+    const {game, human, marsBot, removed} = setup([card]);
+    game.simpleAddTile(human, quietSpace(game, human), {tileType: TileType.CITY});
+
+    new BuildBuildBuild().resolve(marsBot);
+
+    expect(game.board.getSpaceByTileCard(card.name)?.tile?.tileType).eq(TileType.NATURAL_PRESERVE);
+    expect(removed).deep.eq([card]);
+  });
 });
