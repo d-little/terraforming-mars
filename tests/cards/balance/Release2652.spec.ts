@@ -1,4 +1,6 @@
 import {expect} from 'chai';
+import {OrOptions} from '@/server/inputs/OrOptions';
+import {Warmonger} from '@/server/awards/terraCimmeria/Warmonger';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +25,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.SABOTAGE, cost: 1, cost2p: 1},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +52,32 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Sabotage counts for Warmonger', () => {
+    expect(Warmonger.include(cardIn2652(CardName.SABOTAGE, 3))).is.true;
+  });
+
+  for (const run of [
+    {players: 3, expected: 2},
+    {players: 2, expected: 0},
+  ] as const) {
+    it('M€ gained from Sabotage ' + JSON.stringify(run), () => {
+      const [game, player, player2] = testGame(run.players);
+      player2.megaCredits = 10;
+      const orOptions = cast(cardIn2652(CardName.SABOTAGE, run.players).play(player), OrOptions);
+      orOptions.options[0].cb();
+      runAllActions(game);
+
+      expect(player2.megaCredits).eq(3);
+      expect(player.megaCredits).eq(run.expected);
+    });
+  }
+
+  it('Sabotage gives M€ when there is nothing to remove', () => {
+    const [game, player] = testGame(3);
+    cast(cardIn2652(CardName.SABOTAGE, 3).play(player), undefined);
+    runAllActions(game);
+    expect(player.megaCredits).eq(2);
   });
 });

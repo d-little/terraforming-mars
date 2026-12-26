@@ -83,7 +83,7 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
   {
     title: 'Too weak with 3 or 4 players',
     direction: 'buff',
-    description: 'These are cheaper, except in 2-player games, where the original is already good enough.',
+    description: 'These are cheaper or better, except in 2-player games, where the original is already good enough.',
     notes: [
       {
         card: CardName.BUSINESS_NETWORK,
@@ -96,6 +96,14 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         version: '2652',
         reason: 'Its action is the same as that of Business Network, and it follows the same pattern: good with 2 players, below average with more.',
         effects: [twoPlayers(2.1), threePlayers(-1.5), fourPlayers(-1.4)],
+      },
+      {
+        card: CardName.SABOTAGE,
+        version: '2652',
+        textChange: 'You also gain 2 M€',
+        reason: 'It takes resources from one opponent, which also helps every other player. Now you gain something yourself.',
+        effects: [twoPlayers(0.8), threePlayers(-1.8), fourPlayers(-1.2)],
+        kept: {2: 86, 3: 25},
       },
     ],
   },

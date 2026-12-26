@@ -3,6 +3,8 @@ import {BalanceVersion, compareBalanceVersions, ORIGINAL_BALANCE_VERSION, versio
 import {BALANCE_VERSIONS} from '../../../common/cards/BalanceVersions';
 import {CardChanges} from '../Card';
 import {CardRenderer} from '../render/CardRenderer';
+import {all, digit} from '../Options';
+import {Size} from '../../../common/cards/render/Size';
 
 /**
  * Changes to a card, by the release that made them. Each lists all differences from the original card,
@@ -84,6 +86,26 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   },
   [CardName.MARS_UNIVERSITY]: {
     players: {2: {'2652': {cost: 10}}},
+  },
+  [CardName.SABOTAGE]: {
+    general: {
+      '2652': {
+        behavior: {
+          stock: {megacredits: 2},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.titanium(-3, {all, digit}).nbsp.or(Size.SMALL).nbsp;
+            b.steel(-4, {all, digit}).br.or(Size.SMALL).nbsp;
+            b.minus().megacredits(7, {all}).br;
+            b.plus().megacredits(2);
+          }),
+          description: 'Remove up to 3 titanium from any player, or 4 steel, or 7 M€. Gain 2 M€.',
+        },
+      },
+    },
+    // The original card is about average with 2 players.
+    players: {2: {'2652': {}}},
   },
 };
 

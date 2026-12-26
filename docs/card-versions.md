@@ -18,6 +18,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | AI Central | Original | Cost 21 → 26 |
 | Development Center | Original | Cost 11 → 14 |
 | Mars University | Original | Cost 8 → 10 |
+| Sabotage | You also gain 2 M€ | Original |
 
 ## Names
 
