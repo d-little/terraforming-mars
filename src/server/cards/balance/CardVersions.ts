@@ -2,6 +2,7 @@ import {CardName} from '../../../common/cards/CardName';
 import {BalanceVersion, compareBalanceVersions, ORIGINAL_BALANCE_VERSION, versionedCardName} from '../../../common/cards/CardVersion';
 import {BALANCE_VERSIONS} from '../../../common/cards/BalanceVersions';
 import {CardChanges} from '../Card';
+import {CardRenderer} from '../render/CardRenderer';
 
 /**
  * Changes to a card, by the release that made them. Each lists all differences from the original card,
@@ -45,6 +46,25 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   },
   [CardName.IMMIGRANT_CITY]: {
     general: {'2652': {cost: 10}},
+  },
+  [CardName.UNDERGROUND_CITY]: {
+    general: {
+      '2652': {
+        behavior: {
+          production: {energy: -1, steel: 2},
+          city: {},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.production((pb) => {
+              pb.energy(-1).br;
+              pb.plus().steel(2);
+            }).nbsp.city();
+          }),
+          description: 'Place a city tile. Decrease your energy production 1 step and increase your steel production 2 steps.',
+        },
+      },
+    },
   },
 };
 

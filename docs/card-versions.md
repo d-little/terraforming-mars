@@ -12,6 +12,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Research Outpost | Cost 18 → 22 | Same |
 | Advanced Alloys | Cost 9 → 12 | Same |
 | Immigrant City | Cost 13 → 10 | Same |
+| Underground City | Decreases energy production 1 step, not 2 | Same |
 
 ## Names
 

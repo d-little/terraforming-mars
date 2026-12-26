@@ -2,6 +2,10 @@ import {expect} from 'chai';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
+import {SelectSpace} from '@/server/inputs/SelectSpace';
+import {cast} from '@/common/utils/utils';
+import {testGame} from '../../TestGame';
+import {runAllActions} from '../../TestingUtils';
 
 function cardIn2652(name: CardName, players: number) {
   return newProjectCard(cardNameInBalance(name, '2652', players))!;
@@ -13,6 +17,7 @@ describe('balance release 2652', () => {
     {name: CardName.RESEARCH_OUTPOST, cost: 22, cost2p: 22},
     {name: CardName.ADVANCED_ALLOYS, cost: 12, cost2p: 12},
     {name: CardName.IMMIGRANT_CITY, cost: 10, cost2p: 10},
+    {name: CardName.UNDERGROUND_CITY, cost: 18, cost2p: 18},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -23,5 +28,21 @@ describe('balance release 2652', () => {
     expect(cardIn2652(CardName.EARTH_CATAPULT, 3).victoryPoints).eq(1);
     expect(cardIn2652(CardName.EARTH_CATAPULT, 3).metadata.victoryPoints).eq(1);
     expect(newProjectCard(CardName.EARTH_CATAPULT)!.victoryPoints).eq(2);
+  });
+
+  it('Underground City needs and uses 1 energy production', () => {
+    const [game, player] = testGame(3);
+    const card = cardIn2652(CardName.UNDERGROUND_CITY, 3);
+    expect(card.canPlay(player)).is.false;
+
+    player.production.override({energy: 1});
+    expect(card.canPlay(player)).is.true;
+    card.play(player);
+    runAllActions(game);
+    const selectSpace = cast(player.popWaitingFor(), SelectSpace);
+    selectSpace.cb(selectSpace.spaces[0]);
+
+    expect(game.board.getCities()).has.length(1);
+    expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
   });
 });
