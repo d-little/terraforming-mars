@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.GIANT_ICE_ASTEROID,
+        version: '2652',
+        reason: 'Equally strong with any number of players. The increase is small next to its cost, so this is a careful first step.',
+        effects: [twoPlayers(3.3), threeOrFour(3.3)],
+      },
     ],
   },
   {

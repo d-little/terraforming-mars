@@ -18,6 +18,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | AI Central | Original | Cost 21 → 26 |
 | Development Center | Original | Cost 11 → 14 |
 | Mars University | Original | Cost 8 → 10 |
+| Giant Ice Asteroid | Cost 36 → 38 | Same |
 
 ## Names
 
