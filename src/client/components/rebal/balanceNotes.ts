@@ -169,6 +169,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'A point and a card were not worth 7 M€ with any number of players.',
         effects: [twoPlayers(-1.6), threeOrFour(-1.5)],
       },
+      {
+        card: CardName.COLONIZER_TRAINING_CAMP,
+        version: '2652',
+        reason: 'A little below average with any number of players, so the decrease is the smallest possible.',
+        effects: [twoPlayers(-1.5), threeOrFour(-1.2)],
+      },
     ],
   },
   {

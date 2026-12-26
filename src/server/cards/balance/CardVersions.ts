@@ -148,6 +148,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.SF_MEMORIAL]: {
     general: {'2652': {cost: 5}},
   },
+  [CardName.COLONIZER_TRAINING_CAMP]: {
+    general: {'2652': {cost: 7}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
