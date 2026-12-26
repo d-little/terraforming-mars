@@ -78,6 +78,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Needing 2 energy production can make it slow to play. Now it needs only 1. The change is based on games with 3 or 4 players, and applies to every game.',
         effects: [threeOrFour(-2.2)],
       },
+      {
+        card: CardName.SF_MEMORIAL,
+        version: '2652',
+        reason: 'A point and a card were not worth 7 M€ with any number of players.',
+        effects: [twoPlayers(-1.6), threeOrFour(-1.5)],
+      },
     ],
   },
   {

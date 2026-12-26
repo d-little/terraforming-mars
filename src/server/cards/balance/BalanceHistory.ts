@@ -8,7 +8,7 @@ import {CardName} from '../../../common/cards/CardName';
 import {CARD_VERSIONS, cardNameInBalance, getCardChanges} from './CardVersions';
 
 /**
- * A plain record of the core cards in a balance version, kept in `history/`.
+ * A plain record of the core cards in a balance version, and of any others it changes, kept in `history/`.
  *
  * It lets card statistics be read next to the values the cards had, even after a card's code is gone.
  */
@@ -34,7 +34,12 @@ export function describeBalance(balanceVersion: BalanceVersion): Record<string, 
     ...CardManifest.keys(manifest.projectCards),
     ...CardManifest.keys(manifest.corporationCards),
   ]);
-  for (const name of names.toSorted()) {
+  // Cards from expansions are only recorded once a release changes them.
+  const changed = (Object.keys(CARD_VERSIONS) as Array<CardName>).filter((name) => {
+    const playerCounts = [undefined, ...Object.keys(CARD_VERSIONS[name]?.players ?? {}).map(Number)];
+    return !names.includes(name) && playerCounts.some((players) => cardNameInBalance(name, balanceVersion, players) !== name);
+  });
+  for (const name of [...names, ...changed].toSorted()) {
     result[name] = describeCard(newCard(cardNameInBalance(name, balanceVersion)));
     for (const players of Object.keys(CARD_VERSIONS[name]?.players ?? {}).map(Number)) {
       const playersName = cardNameInBalance(name, balanceVersion, players);
