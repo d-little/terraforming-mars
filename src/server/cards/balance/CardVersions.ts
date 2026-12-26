@@ -127,6 +127,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.PSYCHROPHILES]: {
     general: {'2652': {cost: 3}},
   },
+  [CardName.PETS]: {
+    players: {2: {'2652': {cost: 8}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

@@ -212,6 +212,19 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
       },
     ],
   },
+  {
+    title: 'Too weak with 2 players',
+    direction: 'buff',
+    description: 'These are cheaper in 2-player games only. Other games use the original.',
+    notes: [
+      {
+        card: CardName.PETS,
+        version: '2652',
+        reason: 'It gains an animal for every new city, and there are usually fewer cities with 2 players.',
+        effects: [twoPlayers(-2.1), threePlayers(0.1), fourPlayers(2.5)],
+      },
+    ],
+  },
 ];
 
 /** The games that the effects were measured in. */

@@ -1,6 +1,7 @@
 import {CardType} from '../../../common/cards/CardType';
 import {IProjectCard} from '../IProjectCard';
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {CardRenderer} from '../render/CardRenderer';
 import {Card} from '../Card';
 import {Tag} from '../../../common/cards/Tag';
@@ -41,7 +42,7 @@ export class ExportConvoy extends Card implements IProjectCard {
   }
 
   public animalCards(player: IPlayer) {
-    return player.playedCards.filter((card) => card.name !== CardName.PETS && card.resourceType === CardResource.ANIMAL && card.resourceCount >= 2);
+    return player.playedCards.filter((card) => baseCardName(card.name) !== CardName.PETS && card.resourceType === CardResource.ANIMAL && card.resourceCount >= 2);
     // NB Animals can't be removed from Pets.
   }
 
