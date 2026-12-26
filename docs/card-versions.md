@@ -34,6 +34,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Psychrophiles | Cost 2 → 3 | Same |
 | Pets | Original | Cost 10 → 8 |
 | Protected Habitats | Original | Cost 5 → 3 |
+| Rover Construction | Original | Cost 8 → 6 |
 
 ## Names
 

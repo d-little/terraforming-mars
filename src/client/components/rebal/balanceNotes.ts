@@ -230,6 +230,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(-1.9), threeOrFour(-0.1)],
         kept: {2: 94, 3: 89},
       },
+      {
+        card: CardName.ROVER_CONSTRUCTION,
+        version: '2652',
+        reason: 'It pays for every new city, and there are usually fewer cities with 2 players. With more players it is above average.',
+        effects: [twoPlayers(-1.8), threePlayers(1.3), fourPlayers(4.0)],
+      },
     ],
   },
 ];
