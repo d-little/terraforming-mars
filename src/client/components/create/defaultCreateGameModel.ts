@@ -47,7 +47,7 @@ export function defaultCreateGameModel(): CreateGameModel {
     rebalancedCards: true,
     balanceForPlayerCount: true,
     showTimers: true,
-    attackCardsFromGeneration: 1,
+    attackCardsFromGeneration: constants.RECOMMENDED_ATTACK_CARDS_FROM_GENERATION,
     overbuildColonies: false,
     oneColonyPerTurn: false,
     showFutureGlobalEvents: false,

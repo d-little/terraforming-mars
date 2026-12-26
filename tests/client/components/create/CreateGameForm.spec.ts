@@ -99,6 +99,26 @@ describe('CreateGameForm', () => {
       ...always, 'attackCardsFromGeneration-input', 'spreadAttacks-checkbox', 'initialDraftOneWay-checkbox']);
   });
 
+  it('starts with the recommended limit on attack cards', async () => {
+    const wrapper = shallowMount(CreateGameForm, {...globalConfig});
+    const model = wrapper.vm as unknown as CreateGameModel;
+    model.playersCount = 3;
+    expect(await wrapper.vm.serializeSettings()).to.include({attackCardsFromGeneration: 3});
+  });
+
+  it('explains every rebal option', async () => {
+    const wrapper = mount(CreateGameForm, {...globalConfig});
+    const model = wrapper.vm as unknown as CreateGameModel;
+    model.playersCount = 3;
+    model.expansions = {...DEFAULT_EXPANSIONS, colonies: true, turmoil: true};
+    await wrapper.vm.$nextTick();
+    const labels = wrapper.findAll('#rebal-options label');
+    expect(labels).has.length(8);
+    for (const label of labels) {
+      expect(label.find('.info-tooltip').attributes('data-tooltip'), label.text()).is.not.empty;
+    }
+  });
+
   it('one-way initial draft goes with the initial draft', async () => {
     const wrapper = shallowMount(CreateGameForm, {...globalConfig});
     const model = wrapper.vm as unknown as CreateGameModel;
@@ -123,7 +143,7 @@ describe('CreateGameForm', () => {
       releases['2652'] = 'Test';
       const wrapper = shallowMount(CreateGameForm, {...globalConfig});
       expect(wrapper.find('#balancePlayerCount-checkbox').exists()).is.true;
-      expect(wrapper.find('label[for="rebalanced-checkbox"] a').attributes('href')).eq('rebal');
+      expect(wrapper.find('label[for="rebalanced-checkbox"] info-tooltip-stub').attributes('href')).eq('rebal');
       await wrapper.find('#rebalanced-checkbox').setValue(false);
       expect(wrapper.find('#balancePlayerCount-checkbox').exists()).is.false;
       await wrapper.find('#rebalanced-checkbox').setValue(true);
