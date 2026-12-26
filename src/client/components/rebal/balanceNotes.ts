@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.ELECTRO_CATAPULT,
+        version: '2652',
+        reason: 'Its action gives 7 M€ for one plant or steel, every generation. The action stays, and the card takes longer to pay back.',
+        effects: [twoPlayers(3.3), threeOrFour(2.8)],
+      },
     ],
   },
   {
