@@ -75,6 +75,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Two temperature steps and a tile are worth more than the 2 VP it takes away. It keeps both, and costs more.',
         effects: [twoPlayers(4.4), threeOrFour(3.7)],
       },
+      {
+        card: CardName.NATURAL_PRESERVE,
+        version: '2652',
+        reason: 'It gives a tile, production, a point and a science tag for a low cost. It keeps all four.',
+        effects: [twoPlayers(3.4), threeOrFour(3.7)],
+      },
     ],
   },
   {

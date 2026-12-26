@@ -100,6 +100,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.NUCLEAR_ZONE]: {
     general: {'2652': {cost: 12}},
   },
+  [CardName.NATURAL_PRESERVE]: {
+    general: {'2652': {cost: 11}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
