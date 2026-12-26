@@ -63,6 +63,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Equally strong with any number of players. Only the cost changes, so it still gives a tile, the bonus under it and production.',
         effects: [twoPlayers(4.3), threeOrFour(4.4)],
       },
+      {
+        card: CardName.MINING_AREA,
+        version: '2652',
+        reason: 'About as strong as Mining Rights. It stays cheaper, because its tile has to go next to one of yours.',
+        effects: [twoPlayers(4.1), threeOrFour(4.3)],
+      },
     ],
   },
   {

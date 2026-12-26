@@ -124,4 +124,15 @@ describe('BuildBuildBuild', () => {
     expect(game.board.getSpaceByTileCard(card.name)?.tile?.tileType).eq(TileType.MINING_RIGHTS);
     expect(removed).deep.eq([card]);
   });
+
+  it('places the tile of the rebalanced Mining Area', () => {
+    const card = newProjectCard('Mining Area:2652' as CardName)!;
+    const {game, human, marsBot, removed} = setup([card]);
+    game.simpleAddTile(human, quietSpace(game, human), {tileType: TileType.CITY});
+
+    new BuildBuildBuild().resolve(marsBot);
+
+    expect(game.board.getSpaceByTileCard(card.name)?.tile?.tileType).eq(TileType.MINING_AREA);
+    expect(removed).deep.eq([card]);
+  });
 });

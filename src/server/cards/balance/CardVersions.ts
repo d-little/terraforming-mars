@@ -91,6 +91,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.MINING_RIGHTS]: {
     general: {'2652': {cost: 12}},
   },
+  [CardName.MINING_AREA]: {
+    general: {'2652': {cost: 6}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

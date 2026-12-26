@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {SpaceType} from '@/common/boards/SpaceType';
 import {TileType} from '@/common/TileType';
 import {SpaceBonus} from '@/common/boards/SpaceBonus';
 import {CardName} from '@/common/cards/CardName';
@@ -27,6 +28,7 @@ describe('balance release 2652', () => {
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
     {name: CardName.RESTRICTED_AREA, cost: 11, cost2p: 15},
     {name: CardName.MINING_RIGHTS, cost: 12, cost2p: 12},
+    {name: CardName.MINING_AREA, cost: 6, cost2p: 6},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -62,6 +64,18 @@ describe('balance release 2652', () => {
     runAllActions(game);
 
     expect(space.tile?.tileType).eq(TileType.MINING_RIGHTS);
+    expect(player.production.steel).eq(1);
+  });
+
+  it('Mining Area places its own tile', () => {
+    const [game, player] = testGame(3);
+    const space = game.board.getAvailableSpacesOnLand(player).find((s) => s.bonus.includes(SpaceBonus.STEEL) && !s.bonus.includes(SpaceBonus.TITANIUM))!;
+    const neighbor = game.board.getAdjacentSpaces(space).find((s) => s.spaceType === SpaceType.LAND && s.tile === undefined)!;
+    game.simpleAddTile(player, neighbor, {tileType: TileType.GREENERY});
+    cast(cardIn2652(CardName.MINING_AREA, 3).play(player), SelectSpace).cb(space);
+    runAllActions(game);
+
+    expect(space.tile?.tileType).eq(TileType.MINING_AREA);
     expect(player.production.steel).eq(1);
   });
 });
