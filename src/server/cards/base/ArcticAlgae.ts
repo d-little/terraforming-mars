@@ -12,6 +12,12 @@ import {CardRenderer} from '../render/CardRenderer';
 import {all, max} from '../Options';
 import {Board} from '../../boards/Board';
 
+/**
+ * @rebal 2652.1
+ * group: Too strong
+ * reason: Every ocean gives it 2 plants, whoever places the ocean. It is strongest with 3 or 4 players.
+ * effects: 2p +1.4, 3-4p +3.0
+ */
 export class ArcticAlgae extends Card implements IProjectCard {
   constructor() {
     super({

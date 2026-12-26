@@ -44,6 +44,33 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Hackers | -1 VP → 0 VP | Original |
 | Sabotage | You also gain 2 M€ | Original |
 
+### 2652.1
+
+Each card uses the same version for every number of players, except AI Central.
+
+| Card | General version |
+| --- | --- |
+| AI Central | Cost 21 → 23. With 2 players it stays at 26, from `2652`. |
+| Kelp Farming | Cost 17 → 19 |
+| Arctic Algae | Cost 12 → 14 |
+| Research | Cost 11 → 12 |
+| Industrial Center | The action costs 6 M€, not 7 |
+| Fusion Power | Cost 14 → 12 |
+| GHG Factories | Cost 11 → 9 |
+| Solar Power | Cost 11 → 9 |
+| Soletta | Cost 35 → 31 |
+| Underground Detonations | Cost 6 → 2. The action costs 8 M€, not 10, and steel can pay for it. |
+| Power Grid | Cost 18 → 15 |
+| Energy Saving | Also has a building tag |
+| Soil Factory | Cost 9 → 10. Gains 2 plant production, not 1. |
+| Inventrix | Cards with a requirement cost 2 M€ less |
+| Helion | Starts with 4 heat production and 40 M€, not 3 and 42 |
+| PhoboLog | Starts with 8 titanium and 30 M€, not 10 and 23 |
+| Early Settlement | Also gains 3 plants |
+| Huge Asteroid | Costs 2 M€, not 5 |
+| Society Support | Costs 3 M€ instead of 1 M€ production |
+| Loan | Gains 32 M€, not 30 |
+
 ### 2652.2
 
 Three attack cards can't be played before a certain generation. The generations are from [rebalakefak](https://rebalakefak.herokuapp.com). They are printed as requirements, and replace the "Attack cards from generation" [game option](game-options.md) for these cards.
@@ -92,7 +119,7 @@ A predefined game uses the cards of the game it copies, whatever is selected.
 5. Run `npm run make:cards`, so that the client knows the new version and the explanation.
 6. Run `tests/cards/balance/BalanceVersions.spec.ts`, `tests/cards/balance/BalanceNotes.spec.ts` and `tests/client/components/rebal/RebalancedCards.spec.ts`.
 
-A version can change a card's data, such as its cost, tags, requirements and `behavior`. A card with its own code, such as Sabotage, needs a code change for anything that code decides.
+A version can change a card's data, such as its cost, tags, requirements, `behavior`, `action` and `cardDiscount`. This also works for corporations and preludes. A card with its own code, such as Sabotage, needs a code change for anything that code decides.
 
 ## Explaining a change
 

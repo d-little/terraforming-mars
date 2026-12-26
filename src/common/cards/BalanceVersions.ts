@@ -9,6 +9,7 @@ import {BalanceVersion, compareBalanceVersions, ORIGINAL_BALANCE_VERSION} from '
 export const BALANCE_VERSIONS: Readonly<Record<BalanceVersion, string>> = {
   [ORIGINAL_BALANCE_VERSION]: 'Original cards',
   '2652': 'First changes to core cards',
+  '2652.1': 'More core cards, and the first corporations and preludes',
   '2652.2': 'Three attack cards have a minimum generation',
 };
 

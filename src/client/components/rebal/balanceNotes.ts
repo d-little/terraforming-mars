@@ -26,7 +26,7 @@ const GROUPS: Record<BalanceGroupTitle, {direction: Direction, description: stri
   },
   'Too weak': {
     direction: 'buff',
-    description: 'These are cheaper or easier to play in every game.',
+    description: 'These are cheaper or better in every game.',
   },
   'Too weak with 3 or 4 players': {
     direction: 'buff',

@@ -35,6 +35,7 @@ import {defineComponent} from 'vue';
 import AppButton from '@/client/components/common/AppButton.vue';
 import {getCard, getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import {CardName} from '@/common/cards/CardName';
+import {baseCardName} from '@/common/cards/CardVersion';
 import * as constants from '@/common/constants';
 import {PlayerInputModel, SelectCardModel, SelectInitialCardsModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
@@ -132,7 +133,7 @@ export default defineComponent({
 
       // When you place a city tile, gain 3 M€.
       case CardName.THARSIS_REPUBLIC:
-        switch (prelude) {
+        switch (baseCardName(prelude)) {
         case CardName.SELF_SUFFICIENT_SETTLEMENT:
         case CardName.EARLY_SETTLEMENT:
         case CardName.STRATEGIC_BASE_PLANNING:
@@ -152,7 +153,7 @@ export default defineComponent({
 
       // Whenever Venus is terraformed 1 step, you gain 2 M€
       case CardName.APHRODITE:
-        switch (prelude) {
+        switch (baseCardName(prelude)) {
         case CardName.VENUS_FIRST:
           return 4;
         case CardName.HYDROGEN_BOMBARDMENT:
@@ -162,7 +163,7 @@ export default defineComponent({
 
       // When any player raises any Moon Rate, gain 1M€ per step.
       case CardName.LUNA_FIRST_INCORPORATED:
-        switch (prelude) {
+        switch (baseCardName(prelude)) {
         case CardName.FIRST_LUNAR_SETTLEMENT:
         case CardName.CORE_MINE:
         case CardName.BASIC_INFRASTRUCTURE:
@@ -174,7 +175,7 @@ export default defineComponent({
 
       // When you place an ocean tile, gain 4MC
       case CardName.POLARIS:
-        switch (prelude) {
+        switch (baseCardName(prelude)) {
         case CardName.AQUIFER_TURBINES:
         case CardName.POLAR_INDUSTRIES:
           return 4;

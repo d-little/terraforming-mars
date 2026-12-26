@@ -18,6 +18,11 @@ export function getConditionalDiscounts(player: PublicPlayerModel): Array<Discou
   const discounts: Array<DiscountSource> = [];
 
   for (const card of player.tableau) {
+    for (const discount of card.discount ?? []) {
+      if (discount.requirement === true) {
+        discounts.push({source: card.name, amount: discount.amount, appliesTo: 'cards with requirements'});
+      }
+    }
     switch (card.name) {
     case CardName.CUTTING_EDGE_TECHNOLOGY:
       discounts.push({source: card.name, amount: 2, appliesTo: 'cards with requirements'});

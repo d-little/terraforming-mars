@@ -462,6 +462,9 @@ export abstract class Card implements ICard {
     let sum = 0;
     const discounts = asArray(this.cardDiscount);
     for (const discount of discounts) {
+      if (discount.requirement === true && card.requirements.length === 0) {
+        continue;
+      }
       if (discount.tag === undefined) {
         sum += discount.amount;
       } else {

@@ -11,6 +11,8 @@ export type CardDiscount = {
   amount: number,
   /** Describes whether the discount is applied once for the card, or for ever tag. */
   per?: 'card' | 'tag',
+  /** True when the discount only applies to cards that have a requirement. */
+  requirement?: true,
  }
 
 /**

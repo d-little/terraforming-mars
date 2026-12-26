@@ -170,7 +170,7 @@ export default defineComponent({
       let discount = this.player.cardDiscount ?? 0;
       for (const card of this.player.tableau) {
         for (const d of card.discount ?? []) {
-          if (d.tag === undefined) {
+          if (d.tag === undefined && d.requirement !== true) {
             discount += d.amount;
           }
         }

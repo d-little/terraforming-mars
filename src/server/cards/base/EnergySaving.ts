@@ -7,6 +7,12 @@ import {Size} from '../../../common/cards/render/Size';
 import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * reason: Few players play it. With a building tag, you can pay for it with steel.
+ * effects: 2p -1.2, 3-4p -1.2
+ */
 export class EnergySaving extends Card implements IProjectCard {
   constructor() {
     super({

@@ -146,6 +146,19 @@ describe('PlayerTags', () => {
     expect(amount(elem('all'))).to.eq('4');
   });
 
+  it('a discount for cards with requirements is conditional', () => {
+    const player = wrapper.props().player;
+    const before = [wrapper.vm.allDiscount, wrapper.vm.conditionalDiscounts.length];
+    const wrapper2 = shallowMount(PlayerTags, {
+      ...globalConfig,
+      props: {
+        ...wrapper.props(),
+        player: {...player, tableau: [...player.tableau, {name: CardName.ANTS, discount: [{amount: 2, requirement: true}]}]},
+      },
+    });
+    expect([wrapper2.vm.allDiscount, wrapper2.vm.conditionalDiscounts.length]).deep.eq([before[0], before[1] + 1]);
+  });
+
   it('tag discounts - earth', () => {
     expect(elem(Tag.EARTH).exists()).to.eq(false);
   });

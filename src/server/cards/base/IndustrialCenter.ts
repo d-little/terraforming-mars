@@ -11,6 +11,13 @@ import {Board} from '../../boards/Board';
 import {AdjacencyBonus} from '../../ares/AdjacencyBonus';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too weak
+ * change: The action costs 6 M€, not 7
+ * reason: Most players keep it, but its action is slow to pay back.
+ * effects: 2p -0.7, 3-4p -1.3
+ */
 export class IndustrialCenter extends ActionCard implements IProjectCard {
   constructor(
     name = CardName.INDUSTRIAL_CENTER,

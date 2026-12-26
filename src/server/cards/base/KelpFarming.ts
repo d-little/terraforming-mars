@@ -5,6 +5,12 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too strong
+ * reason: It is one of the strongest plant cards, whatever the number of players.
+ * effects: 2p +2.7, 3-4p +2.9
+ */
 export class KelpFarming extends Card implements IProjectCard {
   constructor() {
     super({

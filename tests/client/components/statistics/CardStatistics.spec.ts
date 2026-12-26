@@ -57,8 +57,8 @@ describe('CardStatistics', () => {
     },
     {
       name: 'an unused card',
-      cards: {[CardName.UNDERGROUND_DETONATIONS]: {'3-4': {...average, played: 2}}},
-      expected: [{card: CardName.UNDERGROUND_DETONATIONS, kind: 'unused', players: ['3-4'], change: 'Cheaper, or easier to use'}],
+      cards: {[CardName.WATER_SPLITTING_PLANT]: {'3-4': {...average, played: 2}}},
+      expected: [{card: CardName.WATER_SPLITTING_PLANT, kind: 'unused', players: ['3-4'], change: 'Cheaper, or easier to use'}],
     },
     {
       name: 'a strong card with too little data',
@@ -67,13 +67,13 @@ describe('CardStatistics', () => {
     },
     {
       name: 'a card that is only rebalanced with 2 players',
-      cards: {[CardName.AI_CENTRAL]: {'2': {...average, effect: 8}, '3-4': {...average, effect: 8}}},
-      expected: [{card: CardName.AI_CENTRAL, kind: 'strong', players: ['3-4'], change: 'Cost 21 → 26'}],
+      cards: {[CardName.MARS_UNIVERSITY]: {'2': {...average, effect: 8}, '3-4': {...average, effect: 8}}},
+      expected: [{card: CardName.MARS_UNIVERSITY, kind: 'strong', players: ['3-4'], change: 'Cost 8 → 13'}],
     },
     {
       name: 'a corporation',
-      cards: {[CardName.INVENTRIX]: {'3-4': {...average, effect: -3.2}}},
-      expected: [{card: CardName.INVENTRIX, kind: 'other', players: ['3-4'], change: 'Stronger'}],
+      cards: {[CardName.THORGATE]: {'3-4': {...average, effect: -3.2}}},
+      expected: [{card: CardName.THORGATE, kind: 'other', players: ['3-4'], change: 'Stronger'}],
     },
   ] as const) {
     it('suggestions for ' + run.name, () => {

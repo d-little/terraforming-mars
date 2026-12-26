@@ -2,6 +2,7 @@ import {mount, VueWrapper} from '@vue/test-utils';
 import {globalConfig} from './getLocalVue';
 import {expect} from 'chai';
 import {CardName} from '@/common/cards/CardName';
+import {versionedCardName} from '@/common/cards/CardVersion';
 import SelectInitialCards from '@/client/components/SelectInitialCards.vue';
 import {SelectInitialCardsResponse, InputResponse} from '@/common/inputs/InputResponse';
 import ConfirmDialog from '@/client/components/common/ConfirmDialog.vue';
@@ -145,6 +146,19 @@ describe('SelectInitialCards', () => {
     await component.vm.$nextTick();
 
     expect(component.vm.getAfterPreludes()).eq(6 + 30);
+  });
+
+  it('Counts the city of a rebalanced Early Settlement for Tharsis Republic', async () => {
+    const earlySettlement = versionedCardName(CardName.EARLY_SETTLEMENT, '2652.1');
+    const loan = versionedCardName(CardName.LOAN, '2652.1');
+    const component = createComponent([CardName.THARSIS_REPUBLIC], [CardName.ANTS], [earlySettlement, loan]);
+
+    const selectCards = component.findAllComponents({name: 'select-card'});
+    selectCards[0].vm.$emit('cardschanged', [CardName.THARSIS_REPUBLIC]);
+    selectCards[1].vm.$emit('cardschanged', [earlySettlement, loan]);
+    await component.vm.$nextTick();
+
+    expect(component.vm.getAfterPreludes()).eq(3 + 32);
   });
 
   it('Cannot select two ceos', async () => {

@@ -6,6 +6,8 @@ import {CardRenderer} from '../render/CardRenderer';
 import {all, digit} from '../Options';
 import {Resource} from '../../../common/Resource';
 import {Size} from '../../../common/cards/render/Size';
+import {Tag} from '../../../common/cards/Tag';
+import {TileType} from '../../../common/TileType';
 
 /**
  * Changes to a card, by the release that made them. Each lists all differences from the original card,
@@ -80,6 +82,7 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
     players: {2: {'2652': {}}},
   },
   [CardName.AI_CENTRAL]: {
+    general: {'2652.1': {cost: 23}},
     players: {2: {'2652': {cost: 26}}},
   },
   [CardName.DEVELOPMENT_CENTER]: {
@@ -224,6 +227,224 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
         '2652.2': {
           requirements: {generation: 5},
           metadata: {description: 'Requires generation 5. Remove up to 3 titanium from any player, or 4 steel, or 7 M€.'},
+        },
+      },
+    },
+  },
+  [CardName.KELP_FARMING]: {
+    general: {'2652.1': {cost: 19}},
+  },
+  [CardName.ARCTIC_ALGAE]: {
+    general: {'2652.1': {cost: 14}},
+  },
+  [CardName.RESEARCH]: {
+    general: {'2652.1': {cost: 12}},
+  },
+  [CardName.INDUSTRIAL_CENTER]: {
+    general: {
+      '2652.1': {
+        action: {
+          spend: {megacredits: 6},
+          production: {steel: 1},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.action('Spend 6 M€ to increase your steel production 1 step.', (eb) => {
+              eb.megacredits(6).startAction.production((pb) => pb.steel(1));
+            }).br;
+            b.tile(TileType.INDUSTRIAL_CENTER, true, false).asterix();
+          }),
+        },
+      },
+    },
+  },
+  [CardName.FUSION_POWER]: {
+    general: {'2652.1': {cost: 12}},
+  },
+  [CardName.GHG_FACTORIES]: {
+    general: {'2652.1': {cost: 9}},
+  },
+  [CardName.SOLAR_POWER]: {
+    general: {'2652.1': {cost: 9}},
+  },
+  [CardName.SOLETTA]: {
+    general: {'2652.1': {cost: 31}},
+  },
+  [CardName.UNDERGROUND_DETONATIONS]: {
+    general: {
+      '2652.1': {
+        cost: 2,
+        action: {
+          spend: {megacredits: 8, canUseSteel: true},
+          production: {heat: 2},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.action('Spend 8 M€ to increase your heat production 2 steps. STEEL MAY BE USED as if you were playing a building card.', (eb) => {
+              eb.megacredits(8).super((b) => b.steel(1)).startAction.production((pb) => pb.heat(2));
+            });
+          }),
+        },
+      },
+    },
+  },
+  [CardName.POWER_GRID]: {
+    general: {'2652.1': {cost: 15}},
+  },
+  [CardName.ENERGY_SAVING]: {
+    general: {'2652.1': {tags: [Tag.POWER, Tag.BUILDING]}},
+  },
+  [CardName.SOIL_FACTORY]: {
+    general: {
+      '2652.1': {
+        cost: 10,
+        behavior: {
+          production: {energy: -1, plants: 2},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.production((pb) => {
+              pb.energy(-1).br;
+              pb.plus().plants(2);
+            });
+          }),
+          description: 'Decrease your energy production 1 step and increase your plant production 2 steps.',
+        },
+      },
+    },
+  },
+  [CardName.INVENTRIX]: {
+    general: {
+      '2652.1': {
+        cardDiscount: {amount: 2, requirement: true},
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.megacredits(45).nbsp.cards(3);
+            b.corpBox('effect', (ce) => {
+              ce.vSpace(Size.MEDIUM);
+              ce.effect('Your global requirements are +2 or -2 steps, your choice each time.', (eb) => {
+                eb.plate('Global requirements').startEffect.text('+/- 2');
+              });
+              ce.effect('Cards with requirements cost 2 M€ less.', (eb) => {
+                eb.plate('Requirement').startEffect.megacredits(-2);
+              });
+            });
+          }),
+        },
+      },
+    },
+  },
+  [CardName.HELION]: {
+    general: {
+      '2652.1': {
+        startingMegaCredits: 40,
+        behavior: {
+          production: {heat: 4},
+        },
+        metadata: {
+          description: 'You start with 4 heat production and 40 M€.',
+          renderData: CardRenderer.builder((b) => {
+            b.br;
+            b.production((pb) => pb.heat(4, {digit})).nbsp.megacredits(40);
+            b.corpBox('effect', (ce) => {
+              ce.effect('You may use heat as M€. You may not use M€ as heat.', (eb) => {
+                eb.startEffect.text('x').heat(1).equals().megacredits(1, {text: 'x'});
+              });
+            });
+          }),
+        },
+      },
+    },
+  },
+  [CardName.PHOBOLOG]: {
+    general: {
+      '2652.1': {
+        startingMegaCredits: 30,
+        behavior: {
+          stock: {titanium: 8},
+          titaniumValue: 1,
+        },
+        metadata: {
+          description: 'You start with 8 titanium and 30 M€.',
+          renderData: CardRenderer.builder((b) => {
+            b.br.br;
+            b.megacredits(30).nbsp.titanium(8, {digit});
+            b.corpBox('effect', (ce) => {
+              ce.effect('Your titanium resources are each worth 1 M€ extra.', (eb) => {
+                eb.titanium(1).startEffect.plus(Size.SMALL).megacredits(1);
+              });
+            });
+          }),
+        },
+      },
+    },
+  },
+  [CardName.EARLY_SETTLEMENT]: {
+    general: {
+      '2652.1': {
+        behavior: {
+          production: {plants: 1},
+          stock: {plants: 3},
+          city: {},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.production((pb) => pb.plants(1)).city().br;
+            b.plants(3);
+          }),
+          description: 'Increase your plant production 1 step. Gain 3 plants. Place a city tile.',
+        },
+      },
+    },
+  },
+  [CardName.HUGE_ASTEROID]: {
+    general: {
+      '2652.1': {
+        startingMegaCredits: -2,
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.temperature(3).br;
+            b.megacredits(-2);
+          }),
+          description: 'Increase temperature 3 steps. Pay 2 M€.',
+        },
+      },
+    },
+  },
+  [CardName.SOCIETY_SUPPORT]: {
+    general: {
+      '2652.1': {
+        startingMegaCredits: -3,
+        behavior: {
+          spend: {megacredits: 3},
+          production: {plants: 1, energy: 1, heat: 1},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.production((pb) => {
+              pb.plants(1).energy(1).heat(1);
+            }).br;
+            b.megacredits(-3);
+          }),
+          description: 'Increase your plant, energy and heat production 1 step. Pay 3 M€.',
+        },
+      },
+    },
+  },
+  [CardName.LOAN]: {
+    general: {
+      '2652.1': {
+        startingMegaCredits: 32,
+        behavior: {
+          production: {megacredits: -2},
+          stock: {megacredits: 32},
+        },
+        metadata: {
+          renderData: CardRenderer.builder((b) => {
+            b.production((pb) => pb.minus().megacredits(2)).br;
+            b.megacredits(32);
+          }),
+          description: 'Gain 32 M€. Decrease your M€ production 2 steps.',
         },
       },
     },

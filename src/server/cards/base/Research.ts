@@ -5,6 +5,12 @@ import {CardType} from '../../../common/cards/CardType';
 import {CardName} from '../../../common/cards/CardName';
 import {CardRenderer} from '../render/CardRenderer';
 
+/**
+ * @rebal 2652.1
+ * group: Too strong
+ * reason: It gives 2 science tags, 2 cards and a point for a low price.
+ * effects: 2p +2.2, 3-4p +2.8
+ */
 export class Research extends Card implements IProjectCard {
   constructor() {
     super({

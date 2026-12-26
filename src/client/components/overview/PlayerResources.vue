@@ -45,6 +45,7 @@
 <script lang="ts">
 import {defineComponent} from 'vue';
 import {CardName} from '@/common/cards/CardName';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {PublicPlayerModel} from '@/common/models/PlayerModel';
 import PlayerResource from '@/client/components/overview/PlayerResource.vue';
 import {Resource} from '@/common/Resource';
@@ -62,7 +63,7 @@ export default defineComponent({
       return Resource;
     },
     canUseHeatAsMegaCredits(): boolean {
-      return this.player.tableau.some((card) => card.name === CardName.HELION);
+      return this.player.tableau.some((card) => baseCardName(card.name) === CardName.HELION);
     },
   },
   components: {
