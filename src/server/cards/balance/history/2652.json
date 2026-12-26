@@ -183,7 +183,7 @@
 "Solar Power": {"version":"original","type":"automated","cost":11,"tags":["power","building"],"requirements":[],"victoryPoints":1,"behavior":{"production":{"energy":1}},"text":"Increase your energy production 1 step."},
 "Solar Wind Power": {"version":"original","type":"automated","cost":11,"tags":["science","space","power"],"requirements":[],"behavior":{"production":{"energy":1},"stock":{"titanium":2}},"text":"Increase your energy production 1 step and gain 2 titanium."},
 "Soletta": {"version":"original","type":"automated","cost":35,"tags":["space"],"requirements":[],"behavior":{"production":{"heat":7}},"text":"Increase your heat production 7 steps."},
-"Space Elevator": {"version":"original","type":"active","cost":27,"tags":["space","building"],"requirements":[],"victoryPoints":2,"behavior":{"production":{"titanium":1}},"text":"Increase your titanium production 1 step."},
+"Space Elevator": {"version":"2652","type":"active","cost":29,"tags":["space","building"],"requirements":[],"victoryPoints":2,"behavior":{"production":{"titanium":1}},"text":"Increase your titanium production 1 step.","changes":{"cost":29}},
 "Space Mirrors": {"version":"original","type":"active","cost":3,"tags":["power","space"],"requirements":[]},
 "Space Station": {"version":"original","type":"active","cost":10,"tags":["space"],"requirements":[],"victoryPoints":1},
 "Special Design": {"version":"original","type":"event","cost":4,"tags":["science"],"requirements":[],"text":"The next card you play this generation is +2 or -2 steps in global requirements, your choice."},

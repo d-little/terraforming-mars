@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.SPACE_ELEVATOR,
+        version: '2652',
+        reason: 'It combines production, points and an action that turns steel into M€. Only the cost changes.',
+        effects: [twoPlayers(4.2), threeOrFour(3.1)],
+      },
     ],
   },
   {
