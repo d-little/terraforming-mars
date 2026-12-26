@@ -102,4 +102,15 @@ describe('BuildBuildBuild', () => {
       expect(kept).is.true;
     });
   }
+
+  it('places the tile of the rebalanced Mining Rights', () => {
+    const card = newProjectCard('Mining Rights:2652' as CardName)!;
+    const {game, human, marsBot, removed} = setup([card]);
+    game.simpleAddTile(human, quietSpace(game, human), {tileType: TileType.CITY});
+
+    new BuildBuildBuild().resolve(marsBot);
+
+    expect(game.board.getSpaceByTileCard(card.name)?.tile?.tileType).eq(TileType.MINING_RIGHTS);
+    expect(removed).deep.eq([card]);
+  });
 });

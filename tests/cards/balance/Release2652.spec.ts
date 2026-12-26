@@ -1,4 +1,6 @@
 import {expect} from 'chai';
+import {TileType} from '@/common/TileType';
+import {SpaceBonus} from '@/common/boards/SpaceBonus';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +25,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.MINING_RIGHTS, cost: 12, cost2p: 12},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +52,15 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Mining Rights places its own tile', () => {
+    const [game, player] = testGame(3);
+    const space = game.board.getAvailableSpacesOnLand(player).find((s) => s.bonus.includes(SpaceBonus.STEEL) && !s.bonus.includes(SpaceBonus.TITANIUM))!;
+    cast(cardIn2652(CardName.MINING_RIGHTS, 3).play(player), SelectSpace).cb(space);
+    runAllActions(game);
+
+    expect(space.tile?.tileType).eq(TileType.MINING_RIGHTS);
+    expect(player.production.steel).eq(1);
   });
 });
