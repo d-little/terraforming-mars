@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.NUCLEAR_ZONE,
+        version: '2652',
+        reason: 'Two temperature steps and a tile are worth more than the 2 VP it takes away. It keeps both, and costs more.',
+        effects: [twoPlayers(4.4), threeOrFour(3.7)],
+      },
     ],
   },
   {
