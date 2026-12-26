@@ -4,6 +4,7 @@ import {AttackCards} from '@/server/cards/AttackCards';
 import {Bjorn} from '@/server/cards/ceos/Bjorn';
 import {IProjectCard} from '@/server/cards/IProjectCard';
 import {newCard, newProjectCard} from '@/server/createCard';
+import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {GameCards} from '@/server/GameCards';
 import {DEFAULT_GAME_OPTIONS} from '@/server/game/GameOptions';
 import {testGame} from '../TestGame';
@@ -42,6 +43,30 @@ describe('AttackCards', () => {
 
       expect(player.getPlayableCards()).to.have.members(run.expected ? [sabotage, asteroid, mine] : [mine]);
     });
+  }
+
+  for (const run of [
+    {name: CardName.ASTEROID_MINING_CONSORTIUM, players: 2, generation: 4},
+    {name: CardName.ASTEROID_MINING_CONSORTIUM, players: 3, generation: 4},
+    {name: CardName.SABOTAGE, players: 2, generation: 5},
+    {name: CardName.SABOTAGE, players: 3, generation: 5},
+    {name: CardName.ENERGY_TAPPING, players: 2, generation: 6},
+    {name: CardName.ENERGY_TAPPING, players: 3, generation: 6},
+  ] as const) {
+    // The default is off, earlier, and later than the card's own limit.
+    for (const attackCardsFromGeneration of [undefined, 2, 10]) {
+      it('a rebalanced card uses its own limit ' + JSON.stringify({...run, attackCardsFromGeneration}), () => {
+        const [game, player] = testGame(run.players, {attackCardsFromGeneration});
+        const card = newProjectCard(cardNameInBalance(run.name, '2652.2', run.players))!;
+        player.megaCredits = 100;
+        player.production.override({titanium: 1, energy: 1});
+
+        game.generation = run.generation - 1;
+        expect(player.canPlay(card)).is.false;
+        game.generation = run.generation;
+        expect(player.canPlay(card)).is.true;
+      });
+    }
   }
 
   it('Bjorn cannot steal before attacks are allowed', () => {

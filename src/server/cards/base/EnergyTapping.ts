@@ -10,6 +10,13 @@ import {CardRenderer} from '../render/CardRenderer';
 import {all} from '../Options';
 import {GainProduction} from '../../deferredActions/GainProduction';
 
+/**
+ * @rebal 2652.2
+ * group: Attacks too early
+ * reason: Losing production hurts most in the first generations, when it is lost for the rest of the game.
+ * effects: 2p +0.9, 3-4p +0.4
+ * kept: 2p 76%
+ */
 export class EnergyTapping extends Card implements IProjectCard {
   constructor() {
     super({

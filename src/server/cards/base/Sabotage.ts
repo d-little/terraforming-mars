@@ -12,10 +12,11 @@ import {all, digit} from '../Options';
 import {message} from '../../logs/MessageBuilder';
 
 /**
- * @rebal 2652
- * group: Too weak with 3 or 4 players
- * change: You also gain 2 M€
- * reason: It takes resources from one opponent, which also helps every other player. Now you gain something yourself.
+ * @rebal 2652.2
+ * group: Attacks too early
+ * change: With 3 or more players, you also gain 2 M€
+ * reason: Losing resources hurts most in the first generations. With 3 or more players it is also a weak card, because
+ *   taking resources from one opponent helps every other player. There you now gain something yourself.
  * effects: 2p +0.8, 3p -1.8, 4p -1.2
  * kept: 2p 86%, 3p 25%
  */

@@ -48,11 +48,19 @@ describe('RebalancedCards', () => {
     [CardName.UNDERGROUND_CITY, ['3: Lose 1 energy production, not 2']],
     [CardName.BUSINESS_NETWORK, ['1: Original', '2: Cost 4 → 1']],
     [CardName.AI_CENTRAL, ['1: Cost 21 → 26', '2: Original']],
+    [CardName.ENERGY_TAPPING, ['3: Requirement none → generation 6']],
   ] as const) {
     it(`says when ${card} changes`, () => {
       expect(row(card)).deep.eq(expected);
     });
   }
+
+  it('explains the versions in new games, not older ones', () => {
+    const wrapper = mount(RebalancedCards, {...globalConfig});
+    const captions = wrapper.findAll('#asteroid-mining-consortium figcaption').map((caption) => caption.text());
+    expect(captions).to.have.members(['Original', 'New', 'New, 2 players']);
+    wrapper.unmount();
+  });
 
   it('shows the original and the changed card while the mouse is over it', async () => {
     const wrapper = mount(RebalancedCards, {...globalConfig, attachTo: document.body});

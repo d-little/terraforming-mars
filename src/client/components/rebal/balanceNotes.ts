@@ -40,6 +40,10 @@ const GROUPS: Record<BalanceGroupTitle, {direction: Direction, description: stri
     direction: 'buff',
     description: 'These are cheaper in 2-player games only. Other games use the original.',
   },
+  'Attacks too early': {
+    direction: 'nerf',
+    description: 'These attack cards can only be played from a certain generation.',
+  },
 };
 
 /** Why each card changed, from the `@rebal` comments on the cards. What changed comes from the cards themselves. */

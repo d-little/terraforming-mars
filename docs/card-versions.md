@@ -44,6 +44,16 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Hackers | -1 VP → 0 VP | Original |
 | Sabotage | You also gain 2 M€ | Original |
 
+### 2652.2
+
+Three attack cards can't be played before a certain generation. The generations are from [rebalakefak](https://rebalakefak.herokuapp.com). They are printed as requirements, and replace the "Attack cards from generation" [game option](game-options.md) for these cards.
+
+| Card | General version | 2-player version |
+| --- | --- | --- |
+| Asteroid Mining Consortium | Requires generation 4 | Requires generation 4, and costs 15 as in `2652` |
+| Sabotage | Requires generation 5, and gains 2 M€ as in `2652` | Requires generation 5 |
+| Energy Tapping | Requires generation 6 | Same |
+
 ## Names
 
 A release is named after its ISO year and week. A changed card's stored name adds the release that changed it.
@@ -90,10 +100,11 @@ Each rebalanced card has an `@rebal` comment directly above its class, such as t
 
 ```ts
 /**
- * @rebal 2652
- * group: Too weak with 3 or 4 players
- * change: You also gain 2 M€
- * reason: It takes resources from one opponent, which also helps every other player. Now you gain something yourself.
+ * @rebal 2652.2
+ * group: Attacks too early
+ * change: With 3 or more players, you also gain 2 M€
+ * reason: Losing resources hurts most in the first generations. With 3 or more players it is also a weak card, because
+ *   taking resources from one opponent helps every other player. There you now gain something yourself.
  * effects: 2p +0.8, 3p -1.8, 4p -1.2
  * kept: 2p 86%, 3p 25%
  */
@@ -103,7 +114,7 @@ export class Sabotage extends Card implements IProjectCard {
 | Line | Needed | Meaning |
 | --- | --- | --- |
 | `@rebal` | Yes | The release that made the change. The card must have a version from it. |
-| `group` | Yes | The heading on the page: `Too strong`, `Too weak`, `Too weak with 3 or 4 players`, `Too strong with 2 players` or `Too weak with 2 players`. |
+| `group` | Yes | The heading on the page: `Too strong`, `Too weak`, `Too weak with 3 or 4 players`, `Too strong with 2 players`, `Too weak with 2 players` or `Attacks too early`. |
 | `change` | No | What changed, if it's the text of the card. Changes to cost and points are found automatically. |
 | `reason` | Yes | Why the card changed. |
 | `effects` | Yes | How the original card did, in percentage points and always with a sign, for `2p`, `3p`, `4p` or `3-4p` (counted together). |

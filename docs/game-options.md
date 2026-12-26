@@ -6,7 +6,7 @@ These options are not in upstream. All of them are off by default, and a game wi
 
 Attack cards can't be played before the chosen generation. The default, 1, means no limit. Multiplayer only.
 
-The idea comes from [rebalakefak](https://rebalakefak.herokuapp.com), where three cards have a minimum generation: Asteroid Mining Consortium (4), Sabotage (5) and Energy Tapping (6). This option uses one generation for every attack card.
+This is the default limit for every attack card. A card with its own generation requirement follows that instead, whether it is earlier or later than the default. In games with rebalanced cards from release `2652.2`, those are Asteroid Mining Consortium (4), Sabotage (5) and Energy Tapping (6). They keep their own limit even when this option is 1. With the original cards, they use the default.
 
 - An attack card is any card that can reduce another player's resources or production. That includes cards that do something else too, such as Asteroid, Birds and Predators.
 - The list is the one the Warmonger award uses, plus Law Suit, Cosmic Radiation, Media Frenzy and Subnautic Pirates. See `src/server/cards/AttackCards.ts`. A new card with a `removeAnyPlants` or `decreaseAnyProduction` behavior is included automatically. Other new attack cards must be added to a list.

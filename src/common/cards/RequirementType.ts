@@ -35,4 +35,7 @@ export enum RequirementType {
 
     // Delta Project
     DELTA_PROJECT_LEVEL = 'Delta project level',
+
+    // Rebalanced cards
+    GENERATION = 'Generation',
 }

@@ -1284,7 +1284,7 @@ export class Player implements IPlayer {
   public canPlay(card: IProjectCard): boolean {
     card.additionalProjectCosts = undefined;
     // CEOs are always playable. An attacking CEO's action is limited instead.
-    if (card.type !== CardType.CEO && !AttackCards.areAllowed(this.game) && AttackCards.include(card)) {
+    if (card.type !== CardType.CEO && AttackCards.isTooEarly(card, this.game)) {
       return false;
     }
     const options = this.affordOptionsForCard(card);

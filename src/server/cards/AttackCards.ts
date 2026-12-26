@@ -19,6 +19,17 @@ export class AttackCards {
     return Warmonger.include(card) || AttackCards.EXTRA_CARDS.includes(baseCardName(card.name));
   }
 
+  /**
+   * Returns true if the "Attack cards from generation" option stops `card` from being played now.
+   *
+   * A card with its own generation requirement follows that instead, whether it is earlier or later.
+   */
+  public static isTooEarly(card: ICard, game: IGame): boolean {
+    return !AttackCards.areAllowed(game) &&
+      AttackCards.include(card) &&
+      !card.requirements.some((requirement) => requirement.generation !== undefined);
+  }
+
   /** Returns true if the game has reached the first generation in which attack cards can be used. */
   public static areAllowed(game: IGame): boolean {
     return game.generation >= (game.gameOptions.attackCardsFromGeneration ?? 1);

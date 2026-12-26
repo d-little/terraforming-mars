@@ -65,6 +65,9 @@ export type CardRequirementDescriptor = {
   // Delta Project
   deltaProjectLevel?: number,
 
+  // Rebalanced cards
+  generation?: number,
+
   // Adjectives
   count?: number,
   max?: boolean,
@@ -124,6 +127,8 @@ export function requirementType(descriptor: CardRequirementDescriptor): Requirem
     return RequirementType.CORRUPTION;
   } else if (descriptor.deltaProjectLevel !== undefined) {
     return RequirementType.DELTA_PROJECT_LEVEL;
+  } else if (descriptor.generation !== undefined) {
+    return RequirementType.GENERATION;
   } else {
     throw new Error('Unknown requirement: ' + JSON.stringify(descriptor));
   }
