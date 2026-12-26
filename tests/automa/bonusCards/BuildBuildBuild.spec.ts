@@ -102,4 +102,15 @@ describe('BuildBuildBuild', () => {
       expect(kept).is.true;
     });
   }
+
+  it('places the tile of the rebalanced Restricted Area', () => {
+    const card = newProjectCard('Restricted Area:2652-2p' as CardName)!;
+    const {game, human, marsBot, removed} = setup([card]);
+    game.simpleAddTile(human, quietSpace(game, human), {tileType: TileType.CITY});
+
+    new BuildBuildBuild().resolve(marsBot);
+
+    expect(game.board.getSpaceByTileCard(card.name)?.tile?.tileType).eq(TileType.RESTRICTED_AREA);
+    expect(removed).deep.eq([card]);
+  });
 });

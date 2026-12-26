@@ -124,6 +124,13 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(3.1), threePlayers(0.7), fourPlayers(-0.3)],
         kept: {2: 96, 3: 88},
       },
+      {
+        card: CardName.RESTRICTED_AREA,
+        version: '2652',
+        reason: 'One of the strongest cards with 2 players. Like the other cards that draw cards every generation, it is worth less with more players.',
+        effects: [twoPlayers(6.8), threePlayers(1.9), fourPlayers(-0.1)],
+        kept: {2: 98, 3: 94},
+      },
     ],
   },
 ];
