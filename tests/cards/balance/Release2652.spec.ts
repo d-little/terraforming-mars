@@ -51,6 +51,7 @@ describe('balance release 2652', () => {
     {name: CardName.PETS, cost: 10, cost2p: 8},
     {name: CardName.PROTECTED_HABITATS, cost: 5, cost2p: 3},
     {name: CardName.ROVER_CONSTRUCTION, cost: 8, cost2p: 6},
+    {name: CardName.LAVA_TUBE_SETTLEMENT, cost: 13, cost2p: 13},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);

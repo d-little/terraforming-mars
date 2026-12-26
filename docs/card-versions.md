@@ -35,6 +35,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Pets | Original | Cost 10 → 8 |
 | Protected Habitats | Original | Cost 5 → 3 |
 | Rover Construction | Original | Cost 8 → 6 |
+| Lava Tube Settlement | Cost 15 → 13 | Same |
 
 ## Names
 
