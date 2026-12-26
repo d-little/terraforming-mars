@@ -58,6 +58,7 @@ describe('balance release 2652', () => {
     {name: CardName.SF_MEMORIAL, cost: 5, cost2p: 5},
     {name: CardName.COLONIZER_TRAINING_CAMP, cost: 7, cost2p: 7},
     {name: CardName.URBANIZED_AREA, cost: 10, cost2p: 8},
+    {name: CardName.HACKERS, cost: 3, cost2p: 3},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -178,5 +179,15 @@ describe('balance release 2652', () => {
     expect(card.getVictoryPoints(player)).eq(0);
     card.resourceCount = 1;
     expect(card.getVictoryPoints(player)).eq(3);
+  });
+
+  it('Hackers counts for Warmonger', () => {
+    expect(Warmonger.include(cardIn2652(CardName.HACKERS, 3))).is.true;
+  });
+
+  it('Hackers costs no VP', () => {
+    const [/* game */, player] = testGame(3);
+    expect(cardIn2652(CardName.HACKERS, 3).getVictoryPoints(player)).eq(0);
+    expect(cardIn2652(CardName.HACKERS, 2).getVictoryPoints(player)).eq(-1);
   });
 });
