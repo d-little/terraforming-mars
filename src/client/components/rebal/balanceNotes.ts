@@ -18,7 +18,10 @@ export type BalanceNote = {
   kept?: Readonly<Record<number, number>>,
 };
 
-export type BalanceGroup = {title: string, description: string, notes: ReadonlyArray<BalanceNote>};
+/** Whether a change makes a card better or worse. */
+export type Direction = 'buff' | 'nerf';
+
+export type BalanceGroup = {title: string, direction: Direction, description: string, notes: ReadonlyArray<BalanceNote>};
 
 // The margins are for 95% confidence. They were estimated for each player count, not for each card.
 const twoPlayers = (points: number): Effect => ({players: '2 players', points});
@@ -30,6 +33,7 @@ const threeOrFour = (points: number): Effect => ({players: '3 or 4 players', poi
 export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
   {
     title: 'Too strong',
+    direction: 'nerf',
     description: 'These cost more in every game.',
     notes: [
       {
@@ -57,6 +61,7 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
   },
   {
     title: 'Too weak',
+    direction: 'buff',
     description: 'These are cheaper or easier to play in every game.',
     notes: [
       {
@@ -77,6 +82,7 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
   },
   {
     title: 'Too weak with 3 or 4 players',
+    direction: 'buff',
     description: 'These are cheaper, except in 2-player games, where the original is already good enough.',
     notes: [
       {
@@ -95,6 +101,7 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
   },
   {
     title: 'Too strong with 2 players',
+    direction: 'nerf',
     description: 'These cost more in 2-player games only. Other games use the original.',
     notes: [
       {

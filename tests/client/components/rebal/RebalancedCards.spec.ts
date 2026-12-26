@@ -3,7 +3,7 @@ import {expect} from 'chai';
 import {globalConfig} from '../getLocalVue';
 import RebalancedCards from '@/client/components/rebal/RebalancedCards.vue';
 import {BALANCE_GROUPS} from '@/client/components/rebal/balanceNotes';
-import {getCards, getCardVersions} from '@/client/cards/ClientCardManifest';
+import {getCardOrThrow, getCards, getCardVersions} from '@/client/cards/ClientCardManifest';
 import {CardName} from '@/common/cards/CardName';
 
 describe('RebalancedCards', () => {
@@ -20,41 +20,56 @@ describe('RebalancedCards', () => {
     }
   });
 
+  it('calls a change that raises the cost a nerf, and one that lowers it a buff', () => {
+    for (const {direction, notes} of BALANCE_GROUPS) {
+      for (const {card} of notes) {
+        const original = getCardOrThrow(card).cost!;
+        for (const name of getCardVersions(card)) {
+          const cost = getCardOrThrow(name).cost!;
+          if (cost !== original) {
+            expect(cost > original ? 'nerf' : 'buff', name).eq(direction);
+          }
+        }
+      }
+    }
+  });
+
+  // The number of columns that each cell covers, and its text.
   function row(card: CardName) {
     const wrapper = mount(RebalancedCards, {...globalConfig});
     const cells = wrapper.findAll('.rebal-summary tbody tr').find((tr) => tr.find('th').text() === card)!.findAll('td');
-    const result = cells.map((cell) => cell.text());
+    const result = cells.map((cell) => `${cell.attributes('colspan')}: ${cell.text()}`);
     wrapper.unmount();
     return result;
   }
 
   for (const [card, expected] of [
-    [CardName.EARTH_CATAPULT, ['Cost 23 → 28, 2 → 1 VP', 'Cost 23 → 28, 2 → 1 VP', 'Cost 23 → 28, 2 → 1 VP']],
-    [CardName.UNDERGROUND_CITY, ['Lose 1 energy production, not 2', 'Lose 1 energy production, not 2', 'Lose 1 energy production, not 2']],
-    [CardName.BUSINESS_NETWORK, ['Original', 'Cost 4 → 1', 'Cost 4 → 1']],
-    [CardName.AI_CENTRAL, ['Cost 21 → 26', 'Original', 'Original']],
+    [CardName.EARTH_CATAPULT, ['3: Cost 23 → 28, 2 → 1 VP']],
+    [CardName.UNDERGROUND_CITY, ['3: Lose 1 energy production, not 2']],
+    [CardName.BUSINESS_NETWORK, ['1: Original', '2: Cost 4 → 1']],
+    [CardName.AI_CENTRAL, ['1: Cost 21 → 26', '2: Original']],
   ] as const) {
     it(`says when ${card} changes`, () => {
       expect(row(card)).deep.eq(expected);
     });
   }
 
-  it('shows the card for a column, or for every column, while the mouse is over it', async () => {
+  it('shows the original and the changed card while the mouse is over it', async () => {
     const wrapper = mount(RebalancedCards, {...globalConfig, attachTo: document.body});
     const captions = () => [...document.querySelectorAll('.rebal-preview figcaption')].map((caption) => caption.textContent);
     const aiCentral = wrapper.findAll('.rebal-summary tbody tr').find((tr) => tr.find('th').text() === CardName.AI_CENTRAL)!;
 
     const cells = aiCentral.findAll('td');
     await cells[0].trigger('pointerenter', {pointerType: 'mouse'});
-    expect(captions()).deep.eq(['2 players: new']);
+    expect(captions()).deep.eq(['Original', '2 players']);
     await cells[0].trigger('pointerleave');
     expect(captions()).is.empty;
     await cells[1].trigger('pointerenter', {pointerType: 'mouse'});
-    expect(captions()).deep.eq(['3 players: original']);
+    expect(captions()).deep.eq(['Original']);
     await cells[1].trigger('pointerleave');
 
     await aiCentral.find('th').trigger('pointerenter', {pointerType: 'mouse'});
-    expect(captions()).deep.eq(['2 players: new', '3 players: original', '4 players: original']);
+    expect(captions()).deep.eq(['Original', '2 players']);
     await aiCentral.find('th').trigger('pointerleave');
 
     await cells[0].trigger('pointerenter', {pointerType: 'touch'});

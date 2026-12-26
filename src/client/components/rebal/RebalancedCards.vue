@@ -12,24 +12,32 @@
         <tr><th scope="col">Card</th><th v-for="players in PLAYER_COUNTS" :key="players" scope="col">{{ players }} players</th></tr>
       </thead>
       <tbody v-for="group in groups" :key="group.title">
-        <tr class="rebal-summary-group"><th colspan="4" scope="colgroup">{{ group.title }}</th></tr>
+        <tr class="rebal-summary-group">
+          <th colspan="4" scope="colgroup">{{ group.title }} <span :class="'rebal-badge rebal-' + group.direction">{{ group.direction }}</span></th>
+        </tr>
         <tr v-for="note in group.notes" :key="note.card">
-          <th scope="row" @pointerenter="onPointerEnter($event, note, PLAYER_COUNTS)" @pointerleave="hidePreview">
-            <a :href="'#' + anchor(note)" @focus="showPreview($event, note, PLAYER_COUNTS)" @blur="hidePreview">{{ note.card }}</a>
+          <th scope="row" @pointerenter="onPointerEnter($event, note, columns(note))" @pointerleave="hidePreview">
+            <a :href="'#' + anchor(note)" @focus="showPreview($event, note, columns(note))" @blur="hidePreview">{{ note.card }}</a>
           </th>
-          <td v-for="players in PLAYER_COUNTS" :key="players" :class="{'rebal-original': isOriginal(note, players)}" @pointerenter="onPointerEnter($event, note, [players])" @pointerleave="hidePreview">{{ summary(note, players) }}</td>
+          <td v-for="column in columns(note)" :key="column.name" :colspan="column.players.length" @pointerenter="onPointerEnter($event, note, [column])" @pointerleave="hidePreview">
+            <div class="rebal-cell" :class="column.original ? 'rebal-original' : 'rebal-' + group.direction">{{ column.original ? 'Original' : describeChanges(note, column.name) }}</div>
+          </td>
         </tr>
       </tbody>
     </table>
     <Teleport to="body">
       <div v-if="preview !== undefined" class="rebal-preview" :style="preview.position" role="tooltip">
-        <figure v-for="players in preview.players" :key="players">
-          <Card :card="{name: versionFor(preview.card, players)}" />
-          <figcaption>{{ players }} players: {{ previewCaption(preview.card, players) }}</figcaption>
+        <figure>
+          <Card :card="{name: preview.card}" />
+          <figcaption>Original</figcaption>
+        </figure>
+        <figure v-for="column in preview.columns" :key="column.name">
+          <Card :card="{name: column.name}" />
+          <figcaption>{{ playersText(column.players) }}</figcaption>
         </figure>
       </div>
     </Teleport>
-    <p>Point at a change to see that card, or at a card's name to see it for every number of players.</p>
+    <p>Point at a change to compare that card with the original, or at a card's name to see all its versions.</p>
     <p>
       This is with both options on when creating a game: "Rebalanced cards" and "Adjust for player count", as they are by default.
       Without "Adjust for player count", every game uses the version for 3 and 4 players. Solo and 5-player games always do.
@@ -41,7 +49,7 @@
       Zero is an average card. The thin line on some bars is the margin of error.
     </p>
     <section v-for="group in groups" :key="group.title">
-      <h3>{{ group.title }}</h3>
+      <h3>{{ group.title }} <span :class="'rebal-badge rebal-' + group.direction">{{ group.direction }}</span></h3>
       <p>{{ group.description }}</p>
       <article v-for="note in group.notes" :key="note.card" :id="anchor(note)" class="rebal-card">
         <div class="rebal-card-pair">
@@ -52,7 +60,7 @@
         </div>
         <div class="rebal-card-text">
           <h4>{{ note.card }}</h4>
-          <p class="rebal-change">{{ changeText(note) }}</p>
+          <p class="rebal-change" :class="'rebal-' + group.direction">{{ changeText(note) }}</p>
           <p>{{ note.reason }}</p>
           <EffectChart :effects="note.effects" />
           <p v-if="note.kept !== undefined" class="rebal-kept">Kept when dealt: {{ keptText(note.kept) }}</p>
@@ -114,7 +122,11 @@ const PREVIEW_HEIGHT = 380;
 const PREVIEW_PADDING = 32;
 const MARGIN = 8;
 
-type Preview = {card: CardName, players: ReadonlyArray<number>, position: Record<string, string>};
+/** Numbers of players next to each other that use the same version of a card. */
+type Column = {name: CardName, players: Array<number>, original: boolean};
+
+/** Shows the original card, and then the others. */
+type Preview = {card: CardName, columns: ReadonlyArray<Column>, position: Record<string, string>};
 
 export default defineComponent({
   name: 'RebalancedCards',
@@ -153,21 +165,41 @@ export default defineComponent({
     },
   },
   methods: {
-    versionFor,
-    onPointerEnter(event: PointerEvent, note: BalanceNote, players: ReadonlyArray<number>) {
+    columns(note: BalanceNote): ReadonlyArray<Column> {
+      const columns: Array<Column> = [];
+      for (const players of PLAYER_COUNTS) {
+        const version = versionFor(note.card, players);
+        const original = getCardChanges(version).length === 0;
+        const name = original ? note.card : version;
+        const last = columns.at(-1);
+        if (last?.name === name) {
+          last.players.push(players);
+        } else {
+          columns.push({name, players: [players], original});
+        }
+      }
+      return columns;
+    },
+    playersText(players: ReadonlyArray<number>): string {
+      const text = players.length === 1 ? String(players[0]) : `${players.slice(0, -1).join(', ')} or ${players.at(-1)}`;
+      return `${text} players`;
+    },
+    onPointerEnter(event: PointerEvent, note: BalanceNote, columns: ReadonlyArray<Column>) {
       // A tap also sends this, and has nothing to end it.
       if (event.pointerType === 'mouse') {
-        this.showPreview(event, note, players);
+        this.showPreview(event, note, columns);
       }
     },
-    showPreview(event: Event, note: BalanceNote, players: ReadonlyArray<number>) {
+    showPreview(event: Event, note: BalanceNote, allColumns: ReadonlyArray<Column>) {
+      // The original is always shown, so it needs no second copy.
+      const columns = allColumns.filter((column) => !column.original);
       const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-      const width = players.length * PREVIEW_CARD_WIDTH + PREVIEW_PADDING;
+      const width = (columns.length + 1) * PREVIEW_CARD_WIDTH + PREVIEW_PADDING;
       const left = Math.max(MARGIN, Math.min(rect.left, document.documentElement.clientWidth - width - MARGIN));
       const below = window.innerHeight - rect.bottom >= PREVIEW_HEIGHT + MARGIN || rect.top < window.innerHeight / 2;
       this.preview = {
         card: note.card,
-        players,
+        columns,
         position: {
           left: `${left}px`,
           ...(below ? {top: `${rect.bottom + 4}px`} : {bottom: `${window.innerHeight - rect.top + 4}px`}),
@@ -176,9 +208,6 @@ export default defineComponent({
     },
     hidePreview() {
       this.preview = undefined;
-    },
-    previewCaption(card: CardName, players: number): string {
-      return getCardChanges(versionFor(card, players)).length === 0 ? 'original' : 'new';
     },
     anchor(note: BalanceNote): string {
       return note.card.toLowerCase().replaceAll(/[^a-z]+/g, '-');
@@ -192,12 +221,6 @@ export default defineComponent({
         }
       }).join(', ');
     },
-    isOriginal(note: BalanceNote, players: number): boolean {
-      return getCardChanges(versionFor(note.card, players)).length === 0;
-    },
-    summary(note: BalanceNote, players: number): string {
-      return this.describeChanges(note, versionFor(note.card, players)) || 'Original';
-    },
     shownVersions(note: BalanceNote): ReadonlyArray<CardName> {
       const duplicates = getVersionsLikeOriginal(note.card);
       return getCardVersions(note.card).filter((name) => !duplicates.includes(name));
@@ -207,10 +230,13 @@ export default defineComponent({
       return name === baseName ? 'Original' : players === undefined ? 'New' : `New, ${players} players`;
     },
     changeText(note: BalanceNote): string {
-      const summaries = PLAYER_COUNTS.map((players) => this.summary(note, players));
-      const changed = PLAYER_COUNTS.filter((players) => !this.isOriginal(note, players));
-      const text = summaries[PLAYER_COUNTS.indexOf(changed[0])];
-      return changed.length === PLAYER_COUNTS.length ? text : `${text}, with ${changed.join(' or ')} players`;
+      return this.columns(note)
+        .filter((column) => !column.original)
+        .map((column) => {
+          const text = this.describeChanges(note, column.name);
+          return column.players.length === PLAYER_COUNTS.length ? text : `${text}, with ${this.playersText(column.players)}`;
+        })
+        .join('. ');
     },
     keptText(kept: Readonly<Record<number, number>>): string {
       return Object.entries(kept).map(([players, percent]) => `${percent}% with ${players} players`).join(', ');

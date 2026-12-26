@@ -56,6 +56,51 @@
 
   .rebal-summary {
     width: 100%;
+    table-layout: fixed;
+
+    thead th:not(:first-child),
+    td {
+      text-align: center;
+    }
+
+    tbody td {
+      padding: 5px 3px;
+    }
+  }
+
+  // A cell can cover several numbers of players. The color shows how far it reaches.
+  .rebal-cell {
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .rebal-cell.rebal-buff {
+    background: rgba(10, 172, 35, 0.18);
+  }
+
+  .rebal-cell.rebal-nerf {
+    background: rgba(241, 138, 89, 0.18);
+  }
+
+  // Not blue and red, which mean strong and weak in the charts.
+  .rebal-buff {
+    color: #5fd672;
+  }
+
+  .rebal-nerf {
+    color: #f7a57e;
+  }
+
+  .rebal-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 8px;
+    border: 1px solid currentcolor;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    text-transform: capitalize;
+    vertical-align: middle;
   }
 
   .rebal-summary-group th {
@@ -114,7 +159,6 @@
 
   .rebal-change {
     margin-bottom: 12px;
-    color: #ffcc64;
     font-weight: bold;
   }
 
