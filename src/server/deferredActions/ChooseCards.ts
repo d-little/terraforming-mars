@@ -89,6 +89,9 @@ export class ChooseCards extends DeferredAction {
  * Adds `cards` to the player's hand, discards `discards` to the project deck, and logs the outcome per `logType`.
  */
 export function keep(player: IPlayer, cards: ReadonlyArray<IProjectCard>, discards: ReadonlyArray<IProjectCard>, logType: LogType = LogType.DREW): void {
+  const paid = logType === LogType.BOUGHT || logType === LogType.BOUGHT_VERBOSE;
+  player.game.recordCards(player, paid ? 'bought' : 'drawn', cards);
+  player.game.recordCards(player, paid ? 'skipped' : 'declined', discards);
   player.cardsInHand.push(...cards);
   player.game.projectDeck.discard(...discards);
 

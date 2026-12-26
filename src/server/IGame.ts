@@ -9,6 +9,7 @@ import {IMilestone} from './milestones/IMilestone';
 import {Space} from './boards/Space';
 import {LogMessageBuilder} from './logs/LogMessageBuilder';
 import {LogMessage} from '../common/logs/LogMessage';
+import {CardEvent, CardEventType} from './CardHistory';
 import {Phase} from '../common/Phase';
 import {IPlayer} from './IPlayer';
 import {PlayerId, GameId, SpectatorId, SpaceId, isGameId} from '../common/Types';
@@ -57,6 +58,13 @@ export interface IGame extends Logger {
   createdTime: Date;
   gameAge: number; // Each log event increases it
   gameLog: Array<LogMessage>;
+  /**
+   * What happened to each card players were offered or held, oldest first.
+   *
+   * It is saved with the game, so undo also removes the undone events. Undefined for a game that started
+   * before card history existed, because its counts would be incomplete.
+   */
+  cardHistory: Array<CardEvent> | undefined;
   undoCount: number; // Each undo increases it
   inputsThisRound: number;
   resettable: boolean;
@@ -280,6 +288,8 @@ export interface IGame extends Logger {
   getCardPlayerOrUndefined(name: CardName): IPlayer | undefined;
   standardProjects: ReadonlyArray<IStandardProjectCard>;
 
+  /** Adds an event to `cardHistory`. Does nothing without cards, or when this game has no card history. */
+  recordCards(player: IPlayer, type: CardEventType, cards: ReadonlyArray<ICard>): void;
   log(message: string, f?: (builder: LogMessageBuilder) => void, options?: {reservedFor?: IPlayer}): void;
   discardForCost(cardCount: number, toPlace?: TileType): number;
   expectedPurgeTimeMs(): number;

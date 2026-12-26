@@ -37,7 +37,7 @@ export class SellPatentsStandardProject extends StandardProjectCard {
       {max: player.cardsInHand.length, played: false})
       .andThen((cards) => {
         player.megaCredits += cards.length;
-        cards.forEach((card) => player.discardCardFromHand(card));
+        cards.forEach((card) => player.discardCardFromHand(card, {sold: true}));
         this.projectPlayed(player);
         player.game.log('${0} sold ${1} patents', (b) => b.player(player).number(cards.length));
         return undefined;

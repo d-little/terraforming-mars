@@ -369,7 +369,7 @@ export interface IPlayer {
   drawCard(count?: number, options?: DrawOptions): void;
   drawCardKeepSome(count: number, options: AllOptions): void;
   discardPlayedCard(card: IProjectCard): void;
-  discardCardFromHand(card: IProjectCard, options?: {log?: boolean}): void;
+  discardCardFromHand(card: IProjectCard, options?: {log?: boolean, sold?: boolean}): void;
 
   /** Player has prestated they want to pass on their next turn */
   autopass: boolean;

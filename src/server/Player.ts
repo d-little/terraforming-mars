@@ -716,6 +716,7 @@ export class Player implements IPlayer {
       const options = new OrOptions();
       options.options.push(chooseCardsToBuy());
       options.options.push(new SelectCard('Spend 1 corruption to replace 2 cards', 'Spend Corruption', cards, {min: 2, max: 2}).andThen((discards) => {
+        this.game.recordCards(this, 'declined', discards);
         this.game.projectDeck.discard(...discards);
         UnderworldExpansion.loseCorruption(this, 1, {log: true});
         for (const discard of discards) {
@@ -859,6 +860,10 @@ export class Player implements IPlayer {
     }
   }
 
+  private hasPlayedBefore(card: ICard): boolean {
+    return this.game.cardHistory?.some((event) => event.type === 'played' && event.player === this.id && event.cards.includes(card.name)) ?? false;
+  }
+
   public playCard(selectedCard: IProjectCard, payment?: Payment, cardAction: CardAction = 'add'): void {
     if (payment !== undefined) {
       this.pay(payment);
@@ -875,6 +880,8 @@ export class Player implements IPlayer {
 
     if (selectedCard.type !== CardType.PROXY) {
       this.lastCardPlayed = selectedCard.name;
+      const replayed = cardAction === 'nothing' || cardAction === 'double-down' || this.hasPlayedBefore(selectedCard);
+      this.game.recordCards(this, replayed ? 'replayed' : 'played', [selectedCard]);
       if (!selectedCard.cost) {
         this.game.log('${0} played ${1}', (b) => b.player(this).card(selectedCard));
       } else {
@@ -1023,6 +1030,7 @@ export class Player implements IPlayer {
       }
     }
     this.game.log('${0} played ${1}', (b) => b.player(this).card(corporationCard));
+    this.game.recordCards(this, 'played', [corporationCard]);
     // Calculating this before playing the corporation card, which might change the player's hand size.
     const numberOfCardInHand = this.cardsInHand.length;
     ColoniesHandler.maybeActivateColonies(this.game, corporationCard);
@@ -1064,12 +1072,13 @@ export class Player implements IPlayer {
     this.game.log('${0} discarded ${1}', (b) => b.player(this).card(card));
   }
 
-  public discardCardFromHand(card: IProjectCard, options?: {log?: boolean}) {
+  public discardCardFromHand(card: IProjectCard, options?: {log?: boolean, sold?: boolean}) {
     const found = inplaceRemove(this.cardsInHand, card);
     if (found === false) {
       console.error(`Error: card ${card.name} not in ${this.id}'s hand`);
       return;
     }
+    this.game.recordCards(this, options?.sold === true ? 'sold' : 'discarded', [card]);
     this.game.projectDeck.discard(card);
     if (options?.log === true) {
       this.game.log('${0} discarded ${1}', (b) => b.player(this).card(card), {reservedFor: this});

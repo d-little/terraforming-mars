@@ -38,6 +38,7 @@ export class OumuamuaTypeObjectSurvey extends Card implements IProjectCard {
 
   private keep(player: IPlayer, card: IProjectCard) {
     player.cardsInHand.push(card);
+    player.game.recordCards(player, 'drawn', [card]);
     player.game.log('${0} kept ${1}', (b) => b.player(player).card(card));
   }
 

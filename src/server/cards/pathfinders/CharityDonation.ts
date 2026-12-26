@@ -64,6 +64,8 @@ export class SelectCharityDonationCard extends DeferredAction {
           }
 
           this.player.cardsInHand.push(card);
+          game.recordCards(this.player, 'drawn', [card]);
+          game.recordCards(this.player, 'declined', this.cards);
           game.log('${0} drew ${1}', (b) => b.player(this.player).card(card));
 
           const nextIndex = (this.playerIdx + 1) % this.players.length;

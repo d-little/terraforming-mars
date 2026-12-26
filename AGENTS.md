@@ -28,6 +28,7 @@ git merge origin/main
 Features that differ from upstream are documented in `docs/`. Update the page in the same commit as the code.
 
 - [Incremental saves](docs/incremental-saves.md): how games are stored in the database.
+- [Card statistics](docs/card-statistics.md): what is recorded about each card, and what the numbers mean.
 
 ## Pull requests
 

@@ -194,6 +194,12 @@ export abstract class Draft {
       }
     }
 
+    // Picks can change until everybody has one, so they are recorded here.
+    for (const p of this.game.players) {
+      this.game.recordCards(p, 'drafted', p.draftedCards.slice(-this.cardsToKeep(p)));
+      this.game.recordCards(p, 'passed', p.draftHand);
+    }
+
     // Clear all pending Repick waitingFor.
     for (const p of this.game.players) {
       if (p.getWaitingFor() !== undefined) {

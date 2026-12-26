@@ -7,6 +7,7 @@ import {SelectCard} from '../inputs/SelectCard';
 export class PreludesExpansion {
   public static fizzle(player: IPlayer, card: IPreludeCard): void {
     player.game.log('${0} fizzled. ${1} gains 15:r:mc:', (b) => b.card(card).player(player));
+    player.game.recordCards(player, 'discarded', [card]);
     player.stock.add(Resource.MEGACREDITS, 15);
     player.defer(() => {
       // This is deferred because it is possible for the parent card to
@@ -42,6 +43,10 @@ export class PreludesExpansion {
     return new SelectCard(
       'Select prelude card to play', 'Play', cards)
       .andThen(([card]) => {
+        if (remainders === 'discard') {
+          player.game.recordCards(player, 'drawn', [card]);
+          player.game.recordCards(player, 'declined', cards.filter((c) => c !== card));
+        }
         if (card.canPlay?.(player) === false) {
           PreludesExpansion.fizzle(player, card);
         } else {

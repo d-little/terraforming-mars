@@ -36,7 +36,6 @@ import {RemoveResourcesFromCard} from '../deferredActions/RemoveResourcesFromCar
 import {isIProjectCard} from '../cards/IProjectCard';
 import {MAXIMUM_HABITAT_RATE, MAXIMUM_LOGISTIC_RATE, MAXIMUM_MINING_RATE, PRODUCTION_MINIMUMS} from '../../common/constants';
 import {CardName} from '../../common/cards/CardName';
-import {inplaceRemove} from '../../common/utils/utils';
 import {SelectCard} from '../inputs/SelectCard';
 import {IGlobalEvent, isIGlobalEvent} from '../turmoil/globalEvents/IGlobalEvent';
 import {ProxyCard} from '../cards/ProxyCard';
@@ -410,8 +409,7 @@ export class Executor implements BehaviorExecutor {
             {min: count, max: count},
           ).andThen((cards) => {
             for (const c of cards) {
-              inplaceRemove(player.cardsInHand, c);
-              player.game.projectDeck.discard(c);
+              player.discardCardFromHand(c);
             }
             this.execute(remainder, player, card);
             return undefined;

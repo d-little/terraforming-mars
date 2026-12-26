@@ -1,0 +1,37 @@
+# Card statistics
+
+The server records what happens to every card that a player is offered or holds, so that card balance can be judged from real games. Upstream does not keep this information.
+
+## Card history
+
+Each game has a `cardHistory`: a list of events, oldest first. An event names the player, the generation, what happened, and the cards it happened to.
+
+| Event | Meaning |
+| --- | --- |
+| `drafted`, `passed` | Picked, or handed on, in one draft round |
+| `bought`, `skipped` | Offered for M€, and taken or not |
+| `drawn`, `declined` | Offered for free, and taken or not |
+| `played` | The player's first play of the card |
+| `replayed` | Any later play by that player, or a play that copies a card, such as with Double Down or Playwrights |
+| `returned` | Moved from the played cards back to the hand, such as with Astra Mechanica |
+| `sold` | Sold with the Sell Patents standard project |
+| `discarded` | Discarded from the hand for any other reason, or a prelude that fizzled |
+
+The opening corporations, preludes and CEOs count as `drawn` or `declined`. The opening project cards count as `bought` or `skipped`, in generation 1.
+
+The types are in `src/server/CardHistory.ts`. Events are added with `game.recordCards()`.
+
+## Things to know when reading the numbers
+
+- A draft pick is recorded when every player has picked, because picks can change until then. The last card of a draft is not a choice, so it has no `drafted` event.
+- `passed` counts each time a card is handed on, so one card can be passed several times in a draft.
+- `skipped` includes cards the player could not afford.
+- A card linked to Self-Replicating Robots leaves the hand without an event.
+- Corporations offered by Merger, CEOs offered by Lowell and Co-leadership, and preludes offered by Board of Directors and Gambling House are recorded only if they are played.
+- MarsBot's cards are not recorded.
+
+## Rules to keep when changing this code
+
+- **Keep the history inside the saved game.** Undo loads an earlier save, which also removes the undone events. Events written straight to the database would still be counted.
+- **Record new ways to gain or lose cards.** Code that changes `cardsInHand` directly, instead of through `keep()` or `discardCardFromHand()`, needs its own `recordCards()` call.
+- **Leave `cardHistory` undefined in games that started without it.** Their counts would be incomplete.

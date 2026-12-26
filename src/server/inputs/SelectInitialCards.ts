@@ -9,6 +9,9 @@ import {InputError} from './InputError';
 import {OptionsInput} from './OptionsPlayerInput';
 import {InputResponse, isSelectInitialCardsResponse} from '../../common/inputs/InputResponse';
 import {PlayerInput} from '../PlayerInput';
+import {ICard} from '../cards/ICard';
+import {CardEventType} from '../CardHistory';
+import {partition} from '../../common/utils/utils';
 
 type Inputs = {
   corp: PlayerInput | undefined,
@@ -108,6 +111,11 @@ export class SelectInitialCards extends OptionsInput<undefined> {
       throw new InputError('Too many cards selected');
     }
 
+    this.recordChoice('bought', 'skipped', player.dealtProjectCards, (card) => player.cardsInHand.includes(card));
+    this.recordChoice('drawn', 'declined', player.dealtCorporationCards, (card) => card.name === corporation.name);
+    this.recordChoice('drawn', 'declined', player.dealtPreludeCards, (card) => player.preludeCardsInHand.includes(card));
+    this.recordChoice('drawn', 'declined', player.dealtCeoCards, (card) => player.ceoCardsInHand.has(card));
+
     for (const card of player.dealtProjectCards) {
       if (player.cardsInHand.includes(card) === false) {
         game.projectDeck.discard(card);
@@ -131,6 +139,12 @@ export class SelectInitialCards extends OptionsInput<undefined> {
         game.ceoDeck.discard(card);
       }
     }
+  }
+
+  private recordChoice<T extends ICard>(taken: CardEventType, notTaken: CardEventType, cards: ReadonlyArray<T>, isTaken: (card: T) => boolean) {
+    const [takenCards, otherCards] = partition(cards, isTaken);
+    this.player.game.recordCards(this.player, taken, takenCards);
+    this.player.game.recordCards(this.player, notTaken, otherCards);
   }
 
   public toModel(player: IPlayer): SelectInitialCardsModel {

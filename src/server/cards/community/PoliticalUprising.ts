@@ -56,6 +56,7 @@ export class PoliticalUprising extends PreludeCard implements IProjectCard {
       projectDeck.drawPile.splice(cardIndex, 1);
 
       player.cardsInHand.push(drawnCard);
+      player.game.recordCards(player, 'drawn', [drawnCard]);
       player.game.log('${0} drew ${1}', (b) => b.player(player).card(drawnCard));
     }
 

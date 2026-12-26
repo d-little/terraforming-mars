@@ -74,6 +74,7 @@ export class AstraMechanica extends Card implements IProjectCard {
           for (const card of cards) {
             player.playedCards.remove(card);
             player.cardsInHand.push(card);
+            player.game.recordCards(player, 'returned', [card]);
             card.onDiscard?.(player);
             player.game.log('${0} returned ${1} to their hand', (b) => b.player(player).card(card));
           }

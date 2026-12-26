@@ -18,6 +18,7 @@ import {Tile} from './Tile';
 import {LogMessageBuilder} from './logs/LogMessageBuilder';
 import {LogHelper} from './LogHelper';
 import {LogMessage} from '../common/logs/LogMessage';
+import {CardEvent, CardEventType} from './CardHistory';
 import {milestoneManifest} from './milestones/Milestones';
 import {awardManifest} from './awards/Awards';
 import {PartyHooks} from './turmoil/parties/PartyHooks';
@@ -121,6 +122,7 @@ export class Game implements IGame, Logger {
   public createdTime: Date = new Date(0);
   public gameAge: number = 0; // Each log event increases it
   public gameLog: Array<LogMessage> = createGameLog();
+  public cardHistory: Array<CardEvent> | undefined = [];
   public undoCount: number = 0; // Each undo increases it
   public inputsThisRound = 0;
   public resettable: boolean = false;
@@ -472,6 +474,12 @@ export class Game implements IGame, Logger {
     GameLoader.getInstance().saveGame(this);
   }
 
+  public recordCards(player: IPlayer, type: CardEventType, cards: ReadonlyArray<ICard>): void {
+    if (cards.length > 0) {
+      this.cardHistory?.push({player: player.id, generation: this.generation, type, cards: cards.map(toName)});
+    }
+  }
+
   public serialize(): SerializedGame {
     const result: SerializedGame = {
       activePlayer: this.activePlayer.id,
@@ -495,6 +503,7 @@ export class Game implements IGame, Logger {
       nomadSpace: this.nomadSpace,
       gameAge: this.gameAge,
       gameLog: this.gameLog,
+      cardHistory: this.cardHistory,
       gameOptions: this.gameOptions,
       generation: this.generation,
       globalsPerGeneration: this.globalsPerGeneration,
@@ -1828,6 +1837,7 @@ export class Game implements IGame, Logger {
     game.clonedGamedId = d.clonedGamedId;
     game.gameAge = d.gameAge;
     game.gameLog = d.gameLog;
+    game.cardHistory = d.cardHistory;
     game.generation = d.generation;
     game.phase = d.phase;
     game.oxygenLevel = d.oxygenLevel;
