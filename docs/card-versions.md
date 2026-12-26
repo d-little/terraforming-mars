@@ -24,6 +24,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Asteroid Mining Consortium | Original | Cost 13 → 15 |
 | Nuclear Zone | Cost 10 → 12 | Same |
 | Natural Preserve | Cost 9 → 11 | Same |
+| Giant Ice Asteroid | Cost 36 → 38 | Same |
 
 ## Names
 

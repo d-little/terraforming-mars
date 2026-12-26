@@ -81,6 +81,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'It gives a tile, production, a point and a science tag for a low cost. It keeps all four.',
         effects: [twoPlayers(3.4), threeOrFour(3.7)],
       },
+      {
+        card: CardName.GIANT_ICE_ASTEROID,
+        version: '2652',
+        reason: 'Equally strong with any number of players. The increase is small next to its cost, so this is a careful first step.',
+        effects: [twoPlayers(3.3), threeOrFour(3.3)],
+      },
     ],
   },
   {
