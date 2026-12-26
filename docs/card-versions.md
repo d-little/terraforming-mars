@@ -2,7 +2,13 @@
 
 A rebalanced card sits beside the original instead of replacing it. Each game chooses whether to use rebalanced cards, and keeps the cards it started with until it ends.
 
-No cards have been rebalanced yet. The create game page shows its options once there is a release.
+## Releases
+
+### 2652
+
+| Card | General version | 2-player version |
+| --- | --- | --- |
+| Earth Catapult | Cost 23 → 28, 2 VP → 1 VP | Same |
 
 ## Names
 

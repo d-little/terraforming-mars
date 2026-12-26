@@ -8,6 +8,7 @@ import {BalanceVersion, compareBalanceVersions, ORIGINAL_BALANCE_VERSION} from '
  */
 export const BALANCE_VERSIONS: Readonly<Record<BalanceVersion, string>> = {
   [ORIGINAL_BALANCE_VERSION]: 'Original cards',
+  '2652': 'First changes to core cards',
 };
 
 /** The newest release, or `original` when there are none yet. */
