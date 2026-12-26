@@ -43,6 +43,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.ADVANCED_ALLOYS]: {
     general: {'2652': {cost: 12}},
   },
+  [CardName.IMMIGRANT_CITY]: {
+    general: {'2652': {cost: 10}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

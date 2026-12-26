@@ -86,7 +86,7 @@
 "Hired Raiders": {"version":"original","type":"event","cost":1,"tags":[],"requirements":[],"text":"Steal up to 2 steel, or 3 M€ from any player."},
 "Ice Asteroid": {"version":"original","type":"event","cost":23,"tags":["space"],"requirements":[],"behavior":{"ocean":{"count":2}},"text":"Place 2 ocean tiles."},
 "Ice Cap Melting": {"version":"original","type":"event","cost":5,"tags":[],"requirements":[{"temperature":2,"count":2}],"behavior":{"ocean":{}},"text":"Requires +2 C or warmer. Place 1 ocean tile."},
-"Immigrant City": {"version":"original","type":"active","cost":13,"tags":["city","building"],"requirements":[],"text":"Decrease your energy production 1 step and decrease your M€ production 2 steps. Place a city tile."},
+"Immigrant City": {"version":"2652","type":"active","cost":10,"tags":["city","building"],"requirements":[],"text":"Decrease your energy production 1 step and decrease your M€ production 2 steps. Place a city tile.","changes":{"cost":10}},
 "Immigration Shuttles": {"version":"original","type":"automated","cost":31,"tags":["earth","space"],"requirements":[],"victoryPoints":{"cities":{},"all":true,"per":3},"behavior":{"production":{"megacredits":5}},"text":"Increase your M€ production 5 steps."},
 "Import of Advanced GHG": {"version":"original","type":"event","cost":9,"tags":["earth","space"],"requirements":[],"behavior":{"production":{"heat":2}},"text":"Increase your heat production 2 steps."},
 "Imported GHG": {"version":"original","type":"event","cost":7,"tags":["earth","space"],"requirements":[],"behavior":{"production":{"heat":1},"stock":{"heat":3}},"text":"Increase your heat production 1 step and gain 3 heat."},
