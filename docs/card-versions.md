@@ -38,6 +38,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Lava Tube Settlement | Cost 15 → 13 | Same |
 | Phobos Space Haven | Cost 25 → 23 | Same |
 | Search For Life | Original | Cost 3 → 1 |
+| SF Memorial | Cost 7 → 5 | Same |
 
 ## Names
 
