@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.MINING_AREA,
+        version: '2652',
+        reason: 'About as strong as Mining Rights. It stays cheaper, because its tile has to go next to one of yours.',
+        effects: [twoPlayers(4.1), threeOrFour(4.3)],
+      },
     ],
   },
   {
