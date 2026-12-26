@@ -1,4 +1,6 @@
 import {expect} from 'chai';
+import {TileType} from '@/common/TileType';
+import {SpaceName} from '@/common/boards/SpaceName';
 import {CardName} from '@/common/cards/CardName';
 import {cardNameInBalance} from '@/server/cards/balance/CardVersions';
 import {newProjectCard} from '@/server/createCard';
@@ -23,6 +25,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.PHOBOS_SPACE_HAVEN, cost: 23, cost2p: 23},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +52,13 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Phobos Space Haven places its city', () => {
+    const [game, player] = testGame(3);
+    cast(cardIn2652(CardName.PHOBOS_SPACE_HAVEN, 3).play(player), undefined);
+    runAllActions(game);
+    expect(game.board.getSpaceOrThrow(SpaceName.PHOBOS_SPACE_HAVEN).tile?.tileType).eq(TileType.CITY);
+    expect(player.production.titanium).eq(1);
   });
 });
