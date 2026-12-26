@@ -85,6 +85,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.MARS_UNIVERSITY]: {
     players: {2: {'2652': {cost: 10}}},
   },
+  [CardName.SEARCH_FOR_LIFE]: {
+    players: {2: {'2652': {cost: 1}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

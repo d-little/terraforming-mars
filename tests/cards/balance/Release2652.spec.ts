@@ -23,6 +23,7 @@ describe('balance release 2652', () => {
     {name: CardName.AI_CENTRAL, cost: 21, cost2p: 26},
     {name: CardName.DEVELOPMENT_CENTER, cost: 11, cost2p: 14},
     {name: CardName.MARS_UNIVERSITY, cost: 8, cost2p: 10},
+    {name: CardName.SEARCH_FOR_LIFE, cost: 3, cost2p: 1},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -49,5 +50,13 @@ describe('balance release 2652', () => {
 
     expect(game.board.getCities()).has.length(1);
     expect(player.production.asUnits()).to.include({energy: 0, steel: 2});
+  });
+
+  it('Search For Life is worth 3 VP once life is found', () => {
+    const [/* game */, player] = testGame(2);
+    const card = cardIn2652(CardName.SEARCH_FOR_LIFE, 2);
+    expect(card.getVictoryPoints(player)).eq(0);
+    card.resourceCount = 1;
+    expect(card.getVictoryPoints(player)).eq(3);
   });
 });

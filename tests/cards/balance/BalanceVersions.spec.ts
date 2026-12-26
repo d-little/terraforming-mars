@@ -33,6 +33,7 @@ function filesUsingExactName(name: CardName): Array<string> {
       const rest = text
         .replaceAll(`name: CardName.${key},`, '')
         .replaceAll(new RegExp(`\\[TileType\\.\\w+\\]: CardName\\.${key},`, 'g'), '')
+        .replaceAll(new RegExp(`baseCardName\\([\\w.]+\\) [!=]== CardName\\.${key}\\b`, 'g'), '')
         .replaceAll(new RegExp(`(tableau|playedCards)\\.(has|get)\\(CardName\\.${key}\\)`, 'g'), '');
       return new RegExp(`CardName\\.${key}\\b`).test(rest);
     })
