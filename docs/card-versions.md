@@ -14,6 +14,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Immigrant City | Cost 13 → 10 | Same |
 | Underground City | Decreases energy production 1 step, not 2 | Same |
 | Business Network | Cost 4 → 1 | Original |
+| Inventors' Guild | Cost 9 → 7 | Original |
 
 ## Names
 

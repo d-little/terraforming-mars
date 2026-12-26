@@ -71,6 +71,11 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
     // The original card is about average with 2 players.
     players: {2: {'2652': {}}},
   },
+  [CardName.INVENTORS_GUILD]: {
+    general: {'2652': {cost: 7}},
+    // The original card is already strong enough with 2 players.
+    players: {2: {'2652': {}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

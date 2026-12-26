@@ -100,7 +100,7 @@
 "Interplanetary Cinematics": {"version":"original","type":"corporation","cost":0,"tags":["building"],"requirements":[],"startingMegaCredits":30,"behavior":{"stock":{"steel":20}},"text":"You start with 20 steel and 30 M€."},
 "Interstellar Colony Ship": {"version":"original","type":"event","cost":24,"tags":["earth","space"],"requirements":[{"tag":"science","count":5}],"victoryPoints":4,"text":"Requires that you have 5 science tags."},
 "Invention Contest": {"version":"original","type":"event","cost":2,"tags":["science"],"requirements":[],"behavior":{"drawCard":{"count":3,"keep":1}}},
-"Inventors' Guild": {"version":"original","type":"active","cost":9,"tags":["science"],"requirements":[]},
+"Inventors' Guild": {"version":"2652","type":"active","cost":7,"tags":["science"],"requirements":[],"changes":{"cost":7},"players":{"2":{"version":"2652","type":"active","cost":9,"tags":["science"],"requirements":[],"changes":{}}}},
 "Inventrix": {"version":"original","type":"corporation","cost":0,"tags":["science"],"requirements":[],"startingMegaCredits":45,"text":"As your first action in the game, draw 3 cards. Start with 45 M€."},
 "Investment Loan": {"version":"original","type":"event","cost":3,"tags":["earth"],"requirements":[],"behavior":{"production":{"megacredits":-1},"stock":{"megacredits":10}},"text":"Decrease your M€ production 1 step. Gain 10 M€."},
 "Io Mining Industries": {"version":"original","type":"automated","cost":41,"tags":["jovian","space"],"requirements":[],"victoryPoints":{"tag":"jovian"},"behavior":{"production":{"titanium":2,"megacredits":2}},"text":"Increase your titanium production 2 steps and your M€ production 2 steps."},
