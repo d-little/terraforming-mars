@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {WildlifeSponsors} from '@/server/cards/community/WildlifeSponsors';
 import {ExportConvoy} from '@/server/cards/underworld/ExportConvoy';
 import {Payment} from '@/common/inputs/Payment';
 import {SelectCard} from '@/server/inputs/SelectCard';
@@ -48,6 +49,7 @@ describe('balance release 2652', () => {
     {name: CardName.OLYMPUS_CONFERENCE, cost: 11, cost2p: 11},
     {name: CardName.PSYCHROPHILES, cost: 3, cost2p: 3},
     {name: CardName.PETS, cost: 10, cost2p: 8},
+    {name: CardName.PROTECTED_HABITATS, cost: 5, cost2p: 3},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -141,5 +143,16 @@ describe('balance release 2652', () => {
 
     expect(pets.resourceCount).eq(3);
     expect(new ExportConvoy().animalCards(player)).is.empty;
+  });
+
+  it('Protected Habitats protects plants and shows an animal', () => {
+    const [/* game */, player, player2] = testGame(2);
+    const card = cardIn2652(CardName.PROTECTED_HABITATS, 2);
+    expect(player.plantsAreProtected()).is.false;
+    player.playedCards.push(card);
+
+    expect(player.plantsAreProtected()).is.true;
+    expect(player2.plantsAreProtected()).is.false;
+    expect(WildlifeSponsors.hasAnimalIcon(card)).is.true;
   });
 });

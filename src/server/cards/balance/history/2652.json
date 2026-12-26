@@ -160,7 +160,7 @@
 "Power Plant": {"version":"original","type":"automated","cost":4,"tags":["power","building"],"requirements":[],"behavior":{"production":{"energy":1}},"text":"Increase your energy production 1 step."},
 "Power Supply Consortium": {"version":"original","type":"automated","cost":5,"tags":["power"],"requirements":[{"tag":"power","count":2}],"text":"Requires 2 power tags. Decrease any energy production 1 step and increase your own 1 step."},
 "Predators": {"version":"original","type":"active","cost":14,"tags":["animal"],"requirements":[{"oxygen":11,"count":11}],"victoryPoints":{"resourcesHere":{}},"text":"Requires 11% oxygen."},
-"Protected Habitats": {"version":"original","type":"active","cost":5,"tags":[],"requirements":[]},
+"Protected Habitats": {"version":"original","type":"active","cost":5,"tags":[],"requirements":[],"players":{"2":{"version":"2652","type":"active","cost":3,"tags":[],"requirements":[],"changes":{"cost":3}}}},
 "Protected Valley": {"version":"original","type":"automated","cost":23,"tags":["plant","building"],"requirements":[],"behavior":{"production":{"megacredits":2},"greenery":{"on":"ocean"}},"text":"Increase your M€ production 2 steps. Place a greenery tile ON AN AREA RESERVED FOR OCEAN, disregarding normal placement restrictions, and increase oxygen 1 step."},
 "Psychrophiles": {"version":"2652","type":"active","cost":3,"tags":["microbe"],"requirements":[{"temperature":-20,"max":true,"count":-20}],"text":"Temperature must be -20 C or lower.","changes":{"cost":3}},
 "Quantum Extractor": {"version":"original","type":"active","cost":13,"tags":["science","power"],"requirements":[{"tag":"science","count":4}],"behavior":{"production":{"energy":4}},"text":"Requires 4 science tags. Increase your energy production 4 steps."},

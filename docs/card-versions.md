@@ -33,6 +33,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Olympus Conference | Cost 10 → 11 | Same |
 | Psychrophiles | Cost 2 → 3 | Same |
 | Pets | Original | Cost 10 → 8 |
+| Protected Habitats | Original | Cost 5 → 3 |
 
 ## Names
 

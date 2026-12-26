@@ -130,6 +130,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.PETS]: {
     players: {2: {'2652': {cost: 8}}},
   },
+  [CardName.PROTECTED_HABITATS]: {
+    players: {2: {'2652': {cost: 3}}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

@@ -223,6 +223,13 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'It gains an animal for every new city, and there are usually fewer cities with 2 players.',
         effects: [twoPlayers(-2.1), threePlayers(0.1), fourPlayers(2.5)],
       },
+      {
+        card: CardName.PROTECTED_HABITATS,
+        version: '2652',
+        reason: 'Almost everyone who is dealt it keeps it, and then does worse than average with 2 players. With more it is about average.',
+        effects: [twoPlayers(-1.9), threeOrFour(-0.1)],
+        kept: {2: 94, 3: 89},
+      },
     ],
   },
 ];
