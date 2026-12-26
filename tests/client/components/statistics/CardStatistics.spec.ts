@@ -27,32 +27,32 @@ describe('CardStatistics', () => {
   for (const run of [
     {
       name: 'an average card',
-      cards: {[CardName.PETS]: {'2': average}},
+      cards: {[CardName.ALGAE]: {'2': average}},
       expected: [],
     },
     {
       name: 'a strong card',
-      cards: {[CardName.RESTRICTED_AREA]: {'2': {...average, effect: 6.8}, '3-4': average}},
-      expected: [{card: CardName.RESTRICTED_AREA, kind: 'strong', players: ['2'], change: 'Cost 11 → 15'}],
+      cards: {[CardName.ALGAE]: {'2': {...average, effect: 6.8}, '3-4': average}},
+      expected: [{card: CardName.ALGAE, kind: 'strong', players: ['2'], change: 'Cost 10 → 14'}],
     },
     {
       name: 'a card that is strong in every game, using the smaller step',
-      cards: {[CardName.NUCLEAR_ZONE]: {'2': {...average, effect: 7}, '3-4': {...average, effect: 3.4}}},
-      expected: [{card: CardName.NUCLEAR_ZONE, kind: 'strong', players: ['2', '3-4'], change: 'Cost 10 → 12'}],
+      cards: {[CardName.ALGAE]: {'2': {...average, effect: 7}, '3-4': {...average, effect: 3.4}}},
+      expected: [{card: CardName.ALGAE, kind: 'strong', players: ['2', '3-4'], change: 'Cost 10 → 12'}],
     },
     {
       name: 'a strong card whose other result agrees but is less certain',
-      cards: {[CardName.GIANT_ICE_ASTEROID]: {'2': {...average, effect: 3.3}, '3-4': {...average, effect: 3.3, margin: 0.9}}},
-      expected: [{card: CardName.GIANT_ICE_ASTEROID, kind: 'strong', players: ['2', '3-4'], change: 'Cost 36 → 38'}],
+      cards: {[CardName.ALGAE]: {'2': {...average, effect: 3.3}, '3-4': {...average, effect: 3.3, margin: 0.9}}},
+      expected: [{card: CardName.ALGAE, kind: 'strong', players: ['2', '3-4'], change: 'Cost 10 → 12'}],
     },
     {
       name: 'a weak card that players keep',
-      cards: {[CardName.PETS]: {'2': {...average, effect: -2.1}}},
-      expected: [{card: CardName.PETS, kind: 'weak', players: ['2'], change: 'Cost 10 → 8'}],
+      cards: {[CardName.ALGAE]: {'2': {...average, effect: -2.1}}},
+      expected: [{card: CardName.ALGAE, kind: 'weak', players: ['2'], change: 'Cost 10 → 8'}],
     },
     {
       name: 'a weak card that players refuse',
-      cards: {[CardName.PETS]: {'2': {...average, effect: -2.1, kept: 10}}},
+      cards: {[CardName.ALGAE]: {'2': {...average, effect: -2.1, kept: 10}}},
       expected: [],
     },
     {
@@ -62,7 +62,7 @@ describe('CardStatistics', () => {
     },
     {
       name: 'a strong card with too little data',
-      cards: {[CardName.NUCLEAR_ZONE]: {'2': {...average, effect: 8, margin: 3}}},
+      cards: {[CardName.ALGAE]: {'2': {...average, effect: 8, margin: 3}}},
       expected: [],
     },
     {
