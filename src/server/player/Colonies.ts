@@ -101,19 +101,33 @@ export class Colonies {
       .setButtonLabel('Trade');
   }
 
+  /**
+   * Returns `true` if the rules allow this player to build a colony on `colony`.
+   *
+   * Does not check the costs of the placement bonus. `allowDuplicate` allows a second colony on the same tile, but
+   * only while the tile isn't full.
+   */
+  public canBuildOn(colony: IColony, allowDuplicate: boolean = false): boolean {
+    if (colony.isActive === false) {
+      return false;
+    }
+    const hasColony = colony.colonies.includes(this.player.id);
+    if (colony.isFull()) {
+      return this.player.game.gameOptions.overbuildColonies === true && !hasColony;
+    }
+    return allowDuplicate || !hasColony;
+  }
+
   public getPlayableColonies(allowDuplicate: boolean = false, canAffordOptions: number | CanAffordOptions = 0) {
     const options: CanAffordOptions = typeof canAffordOptions === 'number' ? {cost: canAffordOptions} : canAffordOptions;
 
     return this.player.game.colonies
       .filter((colony) => {
-        if (colony.isActive === false) {
+        if (!this.canBuildOn(colony, allowDuplicate)) {
           return false;
         }
         if (colony.isFull()) {
-          return false;
-        }
-        if (!allowDuplicate && colony.colonies.includes(this.player.id)) {
-          return false;
+          return true; // There is no placement bonus, so it can't cost anything.
         }
         if (colony.name === ColonyName.VENUS && !this.player.canAfford({...options, tr: {venus: 1}})) {
           return false;

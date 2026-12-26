@@ -38,6 +38,9 @@ export type GameOptionsModel = {
   undoOption: boolean,
   balanceVersion?: BalanceVersion,
   balancePlayers?: number,
+  attackCardsFromGeneration?: number,
+  overbuildColonies?: boolean,
+  showFutureGlobalEvents?: boolean,
 
   // These are only supplied for the JSON, and
   // some of them can be a bit large.

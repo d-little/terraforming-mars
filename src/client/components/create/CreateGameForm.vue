@@ -341,6 +341,11 @@
             </template>
 
             <template v-if="expansions.turmoil">
+              <input type="checkbox" v-model="showFutureGlobalEvents" id="showFutureGlobalEvents-checkbox">
+              <label for="showFutureGlobalEvents-checkbox">
+                <span v-i18n>Show future Global Events</span>
+              </label>
+
               <input type="checkbox" v-model="removeNegativeGlobalEventsOption" id="removeNegativeEvent-checkbox">
               <label for="removeNegativeEvent-checkbox">
                 <span v-i18n>Remove negative Global Events</span>&nbsp;<a :href="wikiUrls.removeNegativeGlobalEvents" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
@@ -405,6 +410,19 @@
             <label for="randomFirstPlayer-checkbox">
               <span v-i18n>Random first player</span>
             </label>
+
+            <label for="attackCardsFromGeneration-input" title="Cards that reduce other players' resources or production can't be played before this generation. 1 means no limit.">
+              <input type="number" class="create-game-corporations-count" min="1" :max="constants.MAX_ATTACK_CARDS_FROM_GENERATION" v-model.number="attackCardsFromGeneration" id="attackCardsFromGeneration-input">
+              <span v-i18n>Attack cards from generation</span>
+            </label>
+
+            <template v-if="expansions.colonies">
+              <input type="checkbox" v-model="overbuildColonies" id="overbuildColonies-checkbox">
+              <label for="overbuildColonies-checkbox" title="Players without a colony on a full colony tile may still build one there. It gives no placement bonus, but does give the colony bonus.">
+                <div class="create-game-expansion-icon expansion-icon-colony"></div>
+                <span v-i18n>Overbuild colonies</span>
+              </label>
+            </template>
 
             <GoalButton v-model="goals" />
 
@@ -788,6 +806,9 @@ export default defineComponent({
         rebalancedCards: this.rebalancedCards,
         balanceForPlayerCount: this.balanceForPlayerCount,
         showTimers: this.showTimers,
+        attackCardsFromGeneration: this.attackCardsFromGeneration,
+        overbuildColonies: this.overbuildColonies,
+        showFutureGlobalEvents: this.showFutureGlobalEvents,
         fastModeOption: this.fastModeOption,
         removeNegativeGlobalEventsOption: this.removeNegativeGlobalEventsOption,
         startingCorporations: this.startingCorporations,

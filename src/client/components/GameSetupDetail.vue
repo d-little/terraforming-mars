@@ -58,9 +58,10 @@
         <span>{{ escapeVelocityDescription }}</span>
       </li>
 
-      <li v-if="gameOptions.expansions.turmoil && gameOptions.removeNegativeGlobalEvents">
+      <li v-if="gameOptions.expansions.turmoil && (gameOptions.removeNegativeGlobalEvents || gameOptions.showFutureGlobalEvents)">
         <div class="setup-item" v-i18n>Turmoil:</div>
-        <div class="game-config generic" v-i18n>No negative Turmoil event</div>
+        <div v-if="gameOptions.removeNegativeGlobalEvents" class="game-config generic" v-i18n>No negative Turmoil event</div>
+        <div v-if="gameOptions.showFutureGlobalEvents" class="game-config generic" v-i18n>Show future Global Events</div>
       </li>
 
       <li v-if="playerNumber === 1">
@@ -78,6 +79,8 @@
         <div v-if="gameOptions.undoOption" class="game-config undo" v-i18n>undo</div>
       </li>
       <li v-if="gameOptions.balanceVersion !== undefined"><div class="setup-item" v-i18n>Card balance:</div>{{ gameOptions.balanceVersion }}<template v-if="gameOptions.balancePlayers !== undefined">, <span v-i18n>adjusted for player count</span></template></li>
+      <li v-if="gameOptions.attackCardsFromGeneration !== undefined"><div class="setup-item" v-i18n>Attack cards from generation</div>{{ gameOptions.attackCardsFromGeneration }}</li>
+      <li v-if="gameOptions.overbuildColonies"><div class="setup-item" v-i18n>Overbuild colonies</div></li>
       <li v-if="gameOptions.twoCorpsVariant"><div class="setup-item" v-i18n>Merger</div></li>
       <li v-if="gameOptions.bannedCards.length > 0"><div class="setup-item" v-i18n>Banned cards:</div>{{ gameOptions.bannedCards.join(', ') }}</li>
     </ul>

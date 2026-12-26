@@ -57,6 +57,12 @@ export type GameOptions = {
   customCeos: ReadonlyArray<CardName>;
   /** Preselected milestones and awards, used instead of the board's. Only valid when randomMA is MANUAL. */
   customMA?: CustomMA;
+  /** The first generation in which attack cards can be played. Absent when there is no limit. */
+  attackCardsFromGeneration?: number;
+  /** Players without a colony on a full colony tile may build one there, without the placement bonus. */
+  overbuildColonies?: boolean;
+  /** Everyone can see the next global events in the deck. */
+  showFutureGlobalEvents?: boolean;
   startingCeos: number;
   startingPreludes: number;
   /** Moon must be completed to end the game */

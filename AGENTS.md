@@ -30,6 +30,7 @@ Features that differ from upstream are documented in `docs/`. Update the page in
 - [Incremental saves](docs/incremental-saves.md): how games are stored in the database.
 - [Card versions](docs/card-versions.md): how to rebalance a card, and the rules for doing it safely.
 - [Card statistics](docs/card-statistics.md): what is recorded about each card, and what the numbers mean.
+- [Extra game options](docs/game-options.md): variants you can choose when creating a game.
 
 ## Pull requests
 

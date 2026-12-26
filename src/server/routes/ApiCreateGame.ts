@@ -18,7 +18,7 @@ import {QuotaConfig, QuotaHandler} from '../server/QuotaHandler';
 import {durationToMilliseconds} from '../utils/durations';
 import {readBody} from './readBody';
 import {RouteError} from './RouteError';
-import {CEO_CARDS_DEALT_PER_PLAYER, MAX_PLAYER_NAME_LENGTH} from '../../common/constants';
+import {CEO_CARDS_DEALT_PER_PLAYER, MAX_ATTACK_CARDS_FROM_GENERATION, MAX_PLAYER_NAME_LENGTH} from '../../common/constants';
 import {hasNegativeEscapeVelocityOption, sanitizeEscapeVelocityOptions} from '../../common/game/escapeVelocity';
 import {isObject} from '@/common/utils/utils';
 import {StrongRandom} from '@/common/utils/Random';
@@ -102,6 +102,11 @@ function validate(config: NewGameConfig): void {
   if (config.balanceVersion !== undefined && BALANCE_VERSIONS[config.balanceVersion] === undefined) {
     throw RouteError.badRequest('Unknown balance version');
   }
+  const attackCardsFromGeneration = config.attackCardsFromGeneration;
+  if (attackCardsFromGeneration !== undefined &&
+    (!Number.isInteger(attackCardsFromGeneration) || attackCardsFromGeneration < 1 || attackCardsFromGeneration > MAX_ATTACK_CARDS_FROM_GENERATION)) {
+    throw RouteError.badRequest(`Attack cards must start from a generation between 1 and ${MAX_ATTACK_CARDS_FROM_GENERATION}`);
+  }
   if (config.boards.length === 0) {
     throw RouteError.badRequest('Must select at least one board');
   }
@@ -130,10 +135,12 @@ function toPlayers(config: NewGameConfig): Array<Player> {
 
 /** Converts `gameReq` into the `GameOptions` for a game played on `boardName`. */
 function toGameOptions(config: NewGameConfig, boardName: BoardName): GameOptions {
+  const attackCardsFromGeneration = config.attackCardsFromGeneration ?? 1;
   return {
     altVenusBoard: config.altVenusBoard,
     aresHazards: true, // Not a runtime option.
     aresExtremeVariant: config.aresExtremeVariant,
+    attackCardsFromGeneration: config.players.length > 1 && attackCardsFromGeneration > 1 ? attackCardsFromGeneration : undefined,
     automa: false, // No create-game UI yet.
     balancePlayers: config.rebalancedCards && config.balanceForPlayerCount ? config.players.length : undefined,
     balanceVersion: config.rebalancedCards ? config.balanceVersion ?? latestBalanceVersion() : undefined,
@@ -157,12 +164,14 @@ function toGameOptions(config: NewGameConfig, boardName: BoardName): GameOptions
     modularMA: config.modularMA,
     moonStandardProjectVariant: config.moonStandardProjectVariant,
     moonStandardProjectVariant1: config.moonStandardProjectVariant1,
+    overbuildColonies: config.expansions.colonies && config.overbuildColonies === true ? true : undefined,
     politicalAgendasExtension: config.politicalAgendasExtension,
     preludeDraftVariant: config.preludeDraftVariant,
     randomMA: config.randomMA,
     removeNegativeGlobalEventsOption: config.removeNegativeGlobalEventsOption,
     requiresMoonTrackCompletion: config.requiresMoonTrackCompletion,
     requiresVenusTrackCompletion: config.requiresVenusTrackCompletion,
+    showFutureGlobalEvents: config.expansions.turmoil && config.showFutureGlobalEvents === true ? true : undefined,
     showVP: config.showVP,
     showTimers: config.showTimers,
     shuffleMapOption: config.shuffleMapOption,

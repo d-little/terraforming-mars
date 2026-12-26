@@ -81,6 +81,9 @@ const TEMPLATE_INPUT = {
 };
 
 const TEMPLATE_EXPECTED: CreateGameModel = {
+  attackCardsFromGeneration: 1,
+  overbuildColonies: false,
+  showFutureGlobalEvents: false,
   firstIndex: 1,
   playersCount: 1,
   players: [

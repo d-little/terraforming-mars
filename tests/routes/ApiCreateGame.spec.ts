@@ -145,6 +145,43 @@ describe('ApiCreateGame', () => {
     ],
   };
 
+  for (const run of [
+    {config: {}, expected: {attack: undefined, overbuild: undefined, events: undefined}},
+    {
+      config: {attackCardsFromGeneration: 4, overbuildColonies: true, showFutureGlobalEvents: true},
+      expected: {attack: 4, overbuild: undefined, events: undefined}, // Neither expansion is in the game.
+    },
+    {
+      config: {
+        attackCardsFromGeneration: 1,
+        overbuildColonies: true,
+        showFutureGlobalEvents: true,
+        expansions: {...twoPlayerConfig.expansions, colonies: true, turmoil: true},
+      },
+      expected: {attack: undefined, overbuild: true, events: true},
+    },
+  ]) {
+    it('variant options ' + JSON.stringify(run), async () => {
+      await postConfig({...twoPlayerConfig, ...run.config});
+      expect(res.statusCode).eq(statusCode.ok);
+      const game = await scaffolding.ctx.gameLoader.getGame(JSON.parse(res.content).id);
+      const options = game!.gameOptions;
+      expect({
+        attack: options.attackCardsFromGeneration,
+        overbuild: options.overbuildColonies,
+        events: options.showFutureGlobalEvents,
+      }).deep.eq(run.expected);
+    });
+  }
+
+  for (const attackCardsFromGeneration of [0, 2.5, 21, '4', '']) {
+    it('rejects attack cards from generation ' + JSON.stringify(attackCardsFromGeneration), async () => {
+      await postConfig({...twoPlayerConfig, attackCardsFromGeneration});
+      expect(res.statusCode).eq(statusCode.badRequest);
+      expect(res.content).contains('between 1 and 20');
+    });
+  }
+
   it('rejects a custom corporation list smaller than players × starting corporations', async () => {
     await postConfig({
       ...twoPlayerConfig,

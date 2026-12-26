@@ -3,6 +3,7 @@ import {PlayerId} from '../common/Types';
 import {MILESTONE_COST, PRODUCTION_MINIMUMS, REDS_RULING_POLICY_COST} from '../common/constants';
 import {cardsFromJSON, ceosFromJSON, corporationCardsFromJSON, newCorporationCard, preludesFromJSON} from './createCard';
 import {CardName} from '../common/cards/CardName';
+import {AttackCards} from './cards/AttackCards';
 import {CardType} from '../common/cards/CardType';
 import {Color} from '../common/Color';
 import {ICorporationCard} from './cards/corporation/ICorporationCard';
@@ -1282,6 +1283,10 @@ export class Player implements IPlayer {
 
   public canPlay(card: IProjectCard): boolean {
     card.additionalProjectCosts = undefined;
+    // CEOs are always playable. An attacking CEO's action is limited instead.
+    if (card.type !== CardType.CEO && !AttackCards.areAllowed(this.game) && AttackCards.include(card)) {
+      return false;
+    }
     const options = this.affordOptionsForCard(card);
     const canAfford = this.canAffordInternal(options);
     if (!canAfford.canAfford) {

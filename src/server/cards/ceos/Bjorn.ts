@@ -5,6 +5,7 @@ import {CardRenderer} from '../render/CardRenderer';
 import {CeoCard} from './CeoCard';
 import {Resource} from '../../../common/Resource';
 import {LogHelper} from '../../LogHelper';
+import {AttackCards} from '@/server/cards/AttackCards';
 
 export class Bjorn extends CeoCard {
   constructor() {
@@ -26,7 +27,7 @@ export class Bjorn extends CeoCard {
   }
 
   public override canAct(player: IPlayer): boolean {
-    if (!super.canAct(player)) {
+    if (!super.canAct(player) || !AttackCards.areAllowed(player.game)) {
       return false;
     }
     if (player.game.isSoloMode()) {

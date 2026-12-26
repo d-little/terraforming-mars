@@ -98,5 +98,11 @@ export type NewGameConfig = {
   startingCeos: number;
   startingPreludes: number;
   customMA?: CustomMA;
+  /** The first generation in which attack cards can be played. Absent when there is no limit. */
+  attackCardsFromGeneration?: number;
+  /** Players without a colony on a full colony tile may build one there, without the placement bonus. */
+  overbuildColonies?: boolean;
+  /** Everyone can see the next global events in the deck. */
+  showFutureGlobalEvents?: boolean;
   experiment?: ExperimentOptions;
 }

@@ -1,6 +1,7 @@
 import {PRELUDE_CARD_MANIFEST} from './cards/prelude/PreludeCardManifest';
 import {CardManifest, ModuleManifest} from './cards/ModuleManifest';
 import {ALL_MODULE_MANIFESTS} from '@/server/cards/AllManifests';
+import {AttackCards} from './cards/AttackCards';
 import {CardName} from '../common/cards/CardName';
 import {ICard} from './cards/ICard';
 import {isCompatibleWith} from './cards/CardFactorySpec';
@@ -94,6 +95,10 @@ export class GameCards {
       // by preparing a deck of preludes.
       if (preludes.length === 0) {
         preludes = this.instantiate(PRELUDE_CARD_MANIFEST.preludeCards);
+      }
+      // Preludes are played in the first generation, so an attacking prelude would be a dead card.
+      if ((this.gameOptions.attackCardsFromGeneration ?? 1) > 1) {
+        preludes = preludes.filter((card) => !AttackCards.include(card));
       }
     }
 

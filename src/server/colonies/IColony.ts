@@ -21,6 +21,8 @@ export interface IColony {
   isActive: boolean;
   colonies: Array<PlayerId>;
   trackPosition: number;
+  /** The lowest position the track can have, and the one it returns to after a trade. */
+  readonly lowestTrackPosition: number;
   /**
    * Players whose trade fleets are on this tile, one entry per fleet.
    *
