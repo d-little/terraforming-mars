@@ -1,4 +1,5 @@
 import {CardName} from '../../../common/cards/CardName';
+import {baseCardName} from '../../../common/cards/CardVersion';
 import {IPlayer} from '../../IPlayer';
 import {CardType} from '../../../common/cards/CardType';
 import {IProjectCard} from '../IProjectCard';
@@ -31,7 +32,7 @@ export class DarksideObservatory extends Card implements IProjectCard, IActionCa
   }
 
   private include(card: ICard) {
-    return card.resourceType === CardResource.DATA || MoonCards.scienceCardsWithLessThan2VP.has(card.name);
+    return card.resourceType === CardResource.DATA || MoonCards.scienceCardsWithLessThan2VP.has(baseCardName(card.name));
   }
 
   public canAct(player: IPlayer) {
