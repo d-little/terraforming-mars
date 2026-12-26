@@ -106,6 +106,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.GIANT_ICE_ASTEROID]: {
     general: {'2652': {cost: 38}},
   },
+  [CardName.SPACE_ELEVATOR]: {
+    general: {'2652': {cost: 29}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {

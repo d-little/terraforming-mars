@@ -87,6 +87,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Equally strong with any number of players. The increase is small next to its cost, so this is a careful first step.',
         effects: [twoPlayers(3.3), threeOrFour(3.3)],
       },
+      {
+        card: CardName.SPACE_ELEVATOR,
+        version: '2652',
+        reason: 'It combines production, points and an action that turns steel into M€. Only the cost changes.',
+        effects: [twoPlayers(4.2), threeOrFour(3.1)],
+      },
     ],
   },
   {
