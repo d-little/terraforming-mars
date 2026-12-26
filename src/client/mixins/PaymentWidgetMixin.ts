@@ -1,6 +1,7 @@
 // Common code for SelectPayment and SelectProjectCardToPlay
 import {defineComponent} from 'vue';
 import {CardName} from '@/common/cards/CardName';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {CardModel} from '@/common/models/CardModel';
 import {SelectPaymentModel, SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
@@ -156,7 +157,7 @@ export const PaymentWidgetMixin = defineComponent({
         // Find a card other than Psychrophiles with microbes.
         // If there is none, then Psychrophiles can't use every one.
         if (!thisPlayer.tableau.some((card) => {
-          return card.name !== CardName.PSYCHROPHILES && getCard(card.name)?.resourceType === CardResource.MICROBE && (card.resources ?? 0) > 0;
+          return baseCardName(card.name) !== CardName.PSYCHROPHILES && getCard(card.name)?.resourceType === CardResource.MICROBE && (card.resources ?? 0) > 0;
         })) {
           units.microbes = Math.max(units.microbes - 1, 0);
         }

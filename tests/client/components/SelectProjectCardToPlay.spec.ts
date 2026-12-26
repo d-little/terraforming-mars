@@ -295,6 +295,18 @@ describe('SelectProjectCardToPlay', () => {
     expect(saveResponse?.payment).deep.eq(Payment.of({microbes: 3, megacredits: 0}));
   });
 
+  it('Paying for Soil Enrichment keeps a microbe on the rebalanced Psychrophiles', async () => {
+    const tableau: Array<Partial<CardModel>> = [{name: 'Psychrophiles:2652' as CardName, resources: 3}];
+    const wrapper = setupCardForPurchase(
+      CardName.SOIL_ENRICHMENT, 6,
+      {megacredits: 5, tableau: tableau as Array<CardModel>},
+      {microbes: 3});
+
+    const tester = new PaymentTester(wrapper);
+    await tester.nextTick();
+    tester.expectPayment({microbes: 2, megacredits: 2});
+  });
+
   it('Paying for other card with Psychrophiles uses all microbes', async () => {
     // Greedy: uses all 3 microbes (=6 MC), MC fills remaining 4.
     const wrapper = setupCardForPurchase(

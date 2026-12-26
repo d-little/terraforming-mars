@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.PSYCHROPHILES,
+        version: '2652',
+        reason: 'It is above average with any number of players. It is so cheap that 1 M€ is already a clear change.',
+        effects: [twoPlayers(3.0), threeOrFour(1.9)],
+      },
     ],
   },
   {

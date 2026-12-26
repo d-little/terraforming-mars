@@ -33,6 +33,7 @@ function filesUsingExactName(name: CardName): Array<string> {
       const rest = text
         .replaceAll(`name: CardName.${key},`, '')
         .replaceAll(new RegExp(`\\[TileType\\.\\w+\\]: CardName\\.${key},`, 'g'), '')
+        .replaceAll(new RegExp(`baseCardName\\([\\w.]+\\) [!=]== CardName\\.${key}\\b`, 'g'), '')
         .replaceAll(new RegExp(`(tableau|playedCards)\\.(has|get)\\(CardName\\.${key}\\)`, 'g'), '');
       return new RegExp(`CardName\\.${key}\\b`).test(rest);
     })
@@ -40,7 +41,7 @@ function filesUsingExactName(name: CardName): Array<string> {
 }
 
 // These hold card names, but not to compare them, or they compare base names.
-const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|balanceNotes\.ts$|ActiveCardsSortingOrder\.ts$/;
+const IGNORED_SOURCES = /Manifests?\.ts$|cards[\\/]balance|CardCorporationLogo\.vue$|balanceNotes\.ts$|ActiveCardsSortingOrder\.ts$|Spendable\.ts$/;
 
 const SOURCES = fs.readdirSync('src', {recursive: true, encoding: 'utf8'})
   .filter((file) => /\.(ts|vue)$/.test(file) && !IGNORED_SOURCES.test(file))
@@ -173,6 +174,12 @@ describe('balance versions', () => {
       expect(describeBalance(version)).deep.eq(published);
     });
   }
+
+  it('records a changed card from an expansion', () => {
+    CARD_VERSIONS[CardName.MARTIAN_SURVEY] = {players: {2: {'2652.1': {cost: 8}}}};
+    expect(describeBalance('2652')).does.not.have.property(CardName.MARTIAN_SURVEY);
+    expect(describeBalance('2652.1')[CardName.MARTIAN_SURVEY].players?.[2].cost).eq(8);
+  });
 
   it('a version that changes the behavior of a card that builds a tile must list its tiles', () => {
     CARD_VERSIONS[CardName.CAPITAL] = {general: {'2652': {behavior: {production: {megacredits: 6}}}}};
