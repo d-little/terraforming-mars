@@ -57,6 +57,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         effects: [twoPlayers(6.6), threeOrFour(5.4)],
         kept: {2: 98, 3: 95},
       },
+      {
+        card: CardName.MASS_CONVERTER,
+        version: '2652',
+        reason: 'Six steps of energy production for a low cost. It still needs 5 science tags, which is what holds it back.',
+        effects: [twoPlayers(3.4), threeOrFour(2.9)],
+      },
     ],
   },
   {
