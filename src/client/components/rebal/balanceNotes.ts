@@ -112,6 +112,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'Its action gives 7 M€ for one plant or steel, every generation. The action stays, and the card takes longer to pay back.',
         effects: [twoPlayers(3.3), threeOrFour(2.8)],
       },
+      {
+        card: CardName.MEDIA_GROUP,
+        version: '2652',
+        reason: 'It used to pay for itself after two events. Now it takes three.',
+        effects: [twoPlayers(3.9), threeOrFour(2.7)],
+      },
     ],
   },
   {

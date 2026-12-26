@@ -118,6 +118,9 @@ export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
   [CardName.ELECTRO_CATAPULT]: {
     general: {'2652': {cost: 19}},
   },
+  [CardName.MEDIA_GROUP]: {
+    general: {'2652': {cost: 8}},
+  },
 };
 
 function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
