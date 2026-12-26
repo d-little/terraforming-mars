@@ -37,6 +37,7 @@ A rebalanced card sits beside the original instead of replacing it. Each game ch
 | Rover Construction | Original | Cost 8 → 6 |
 | Lava Tube Settlement | Cost 15 → 13 | Same |
 | Phobos Space Haven | Cost 25 → 23 | Same |
+| Search For Life | Original | Cost 3 → 1 |
 
 ## Names
 

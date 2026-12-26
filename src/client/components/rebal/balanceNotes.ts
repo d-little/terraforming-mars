@@ -248,6 +248,12 @@ export const BALANCE_GROUPS: ReadonlyArray<BalanceGroup> = [
         reason: 'It pays for every new city, and there are usually fewer cities with 2 players. With more players it is above average.',
         effects: [twoPlayers(-1.8), threePlayers(1.3), fourPlayers(4.0)],
       },
+      {
+        card: CardName.SEARCH_FOR_LIFE,
+        version: '2652',
+        reason: 'Its points depend on luck, and looking for them costs 1 M€ a try. The result with 3 or 4 players points the same way, but is too uncertain to act on.',
+        effects: [twoPlayers(-1.6), threeOrFour(-0.9)],
+      },
     ],
   },
 ];

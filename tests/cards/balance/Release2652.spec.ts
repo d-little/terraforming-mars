@@ -54,6 +54,7 @@ describe('balance release 2652', () => {
     {name: CardName.ROVER_CONSTRUCTION, cost: 8, cost2p: 6},
     {name: CardName.LAVA_TUBE_SETTLEMENT, cost: 13, cost2p: 13},
     {name: CardName.PHOBOS_SPACE_HAVEN, cost: 23, cost2p: 23},
+    {name: CardName.SEARCH_FOR_LIFE, cost: 3, cost2p: 1},
   ] as const) {
     it(`cost of ${run.name}`, () => {
       expect([2, 3, 4].map((players) => cardIn2652(run.name, players).cost)).deep.eq([run.cost2p, run.cost, run.cost]);
@@ -166,5 +167,13 @@ describe('balance release 2652', () => {
     runAllActions(game);
     expect(game.board.getSpaceOrThrow(SpaceName.PHOBOS_SPACE_HAVEN).tile?.tileType).eq(TileType.CITY);
     expect(player.production.titanium).eq(1);
+  });
+
+  it('Search For Life is worth 3 VP once life is found', () => {
+    const [/* game */, player] = testGame(2);
+    const card = cardIn2652(CardName.SEARCH_FOR_LIFE, 2);
+    expect(card.getVictoryPoints(player)).eq(0);
+    card.resourceCount = 1;
+    expect(card.getVictoryPoints(player)).eq(3);
   });
 });
