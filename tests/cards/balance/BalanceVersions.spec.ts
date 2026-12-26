@@ -168,6 +168,7 @@ describe('balance versions', () => {
   // For `original`, it may mean the original project fixed a card. Then update the record.
   for (const version of Object.keys(BALANCE_VERSIONS)) {
     it(`published balance ${version} has not changed`, () => {
+      removeTestReleases();
       const published = JSON.parse(fs.readFileSync(`src/server/cards/balance/history/${version}.json`, 'utf8'));
       expect(describeBalance(version)).deep.eq(published);
     });
