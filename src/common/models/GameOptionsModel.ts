@@ -1,3 +1,4 @@
+import {BalanceVersion} from '../cards/CardVersion';
 import {BoardName} from '../boards/BoardName';
 import {RandomMAOptionType} from '../ma/RandomMAOptionType';
 import {AgendaStyle} from '../turmoil/Types';
@@ -35,6 +36,8 @@ export type GameOptionsModel = {
   requiresVenusTrackCompletion: boolean,
   twoCorpsVariant: boolean,
   undoOption: boolean,
+  balanceVersion?: BalanceVersion,
+  balancePlayers?: number,
 
   // These are only supplied for the JSON, and
   // some of them can be a bit large.

@@ -9,6 +9,7 @@ import {ICorporationCard} from './cards/corporation/ICorporationCard';
 import {isIProjectCard, IProjectCard} from './cards/IProjectCard';
 import {IStandardProjectCard} from './cards/IStandardProjectCard';
 import {newCard} from './createCard';
+import {cardNameInBalance} from './cards/balance/CardVersions';
 import {resolveCardName} from '../common/cards/CardRenames';
 import {IPreludeCard} from './cards/prelude/IPreludeCard';
 import {ICeoCard} from './cards/ceos/ICeoCard';
@@ -74,15 +75,15 @@ export class GameCards {
   public getProjectCards() {
     const cards = this.getCards<IProjectCard>('projectCards');
     this.addCustomCards(cards, this.gameOptions.includedCards);
-    return cards.filter(isIProjectCard);
+    return this.inBalance(cards).filter(isIProjectCard);
   }
   public getStandardProjects() {
     return this.getCards<IStandardProjectCard>('standardProjects');
   }
   public getCorporationCards(): Array<ICorporationCard> {
-    return this.getCustomCards<ICorporationCard>(this.gameOptions.customCorporationsList) ??
+    return this.inBalance(this.getCustomCards<ICorporationCard>(this.gameOptions.customCorporationsList) ??
       this.getCards<ICorporationCard>('corporationCards')
-        .filter((card) => card.name !== CardName.BEGINNER_CORPORATION);
+        .filter((card) => card.name !== CardName.BEGINNER_CORPORATION));
   }
   public getPreludeCards() {
     let preludes = this.getCustomCards<IPreludeCard>(this.gameOptions.customPreludes);
@@ -102,12 +103,22 @@ export class GameCards {
       preludes = preludes.filter((c) => c.name !== CardName.MERGER);
     }
     // Every player is dealt Delta Project during game setup, so it never belongs in the deck.
-    return preludes.filter((c) => c.name !== CardName.DELTA_PROJECT);
+    return this.inBalance(preludes.filter((c) => c.name !== CardName.DELTA_PROJECT));
   }
 
   public getCeoCards() {
-    return this.getCustomCards<ICeoCard>(this.gameOptions.customCeos) ??
-      this.getCards<ICeoCard>('ceoCards');
+    return this.inBalance(this.getCustomCards<ICeoCard>(this.gameOptions.customCeos) ??
+      this.getCards<ICeoCard>('ceoCards'));
+  }
+
+  /**
+   * Replaces each card with the version that the game's balance version uses, in the same order.
+   */
+  private inBalance<T extends ICard>(cards: Array<T>): Array<T> {
+    return cards.map((card) => {
+      const name = cardNameInBalance(card.name, this.gameOptions.balanceVersion, this.gameOptions.balancePlayers);
+      return name === card.name ? card : <T> newCard(name);
+    });
   }
 
   /**

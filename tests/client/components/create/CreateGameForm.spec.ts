@@ -6,6 +6,8 @@ import {createGameSettingsStorage} from '@/client/components/create/createGameSe
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {BoardName} from '@/common/boards/BoardName';
 import {DEFAULT_EXPANSIONS} from '@/common/cards/GameModule';
+import {BALANCE_VERSIONS} from '@/common/cards/BalanceVersions';
+import {ORIGINAL_BALANCE_VERSION} from '@/common/cards/CardVersion';
 import {JSONObject} from '@/common/Types';
 import {defineComponent} from 'vue';
 import {NewGameConfig} from '@/common/game/NewGameConfig';
@@ -66,6 +68,27 @@ describe('CreateGameForm', () => {
       ...globalConfig,
     });
     expect(wrapper.exists()).to.be.true;
+  });
+
+  it('offers rebalanced cards only when there is a release', async () => {
+    const releases = BALANCE_VERSIONS as Record<string, string>;
+    const published = {...releases};
+    Object.keys(releases).filter((name) => name !== ORIGINAL_BALANCE_VERSION).forEach((name) => delete releases[name]);
+    try {
+      expect(shallowMount(CreateGameForm, {...globalConfig}).find('#rebalanced-checkbox').exists()).is.false;
+
+      releases['2652'] = 'Test';
+      const wrapper = shallowMount(CreateGameForm, {...globalConfig});
+      expect(wrapper.find('#balancePlayerCount-checkbox').exists()).is.true;
+      await wrapper.find('#rebalanced-checkbox').setValue(false);
+      expect(wrapper.find('#balancePlayerCount-checkbox').exists()).is.false;
+      await wrapper.find('#rebalanced-checkbox').setValue(true);
+      const config = await wrapper.vm.serializeSettings();
+      expect(config).to.include({rebalancedCards: true, balanceForPlayerCount: true});
+    } finally {
+      delete releases['2652'];
+      Object.assign(releases, published);
+    }
   });
 
   it('sends the selected player as first player', async () => {

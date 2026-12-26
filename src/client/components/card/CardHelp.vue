@@ -3,7 +3,7 @@
   <Teleport to="body">
     <PopupPanel v-if="showPopup" @close="close">
       <template #header>
-        <h2>{{ name }}</h2>
+        <h2>{{ baseCardName(name) }}</h2>
       </template>
       <div class="card-help-text" v-html="renderedHelpText"></div>
     </PopupPanel>
@@ -14,6 +14,7 @@
 
 import {defineComponent} from 'vue';
 import {CardName} from '@/common/cards/CardName';
+import {baseCardName} from '@/common/cards/CardVersion';
 import PopupPanel from '@/client/components/common/PopupPanel.vue';
 import {renderMarkdown} from '@/client/markdown/markdown';
 
@@ -48,6 +49,7 @@ export default defineComponent({
     },
   },
   methods: {
+    baseCardName,
     open() {
       this.showPopup = true;
     },

@@ -1,0 +1,85 @@
+import {CardName} from '../../../common/cards/CardName';
+import {BalanceVersion, compareBalanceVersions, ORIGINAL_BALANCE_VERSION, versionedCardName} from '../../../common/cards/CardVersion';
+import {BALANCE_VERSIONS} from '../../../common/cards/BalanceVersions';
+import {CardChanges} from '../Card';
+
+/**
+ * Changes to a card, by the release that made them. Each lists all differences from the original card,
+ * not from the release before it. `{}` puts the original values back.
+ */
+type Releases<T> = Readonly<Record<BalanceVersion, T>>;
+
+export type CardVersions = {
+  /** For any number of players. */
+  general?: Releases<CardChanges>,
+  /**
+   * For games with exactly this many players, replacing `general`. They aren't combined.
+   * `null` stops having a version for that player count.
+   */
+  players?: Readonly<Partial<Record<number, Releases<CardChanges | null>>>>,
+};
+
+/**
+ * Every version of every rebalanced card.
+ *
+ * A release uses the newest change to each card up to then, so unchanged cards need no entry.
+ *
+ * Never edit a change that has been released: games in progress use it. Add it to a new release.
+ *
+ * For example, this makes Algae cheaper, and cheaper still with 2 players:
+ *
+ *     [CardName.ALGAE]: {
+ *       general: {'2652': {cost: 9}},
+ *       players: {2: {'2652.1': {cost: 8}}},
+ *     },
+ */
+export const CARD_VERSIONS: Partial<Record<CardName, CardVersions>> = {
+};
+
+function newest(releases: Releases<CardChanges | null> | undefined, balanceVersion: BalanceVersion): BalanceVersion | undefined {
+  const version = Object.keys(releases ?? {})
+    .filter((version) => compareBalanceVersions(version, balanceVersion) <= 0)
+    .toSorted(compareBalanceVersions)
+    .at(-1);
+  return version === undefined || releases?.[version] === null ? undefined : version;
+}
+
+/**
+ * The name of the version of `baseName` in use as of `balanceVersion`.
+ *
+ * With `players`, a version for that many players comes before the general one.
+ */
+export function cardNameInBalance(baseName: CardName, balanceVersion: BalanceVersion = ORIGINAL_BALANCE_VERSION, players?: number): CardName {
+  if (BALANCE_VERSIONS[balanceVersion] === undefined) {
+    throw new Error(`Unknown balance version ${balanceVersion}`);
+  }
+  const versions = CARD_VERSIONS[baseName];
+  if (players !== undefined) {
+    const version = newest(versions?.players?.[players], balanceVersion);
+    if (version !== undefined) {
+      return versionedCardName(baseName, version, players);
+    }
+  }
+  return versionedCardName(baseName, newest(versions?.general, balanceVersion) ?? ORIGINAL_BALANCE_VERSION);
+}
+
+/** The changes that make a version of a card, or `undefined` if there's no such version. */
+export function getCardChanges(baseName: CardName, version: BalanceVersion, players: number | undefined): CardChanges | undefined {
+  const versions = CARD_VERSIONS[baseName];
+  const releases = players === undefined ? versions?.general : versions?.players?.[players];
+  return releases?.[version] ?? undefined;
+}
+
+/** The names of every version of a card, other than the original. */
+export function allVersionNames(baseName: CardName): Array<CardName> {
+  const versions = CARD_VERSIONS[baseName];
+  const names = Object.keys(versions?.general ?? {}).map((version) => versionedCardName(baseName, version));
+  for (const [players, releases] of Object.entries(versions?.players ?? {})) {
+    for (const [version, changes] of Object.entries(releases ?? {})) {
+      if (changes !== null) {
+        names.push(versionedCardName(baseName, version, Number(players)));
+      }
+    }
+  }
+  return names;
+}

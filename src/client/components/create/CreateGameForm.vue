@@ -263,6 +263,19 @@
                 <span v-i18n>Merger</span>&nbsp;<a :href="wikiUrls.merger" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
               </label>
             </template>
+            <template v-if="hasRebalancedCards">
+              <input type="checkbox" v-model="rebalancedCards" id="rebalanced-checkbox">
+              <label for="rebalanced-checkbox">
+                <span v-i18n>Rebalanced cards</span><span class="card-changes-icon" aria-hidden="true">∆</span>
+              </label>
+              <template v-if="rebalancedCards">
+                <input type="checkbox" v-model="balanceForPlayerCount" id="balancePlayerCount-checkbox">
+                <label for="balancePlayerCount-checkbox" class="create-game-suboption">
+                  <span v-i18n>Adjust for player count</span>
+                </label>
+              </template>
+            </template>
+
             <input type="checkbox" v-model="undoOption" id="undo-checkbox">
             <label for="undo-checkbox">
               <span v-i18n>Allow undo</span>&nbsp;<a :href="wikiUrls.allowUndo" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
@@ -576,6 +589,8 @@
 import * as constants from '@/common/constants';
 
 import {defineComponent, nextTick} from 'vue';
+import {latestBalanceVersion} from '@/common/cards/BalanceVersions';
+import {ORIGINAL_BALANCE_VERSION} from '@/common/cards/CardVersion';
 import {Color, PLAYER_COLORS} from '@/common/Color';
 import {CardName} from '@/common/cards/CardName';
 import CeosFilter from '@/client/components/create/CeosFilter.vue';
@@ -732,6 +747,9 @@ export default defineComponent({
       ?.setAttribute('content', this.previousViewport);
   },
   computed: {
+    hasRebalancedCards(): boolean {
+      return latestBalanceVersion() !== ORIGINAL_BALANCE_VERSION;
+    },
     rememberSettings: {
       get(): boolean {
         return getPreferences().remember_create_game_settings;
@@ -767,6 +785,8 @@ export default defineComponent({
         aresExtremeVariant: this.aresExtremeVariant,
         politicalAgendasExtension: this.politicalAgendasExtension,
         undoOption: this.undoOption,
+        rebalancedCards: this.rebalancedCards,
+        balanceForPlayerCount: this.balanceForPlayerCount,
         showTimers: this.showTimers,
         fastModeOption: this.fastModeOption,
         removeNegativeGlobalEventsOption: this.removeNegativeGlobalEventsOption,

@@ -63,4 +63,6 @@ export type CreateGameModel = {
   startingPreludes: number;
   twoCorpsVariant: boolean;
   undoOption: boolean;
+  rebalancedCards: boolean;
+  balanceForPlayerCount: boolean;
 }

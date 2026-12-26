@@ -1,0 +1,63 @@
+.card-changes-icon {
+  cursor: help;
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffcc64;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+// Corporations have a logo instead of a title, so it goes beside the corporation label. The tags cover the corner.
+.card-title.is-corporation > .card-changes-icon {
+  position: absolute;
+  top: -3px;
+  left: 142px;
+  z-index: 1;
+}
+
+.card-changes {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ffcc64;
+  border-radius: 8px;
+  background: #222;
+  color: #eee;
+  font-family: "Ubuntu", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.card-changes-title {
+  color: #ffcc64;
+  font-weight: bold;
+}
+
+.card-changes-row {
+  margin-top: 4px;
+}
+
+.card-changes-label {
+  color: #aaa;
+  margin-right: 8px;
+}
+
+.card-changes-before {
+  color: #aaa;
+  text-decoration: line-through;
+}
+
+.card-changes-after {
+  font-weight: bold;
+}
+
+.card-changes-version {
+  margin-top: 6px;
+  color: #aaa;
+  font-size: 12px;
+}

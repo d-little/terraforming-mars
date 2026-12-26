@@ -7,20 +7,40 @@ import {IPreludeCard} from './cards/prelude/IPreludeCard';
 import {ICeoCard} from './cards/ceos/ICeoCard';
 import {ALL_MODULE_MANIFESTS} from './cards/AllManifests';
 import {resolveCardName} from '../common/cards/CardRenames';
+import {ORIGINAL_BALANCE_VERSION, parseCardVersion, versionedCardName} from '../common/cards/CardVersion';
+import {getCardChanges} from './cards/balance/CardVersions';
+import {Card} from './cards/Card';
 
 function _createCard<T extends ICard>(cardName: CardName, cardManifestNames: Array<keyof ModuleManifest>): T | undefined {
-  const standardizedCardName = resolveCardName(cardName);
+  const {baseName, version} = parseCardVersion(cardName);
+  const standardizedCardName = resolveCardName(baseName);
 
   for (const moduleManifest of ALL_MODULE_MANIFESTS) {
     for (const manifestName of cardManifestNames) {
       const cardManifest = <CardManifest<T>> moduleManifest[manifestName];
       const factory = cardManifest[standardizedCardName];
       if (factory !== undefined) {
-        return new factory.Factory();
+        const card = new factory.Factory();
+        if (version !== ORIGINAL_BALANCE_VERSION) {
+          applyVersion(card, cardName);
+        }
+        return card;
       }
     }
   }
   return undefined;
+}
+
+function applyVersion(card: ICard, versionedName: CardName): void {
+  const {version, players} = parseCardVersion(versionedName);
+  const changes = getCardChanges(card.name, version, players);
+  if (changes === undefined) {
+    throw new Error(`There is no card ${versionedName}`);
+  }
+  if (!(card instanceof Card)) {
+    throw new Error(`${card.name} cannot have versions`);
+  }
+  card.useVersion(versionedCardName(card.name, version, players), changes);
 }
 
 export function newCard(cardName: CardName): ICard {

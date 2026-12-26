@@ -1,4 +1,5 @@
 import {CardName} from '../../common/cards/CardName';
+import {baseCardName} from '../../common/cards/CardVersion';
 import {ICard} from './ICard';
 import {inplaceRemove} from '../../common/utils/utils';
 import {deserializeCard, serializeCard} from './cardSerialization';
@@ -45,6 +46,7 @@ const NO_TAGS = {
  */
 export class PlayedCards {
   private array: Array<ICard> = [];
+  /** By the original card's name, so that cards are found whichever version they are. */
   private byName: Map<CardName, ICard> = new Map();
   private _eventCount: number = 0;
   private _tags: Record<Tag, number> = {...NO_TAGS};
@@ -58,13 +60,13 @@ export class PlayedCards {
   }
 
   public has(name: CardName): boolean {
-    return this.byName.has(name);
+    return this.byName.has(baseCardName(name));
   }
   /**
    * Get the card by the given name, or `undefined` if it is not here.
    */
   public get(name: CardName): ICard | undefined {
-    return this.byName.get(name);
+    return this.byName.get(baseCardName(name));
   }
 
   /**
@@ -151,7 +153,7 @@ export class PlayedCards {
 
   private pushCard(card: ICard) {
     this.array.push(card);
-    this.byName.set(card.name, card);
+    this.byName.set(baseCardName(card.name), card);
     if (card.type === CardType.EVENT) {
       this._eventCount++;
       this.addTags(card, this._eventTags);
@@ -165,7 +167,7 @@ export class PlayedCards {
    * to put the card wherever it eventually belongs.
    */
   remove(card: ICard) {
-    const found = this.byName.delete(card.name);
+    const found = this.byName.delete(baseCardName(card.name));
     if (found) {
       inplaceRemove(this.array, card);
       if (card.type === CardType.EVENT) {

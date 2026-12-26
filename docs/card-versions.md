@@ -1,0 +1,49 @@
+# Card versions
+
+A rebalanced card sits beside the original instead of replacing it. Each game chooses whether to use rebalanced cards, and keeps the cards it started with until it ends.
+
+No cards have been rebalanced yet. The create game page shows its options once there is a release.
+
+## Names
+
+A release is named after its ISO year and week. A changed card's stored name adds the release that changed it.
+
+| Stored name | Meaning |
+| --- | --- |
+| `Algae` | The original card |
+| `Algae:2652` | Algae as changed in the release of 2026, week 52 |
+| `Algae:2652.1` | Changed again in a second release that week |
+| `Algae:2652-2p` | A version from release `2652` that is used only in 2-player games |
+
+Players see only "Algae", with a ∆ mark that shows what changed.
+
+## Options for a new game
+
+| Rebalanced cards | Adjust for player count | Cards used |
+| --- | --- | --- |
+| Off | Not available | Originals |
+| On | Off | The general version of each changed card |
+| On | On | The version for that number of players where there is one, otherwise the general version |
+
+A game stores its release as `balanceVersion`, and its player count as `balancePlayers` when the second option is on. It uses the newest change to each card up to its release. Both options are on by default.
+
+A predefined game uses the cards of the game it copies, whatever is selected.
+
+## Changing a card
+
+1. Add the release to `src/common/cards/BalanceVersions.ts`.
+2. Add the card's changes under that release in `src/server/cards/balance/CardVersions.ts`. List every difference from the original card, not from the previous release. If the printed text or icons should change, include them in `metadata`.
+3. Run `npx tsx src/server/tools/publish_balance.ts`, and commit the file it writes in `src/server/cards/balance/history/`.
+4. Run `npm run make:cards`, so that the client knows the new version.
+5. Run `tests/cards/balance/BalanceVersions.spec.ts`.
+
+A version can change a card's data, such as its cost, tags, requirements and `behavior`. A card with its own code, such as Sabotage, needs a code change for anything that code decides.
+
+## Rules
+
+- **Never edit or delete a published version.** Saved games refer to it by name. Make a new release instead. A test compares every release with its record in `history/`.
+- **Compare base names.** Code that looks for a particular card must use `baseCardName()` from `src/common/cards/CardVersion.ts`, or it misses the rebalanced versions. Looking in `tableau` or `playedCards` with `has()` or `get()` already does this. A test fails if a card with versions is still looked up by its exact name.
+- **Don't change an original card's values** to rebalance it.
+- **Expansions come first.** When an expansion replaces a core card, as Ares and Promo do, the game uses the expansion's card and not the rebalanced core card.
+
+If the test for the `original` record fails after a merge from upstream, upstream changed a core card. Check the change, delete `history/original.json`, and publish again.

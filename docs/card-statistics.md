@@ -41,11 +41,13 @@ Games that started before card history existed are not in the table. `LocalFiles
 
 There is one row for each card that a player was offered or held in a game. Each row has:
 
-- **The game:** id, completion time, number of players and generations, board, expansions and draft settings.
+- **The game:** id, completion time, number of players and generations, board, expansions, draft settings, the release of [rebalanced cards](card-versions.md), and whether cards were adjusted for the player count.
 - **The player:** id, corporations, score, place, and the score minus the average score of the game's players.
-- **The card:** name, type, the number of events of each kind, whether it was left in hand, and the generation it was first bought and first played.
+- **The card:** name, version, type, the number of events of each kind, whether it was left in hand, and the generation it was first bought and first played.
 
-Useful totals for each card, best worked out separately for each number of players:
+The version is `original`, or the release that changed the card, such as `2652`, or `2652-2p` for a version only for 2 players. Corporations of the player keep the version in their name.
+
+Useful totals for each card, best worked out separately for each version and number of players:
 
 | Total | Calculation | What it can show |
 | --- | --- | --- |

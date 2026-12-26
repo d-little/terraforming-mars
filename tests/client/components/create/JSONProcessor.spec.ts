@@ -136,6 +136,8 @@ const TEMPLATE_EXPECTED: CreateGameModel = {
   aresExtremeVariant: false,
   politicalAgendasExtension: 'Standard',
   undoOption: false,
+  rebalancedCards: true,
+  balanceForPlayerCount: true,
   showTimers: true,
   fastModeOption: false,
   removeNegativeGlobalEventsOption: false,

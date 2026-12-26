@@ -6,6 +6,7 @@ import {zip} from '@/common/utils/utils';
 import {newGameStatistics} from '@/server/GameStatistics';
 import {newProjectCard} from '@/server/createCard';
 import {ApiCardStatistics} from '@/server/routes/ApiCardStatistics';
+import {addTestReleases, removeTestReleases} from '../testing/balanceReleases';
 import {InMemoryDatabase} from '../testing/InMemoryDatabase';
 import {restoreTestDatabase, setTestDatabase} from '../testing/setup';
 import {testGame} from '../TestGame';
@@ -63,9 +64,29 @@ describe('ApiCardStatistics', () => {
     const rows = lines.map((line) => Object.fromEntries(zip(columns, line.replace('"game,""1""",', '').split(','))));
     expect(rows[0]).to.include({
       player_id: player.id, player_count: '2', generations: '3', board: 'Tharsis', score: '30', place: '1', score_difference: '2.5',
+      balance_version: 'original', balance_for_player_count: 'false', card_version: 'original',
       card: 'Ants', card_type: 'active', bought: '1', played: '1', left_in_hand: '0', bought_generation: '1', played_generation: '3',
     });
     expect(rows[1]).to.include({card: 'Birds', bought: '1', played: '0', left_in_hand: '1', played_generation: ''});
     expect(rows[2]).to.include({player_id: player2.id, card: 'Ants', skipped: '1', bought: '0', place: '2', score_difference: '-2.5'});
+  });
+
+  it('shows the version of a rebalanced card', async () => {
+    addTestReleases();
+    try {
+      const [game, player] = testGame(2, {balanceVersion: '2652.1', balancePlayers: 2});
+      game.recordCards(player, 'bought', [newProjectCard('Algae:2652.1-2p' as CardName)!]);
+      await db.saveGameStatistics(newGameStatistics(game)!);
+
+      scaffolding.url = '/api/card-statistics?serverId=1';
+      await scaffolding.get(ApiCardStatistics.INSTANCE, res);
+    } finally {
+      removeTestReleases();
+    }
+
+    const [header, line] = res.content.replace('\uFEFF', '').split('\r\n');
+    expect(Object.fromEntries(zip(header.split(','), line.split(',')))).to.include({
+      balance_version: '2652.1', balance_for_player_count: 'true', card: 'Algae', card_version: '2652.1-2p', card_type: 'automated',
+    });
   });
 });

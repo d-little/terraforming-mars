@@ -3,8 +3,9 @@
     <div v-if="isPrelude" class="prelude-label">prelude</div>
     <div v-if="isCorporation" class="corporation-label">corporation</div>
     <div v-if="isCeo" class="ceo-label">CEO</div>
-    <CardCorporationLogo v-if="isCorporation" :title="title" />
-    <div v-else ref="title" class="card-title" :class="backgroundColorClass">{{ titleWithoutSuffix }}</div>
+    <CardCorporationLogo v-if="isCorporation" :title="baseName" />
+    <div v-else ref="title" class="card-title" :class="backgroundColorClass">{{ titleWithoutSuffix }}<CardChanges v-if="isRebalanced" :name="title" /></div>
+    <CardChanges v-if="isCorporation && isRebalanced" :name="title" />
   </div>
 </template>
 
@@ -13,7 +14,9 @@
 import {defineComponent} from 'vue';
 import {CardType} from '@/common/cards/CardType';
 import CardCorporationLogo from '@/client/components/card/CardCorporationLogo.vue';
+import CardChanges from '@/client/components/card/CardChanges.vue';
 import {CardName} from '@/common/cards/CardName';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {fitTextWhenReady} from '@/client/utils/textFit';
 
 type Refs = {
@@ -34,6 +37,7 @@ export default defineComponent({
     },
   },
   components: {
+    CardChanges,
     CardCorporationLogo,
   },
   mounted() {
@@ -76,6 +80,12 @@ export default defineComponent({
       default:
         return undefined;
       }
+    },
+    baseName(): CardName {
+      return baseCardName(this.title);
+    },
+    isRebalanced(): boolean {
+      return this.baseName !== this.title;
     },
     titleWithoutSuffix(): string {
       return this.title.split(':')[0];

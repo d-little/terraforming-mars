@@ -23,7 +23,7 @@ import {Counter} from '../behavior/Counter';
 import {CardRequirementsDescriptor} from './CardRequirementDescriptor';
 import {CardRequirements} from './requirements/CardRequirements';
 import {CardRequirementDescriptor} from '../../common/cards/CardRequirementDescriptor';
-import {asArray} from '../../common/utils/utils';
+import {asArray, oneWayDifference} from '../../common/utils/utils';
 import {AdditionalProjectCosts} from '../../common/cards/Types';
 import {GlobalParameter} from '../../common/GlobalParameter';
 import {Warning} from '../../common/cards/Warning';
@@ -87,6 +87,9 @@ export type StaticCardProperties = SharedProperties & {
   tilesBuilt?: ReadonlyArray<TileType>,
 }
 
+/** How a version of a card differs from the original. */
+export type CardChanges = Partial<Omit<StaticCardProperties, 'name' | 'type' | 'metadata'>> & {metadata?: Partial<CardMetadata>};
+
 const cardProperties = new Map<CardName, InternalProperties>();
 
 /**
@@ -109,7 +112,7 @@ const cardProperties = new Map<CardName, InternalProperties>();
  * each card, either.
  */
 export abstract class Card implements ICard {
-  protected readonly properties: InternalProperties;
+  protected properties: InternalProperties;
   public resourceCount = 0;
   // Warnings are a read-only set because the X00_000 sets that are just empty consume many MB for no value.
   public warnings: ReadonlySet<Warning> = NO_WARNINGS;
@@ -177,6 +180,39 @@ export abstract class Card implements ICard {
     let internal = cardProperties.get(name);
     if (internal === undefined) {
       internal = this.internalize(external);
+      cardProperties.set(name, internal);
+    }
+    this.properties = internal;
+  }
+
+  /**
+   * Turns this newly created card into another version of itself.
+   *
+   * Versions have their own name, and so their own entry in the property cache.
+   */
+  public useVersion(name: CardName, changes: CardChanges): void {
+    let internal = cardProperties.get(name);
+    if (internal === undefined) {
+      const original = this.properties;
+      const metadata = {...original.metadata, ...changes.metadata};
+      const vps = original.victoryPoints;
+      const generated = typeof vps === 'number' || (typeof vps === 'object' && vps.nextToThis === undefined);
+      if ((generated || changes.victoryPoints !== undefined) && changes.metadata?.victoryPoints === undefined) {
+        // Generated again below, from the victory points of this version.
+        metadata.victoryPoints = undefined;
+      }
+      if (original.metadata.cardNumber !== undefined) {
+        metadata.cardNumber = `${original.metadata.cardNumber} (${name.split(':').at(-1)})`;
+      }
+      const {tilesBuilt, ...rest} = original;
+      internal = this.internalize({...rest, ...changes, metadata, name});
+      if (changes.tilesBuilt === undefined) {
+        if (changes.behavior === undefined) {
+          internal.tilesBuilt = tilesBuilt;
+        } else if (oneWayDifference(tilesBuilt ?? [], internal.tilesBuilt ?? []).length > 0) {
+          throw new Error(`${name} changes its behavior, so it must also list tilesBuilt`);
+        }
+      }
       cardProperties.set(name, internal);
     }
     this.properties = internal;

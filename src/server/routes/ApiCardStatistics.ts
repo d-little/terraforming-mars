@@ -1,4 +1,5 @@
 import {CardName} from '@/common/cards/CardName';
+import {ORIGINAL_BALANCE_VERSION, parseCardVersion} from '@/common/cards/CardVersion';
 import {sum} from '@/common/utils/utils';
 import {CardEventType} from '@/server/CardHistory';
 import {GameStatistics, PlayerStatistics} from '@/server/GameStatistics';
@@ -47,12 +48,15 @@ export class ApiCardStatistics extends Handler {
         draft: String(options.draftVariant),
         initial_draft: String(options.initialDraftVariant),
         automa: String(options.automa),
+        balance_version: options.balanceVersion ?? ORIGINAL_BALANCE_VERSION,
+        balance_for_player_count: String(options.balancePlayers !== undefined),
         player_id: player.id,
         corporations: player.corporations.join(' + '),
         score: player.score,
         place: player.place,
         score_difference: Number((player.score - averageScore).toFixed(2)),
-        card,
+        card: parseCardVersion(card).baseName,
+        card_version: this.cardVersion(card),
         card_type: this.cardType(card),
         ...Object.fromEntries(EVENT_TYPES.map((type) => [type, cardEvents.filter((event) => event.type === type).length])),
         left_in_hand: player.cardsInHand.includes(card) ? 1 : 0,
@@ -60,6 +64,12 @@ export class ApiCardStatistics extends Handler {
         played_generation: firstGeneration('played'),
       };
     });
+  }
+
+  /** The part of a stored name after the colon, such as `2652-2p`, or `original`. */
+  private cardVersion(name: CardName): string {
+    const {version, players} = parseCardVersion(name);
+    return players === undefined ? version : `${version}-${players}p`;
   }
 
   // `newProjectCard` also finds preludes and CEOs.

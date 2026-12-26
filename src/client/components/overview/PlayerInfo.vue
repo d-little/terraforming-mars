@@ -57,6 +57,7 @@ import {vueRoot} from '@/client/components/vueRoot';
 import {range} from '@/common/utils/utils';
 import AppButton from '@/client/components/common/AppButton.vue';
 import {CardType} from '@/common/cards/CardType';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {getCard} from '@/client/cards/ClientCardManifest';
 import {Phase} from '@/common/Phase';
 import {ActionLabel} from './ActionLabel';
@@ -136,7 +137,7 @@ export default defineComponent({
       const cards = this.player.tableau;
       const corporationCards = cards
         .filter((card) => getCard(card.name)?.type === CardType.CORPORATION)
-        .map((card) => card.name);
+        .map((card) => baseCardName(card.name));
       return corporationCards.length === 0 ? [''] : corporationCards;
     },
   },

@@ -4,6 +4,7 @@ import {getPreferences} from '@/client/utils/PreferencesManager';
 import {LogMessageData} from '@/common/logs/LogMessageData';
 import {Log} from '@/common/logs/Log';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {tileTypeToString} from '@/common/TileType';
 import {Color} from '@/common/Color';
 import {DirectiveBinding} from 'vue';
@@ -50,6 +51,8 @@ export function translateMessage(message: Message): string {
       return tileTypeToString[datum.value];
     case LogMessageDataType.MARKDOWN:
       return datum.value;
+    case LogMessageDataType.CARD:
+      return translateText(baseCardName(datum.value));
     default:
       return translateText(String(datum.value));
     }

@@ -77,6 +77,7 @@
         <div v-if="gameOptions.showVP === 'none'" class="game-config hidden-vp" v-i18n>hidden vp</div>
         <div v-if="gameOptions.undoOption" class="game-config undo" v-i18n>undo</div>
       </li>
+      <li v-if="gameOptions.balanceVersion !== undefined"><div class="setup-item" v-i18n>Card balance:</div>{{ gameOptions.balanceVersion }}<template v-if="gameOptions.balancePlayers !== undefined">, <span v-i18n>adjusted for player count</span></template></li>
       <li v-if="gameOptions.twoCorpsVariant"><div class="setup-item" v-i18n>Merger</div></li>
       <li v-if="gameOptions.bannedCards.length > 0"><div class="setup-item" v-i18n>Banned cards:</div>{{ gameOptions.bannedCards.join(', ') }}</li>
     </ul>

@@ -1,3 +1,4 @@
+import {BALANCE_VERSIONS, latestBalanceVersion} from '../../common/cards/BalanceVersions';
 import * as responses from '../server/responses';
 import {Handler} from './Handler';
 import {Context} from './IHandler';
@@ -98,6 +99,9 @@ function validate(config: NewGameConfig): void {
   if (config.escapeVelocity !== undefined && hasNegativeEscapeVelocityOption(config.escapeVelocity)) {
     throw RouteError.badRequest('Escape Velocity values cannot be negative.');
   }
+  if (config.balanceVersion !== undefined && BALANCE_VERSIONS[config.balanceVersion] === undefined) {
+    throw RouteError.badRequest('Unknown balance version');
+  }
   if (config.boards.length === 0) {
     throw RouteError.badRequest('Must select at least one board');
   }
@@ -131,6 +135,8 @@ function toGameOptions(config: NewGameConfig, boardName: BoardName): GameOptions
     aresHazards: true, // Not a runtime option.
     aresExtremeVariant: config.aresExtremeVariant,
     automa: false, // No create-game UI yet.
+    balancePlayers: config.rebalancedCards && config.balanceForPlayerCount ? config.players.length : undefined,
+    balanceVersion: config.rebalancedCards ? config.balanceVersion ?? latestBalanceVersion() : undefined,
     bannedCards: config.bannedCards,
     boardName: boardName,
     clonedGamedId: config.clonedGamedId,

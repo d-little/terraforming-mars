@@ -2,6 +2,7 @@ import {CardName} from '@/common/cards/CardName';
 import {CardType} from '@/common/cards/CardType';
 import {GameModule} from '@/common/cards/GameModule';
 import {ClientCard} from '@/common/cards/ClientCard';
+import {baseCardName} from '@/common/cards/CardVersion';
 import cardJson from '@/genfiles/cards.json';
 
 const cards: Map<CardName, ClientCard> = new Map();
@@ -34,7 +35,10 @@ export function byModule(module: GameModule): (card: ClientCard) => boolean {
 function initialize() {
   cardJson.forEach((card) => {
     cards.set(card.name, card);
-    cardArray.push(card);
+    // The lists of cards show the originals. Other versions are only looked up by name.
+    if (baseCardName(card.name) === card.name) {
+      cardArray.push(card);
+    }
   });
 }
 

@@ -150,7 +150,7 @@
             <div v-for="v in p.victoryPointsBreakdown.detailsCards" :key="v.cardName">
               <div class="game-end-column-row">
                 <div class="game-end-column-vp">{{ v.victoryPoint }}</div>
-                <div class="game-end-column-text" v-i18n>{{ v.cardName }}</div>
+                <div class="game-end-column-text" v-i18n>{{ cardTitle(v.cardName) }}</div>
               </div>
             </div>
             <div class="game-end-column-row">
@@ -182,7 +182,7 @@
             </div>
             <div v-for="v in game.marsBot.vpBreakdown.detailsCards" :key="v.cardName" class="game-end-column-row">
               <div class="game-end-column-vp">{{ v.victoryPoint }}</div>
-              <div class="game-end-column-text"><span v-i18n>{{ v.cardName }}</span>{{ marsBotVPNote(v.cardName) }}</div>
+              <div class="game-end-column-text"><span v-i18n>{{ cardTitle(v.cardName) }}</span>{{ marsBotVPNote(v.cardName) }}</div>
             </div>
             <div class="game-end-column-row">
               <div class="game-end-column-vp">&nbsp;</div>
@@ -292,7 +292,9 @@ import VictoryPointChart, {DataSet} from '@/client/components/gameend/VictoryPoi
 import {playerColorClass} from '@/common/utils/utils';
 import {Timer} from '@/common/Timer';
 import {Color} from '@/common/Color';
+import {CardName} from '@/common/cards/CardName';
 import {CardType} from '@/common/cards/CardType';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {getCard} from '@/client/cards/ClientCardManifest';
 import {GlobalParameter} from '@/common/GlobalParameter';
 import {getGlobalParameterMaximums} from '@/common/boards/GlobalParameterMaximums';
@@ -465,6 +467,10 @@ export default defineComponent({
     getEndGamePlayerRowColorClass(color: Color): string {
       return playerColorClass(color, 'bg_transparent');
     },
+    /** The name in a line of the card scores, without a card's version. */
+    cardTitle(name: string): string {
+      return baseCardName(name as CardName);
+    },
     /** What follows the name of one of MarsBot's VP lines: the M€ rate. */
     marsBotVPNote(name: string): string {
       const mcPerVP = this.game.marsBot?.mcPerVP;
@@ -477,7 +483,7 @@ export default defineComponent({
       const cards = p.tableau;
       const corporationCards = cards
         .filter((card) => getCard(card.name)?.type === CardType.CORPORATION)
-        .map((card) => card.name);
+        .map((card) => baseCardName(card.name));
       return corporationCards.length === 0 ? [''] : corporationCards;
     },
     translateMilestoneDetails(data: MADetail): string {

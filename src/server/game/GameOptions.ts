@@ -1,3 +1,4 @@
+import {BalanceVersion} from '../../common/cards/CardVersion';
 import * as constants from '../../common/constants';
 import {BoardName} from '../../common/boards/BoardName';
 import {CardName} from '../../common/cards/CardName';
@@ -11,6 +12,10 @@ import {CustomMA} from '../../common/ma/CustomMA';
 import {ShowVP} from '../../common/game/ShowVP';
 
 export type GameOptions = {
+  /** The release of balance changes the game uses. See BalanceVersions. Absent when it uses the original cards. */
+  balanceVersion?: BalanceVersion;
+  /** When set, cards that have a version for this many players use it. */
+  balancePlayers?: number;
   boardName: BoardName;
   clonedGamedId: GameId | undefined;
 

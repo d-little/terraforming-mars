@@ -1,3 +1,4 @@
+import {BalanceVersion} from '../cards/CardVersion';
 import {BoardName} from '../boards/BoardName';
 import {CardName} from '../cards/CardName';
 import {ColonyName} from '../colonies/ColonyName';
@@ -53,6 +54,12 @@ export type NewGameConfig = {
 
   // Configuration
   undoOption: boolean;
+  /** Use rebalanced cards. */
+  rebalancedCards?: boolean;
+  /** Use versions of the rebalanced cards made for the game's number of players, where there are any. */
+  balanceForPlayerCount?: boolean;
+  /** Which release of rebalanced cards to use. The latest, if absent. */
+  balanceVersion?: BalanceVersion;
   showTimers: boolean;
   fastModeOption: boolean;
   showVP: ShowVP;

@@ -8,6 +8,7 @@ import {NewGameConfig} from '../../src/common/game/NewGameConfig';
 import {RandomMAOptionType} from '../../src/common/ma/RandomMAOptionType';
 import {SimpleGameModel} from '../../src/common/models/SimpleGameModel';
 import {FakeClock} from '../common/FakeClock';
+import {addTestReleases, removeTestReleases} from '../testing/balanceReleases';
 import {CardName} from '../../src/common/cards/CardName';
 
 // A complete create-game request for a one-player game.
@@ -187,6 +188,32 @@ describe('ApiCreateGame', () => {
     milestones: ['Terraformer', 'Gardener', 'Builder', 'Mayor', 'Planner'],
     awards: ['Banker', 'Scientist', 'Thermalist', 'Miner', 'Celebrity'],
   };
+
+  for (const run of [
+    {options: {}, expected: {balanceVersion: undefined, balancePlayers: undefined}},
+    {options: {rebalancedCards: true}, expected: {balanceVersion: '2652.1', balancePlayers: undefined}},
+    {options: {rebalancedCards: true, balanceForPlayerCount: true}, expected: {balanceVersion: '2652.1', balancePlayers: 2}},
+    {options: {rebalancedCards: true, balanceVersion: '2652'}, expected: {balanceVersion: '2652', balancePlayers: undefined}},
+    {options: {rebalancedCards: false, balanceForPlayerCount: true, balanceVersion: '2652'}, expected: {balanceVersion: undefined, balancePlayers: undefined}},
+  ] as const) {
+    it('card balance: ' + JSON.stringify(run.options), async () => {
+      addTestReleases();
+      try {
+        await postConfig({...twoPlayerConfig, ...run.options});
+      } finally {
+        removeTestReleases();
+      }
+      expect(res.statusCode).eq(statusCode.ok);
+      const model = JSON.parse(res.content) as SimpleGameModel;
+      const {balanceVersion, balancePlayers} = (await scaffolding.ctx.gameLoader.getGame(model.id))!.gameOptions;
+      expect({balanceVersion, balancePlayers}).deep.eq(run.expected);
+    });
+  }
+
+  it('rejects an unknown balance version', async () => {
+    await postConfig({...twoPlayerConfig, rebalancedCards: true, balanceVersion: '9999'});
+    expect(res.statusCode).eq(statusCode.badRequest);
+  });
 
   it('uses custom milestones and awards', async () => {
     await postConfig({...twoPlayerConfig, randomMA: RandomMAOptionType.MANUAL, customMA});

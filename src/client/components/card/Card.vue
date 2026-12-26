@@ -37,6 +37,7 @@ import CardVictoryPoints from './CardVictoryPoints.vue';
 import CardContent from './CardContent.vue';
 import CardHelp from './CardHelp.vue';
 import {CardType} from '@/common/cards/CardType';
+import {baseCardName} from '@/common/cards/CardVersion';
 import {CardMetadata} from '@/common/cards/CardMetadata';
 import {Tag} from '@/common/cards/Tag';
 import {getPreferences} from '@/client/utils/PreferencesManager';
@@ -136,7 +137,7 @@ export default defineComponent({
     },
     cardClasses(): string {
       const classes = [];
-      classes.push('card-' + this.card.name.toLowerCase().replaceAll(' ', '-'));
+      classes.push('card-' + baseCardName(this.card.name).toLowerCase().replaceAll(' ', '-'));
 
       if (this.card.isDisabled) {
         classes.push('card-unavailable');

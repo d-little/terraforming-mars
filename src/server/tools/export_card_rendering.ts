@@ -24,6 +24,8 @@ import {ClientAward, ClientMilestone} from '../../common/ma/ClientMilestoneAward
 import {CardType} from '../../common/cards/CardType';
 import {OneOrArray} from '../../common/utils/types';
 import {globalInitialize} from '../globalInitialize';
+import {allVersionNames} from '../cards/balance/CardVersions';
+import {newCard} from '../createCard';
 
 type Mutable<T> = {
   -readonly [P in keyof T]: T[P];
@@ -61,7 +63,11 @@ class CardProcessor {
 
   private static processDeck(module: GameModule, cardManifest: CardManifest<ICard>) {
     for (const factory of CardManifest.values(cardManifest)) {
-      CardProcessor.processCard(module, new factory.Factory(), factory.compatibility);
+      const card = new factory.Factory();
+      CardProcessor.processCard(module, card, factory.compatibility);
+      for (const name of allVersionNames(card.name)) {
+        CardProcessor.processCard(module, newCard(name), factory.compatibility);
+      }
     }
   }
 
